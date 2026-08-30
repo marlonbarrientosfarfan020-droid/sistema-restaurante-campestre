@@ -17,6 +17,8 @@ import CategoriaForm from "@/components/categorias/CategoriaForm";
 import CategoriaModal from "@/components/categorias/CategoriaModal";
 import CategoriaTable from "@/components/categorias/CategoriaTable";
 import CategoriaToolbar from "@/components/categorias/CategoriaToolbar";
+import { PosPageHeader } from "@/components/ui/PosPageHeader";
+import { PosBottomNav } from "@/components/ui/PosBottomNav";
 
 import { useCategorias } from "@/hooks/useCategorias";
 
@@ -231,40 +233,25 @@ export default function CategoriasPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 md:p-7">
+    <main className="min-h-screen bg-slate-100 p-4 pb-28 md:p-7 lg:pb-8">
       <div className="mx-auto max-w-[1500px] space-y-6">
-        <header className="rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950 p-6 text-white shadow-xl md:p-8">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-            <div>
-              <p className="text-sm font-black uppercase tracking-[0.25em] text-amber-400">
-                Restaurante Chinka Chinka
-              </p>
-
-              <h1 className="mt-2 flex items-center gap-3 text-3xl font-black md:text-4xl">
-                <FolderTree size={38} />
-                Categorías del menú
-              </h1>
-
-              <p className="mt-3 max-w-2xl text-slate-300">
-                Organiza los platos, bebidas, postres y
-                promociones que aparecerán en el menú digital.
+        <PosPageHeader
+          title="Categorías del Menú"
+          subtitle="Organiza las categorías que agrupan platos, bebidas, postres y promociones de la carta."
+          icon={<FolderTree size={32} />}
+          backHref="/dashboard"
+          backLabel="Volver al panel"
+          onRefresh={recargar}
+          refreshing={cargando}
+          actions={
+            <div className="rounded-2xl bg-white/10 px-4 py-2 text-right">
+              <p className="text-[10px] text-slate-300 font-bold uppercase">Sucursal</p>
+              <p className="text-xs font-black text-amber-300 truncate max-w-[140px]">
+                {cargandoSucursal ? "..." : sucursal?.nombre ?? "Principal"}
               </p>
             </div>
-
-            <div className="rounded-2xl bg-white/10 px-5 py-4 backdrop-blur">
-              <p className="text-sm text-slate-300">
-                Sucursal activa
-              </p>
-
-              <p className="mt-1 font-black">
-                {cargandoSucursal
-                  ? "Cargando..."
-                  : sucursal?.nombre ??
-                    "No disponible"}
-              </p>
-            </div>
-          </div>
-        </header>
+          }
+        />
 
         {(mensaje || error || errorSucursal) && (
           <section
@@ -441,6 +428,8 @@ export default function CategoriasPage() {
           </div>
         </div>
       </CategoriaModal>
+
+      <PosBottomNav />
     </main>
   );
 }

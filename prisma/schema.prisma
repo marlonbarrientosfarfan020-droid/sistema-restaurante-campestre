@@ -92,6 +92,7 @@ model Mesa {
 
   @@unique([zonaId, numero])
   @@index([zonaId])
+  @@index([zonaId, activa])
   @@index([estado, activa])
 }
 
@@ -141,6 +142,7 @@ model Producto {
   @@index([nombre])
   @@index([disponible, activo])
   @@index([controlaStock])
+  @@index([sucursalId, categoriaId, activo, disponible])
 }
 
 model Atencion {
@@ -173,6 +175,8 @@ model Atencion {
 
   @@unique([sucursalId, codigo])
   @@index([sucursalId])
+  @@index([sucursalId, estado])
+  @@index([sucursalId, estado, fechaSolicitudCuenta])
   @@index([mesaId, estado])
   @@index([mozoId])
   @@index([fechaApertura])
@@ -207,6 +211,8 @@ model Pedido {
 
   @@unique([sucursalId, numero])
   @@index([sucursalId])
+  @@index([sucursalId, estado, fechaPedido])
+  @@index([estado, fechaPedido])
   @@index([atencionId, estado])
   @@index([registradoPorId])
   @@index([recibidoPorId])
@@ -252,6 +258,7 @@ model Pago {
   sucursal      Sucursal   @relation(fields: [sucursalId], references: [id])
 
   @@index([sucursalId])
+  @@index([sucursalId, fechaPago])
   @@index([atencionId])
   @@index([metodo])
   @@index([fechaPago])

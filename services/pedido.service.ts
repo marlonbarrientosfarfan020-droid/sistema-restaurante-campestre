@@ -6,6 +6,7 @@ import {
 import { AppError } from "@/lib/errors";
 import { generarCodigo } from "@/lib/utils";
 import { pedidoRepository } from "@/repositories/pedido.repository";
+import { printerService } from "@/services/printer.service";
 
 import type {
   CrearPedidoDTO,
@@ -458,7 +459,7 @@ export class PedidoService {
      */
 
     try {
-      return await pedidoRepository.crear(
+      const nuevoPedido = await pedidoRepository.crear(
         {
           sucursalId,
 
@@ -484,6 +485,13 @@ export class PedidoService {
             detallesValidados,
         }
       );
+
+      // Despacho de comanda térmica dual en segundo plano (Impresora 1: Cocina + Impresora 2: Caja/Control)
+      printerService.imprimirComandaDoble(nuevoPedido.id).catch((err) => {
+        console.warn("[AutoPrint Dual] No se pudo enviar comanda a las impresoras térmicas:", err);
+      });
+
+      return nuevoPedido;
     } catch (error) {
       if (
         error instanceof Error &&

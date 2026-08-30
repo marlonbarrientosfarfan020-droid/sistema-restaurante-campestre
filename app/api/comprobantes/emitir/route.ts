@@ -13,6 +13,7 @@ import {
   fail,
   ok,
 } from "@/lib/response";
+import { exigirSesion } from "@/lib/auth-guard";
 
 export const runtime = "nodejs";
 
@@ -98,6 +99,13 @@ export async function POST(
   request: NextRequest
 ) {
   try {
+    await exigirSesion(request, [
+      "CAJERO",
+      "ADMINISTRADOR",
+      "SUPERADMIN",
+      "GERENTE",
+    ]);
+
     const body =
       await request.json();
 

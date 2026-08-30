@@ -36,3 +36,35 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Soporte para safe area insets en dispositivos móviles */
+.pb-safe {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.bottom-safe {
+  bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Efectos táctiles y transiciones ágiles para POS (150ms) */
+.pos-touch-card {
+  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pos-touch-card:active {
+  transform: scale(0.97);
+}
+
+.pos-btn-primary {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #0f172a;
+  font-weight: 900;
+  transition: all 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pos-btn-primary:active {
+  transform: scale(0.96);
+  filter: brightness(0.95);
+}

@@ -13,6 +13,8 @@ import {
   UtensilsCrossed,
   X,
 } from "lucide-react";
+import { PosPageHeader } from "@/components/ui/PosPageHeader";
+import { PosBottomNav } from "@/components/ui/PosBottomNav";
 import {
   useEffect,
   useMemo,
@@ -435,53 +437,29 @@ export default function AdministrarMesasPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100">
-      <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-slate-100 pb-28 lg:pb-8">
+      <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8 space-y-6">
 
         {/* ENCABEZADO */}
-        <section className="overflow-hidden rounded-3xl bg-slate-950 text-white shadow-xl">
-          <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950 px-5 py-6 sm:px-8">
-            <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-
-              <div className="flex items-start gap-4">
-                <Link
-                  href="/dashboard/mesas"
-                  className="rounded-2xl bg-white/10 p-3 transition hover:bg-white/20"
-                >
-                  <ArrowLeft
-                    size={22}
-                  />
-                </Link>
-
-                <div>
-                  <p className="text-xs font-black uppercase tracking-[0.25em] text-amber-400">
-                    Administración
-                  </p>
-
-                  <h1 className="mt-1 text-2xl font-black sm:text-3xl">
-                    Mesas del restaurante
-                  </h1>
-
-                  <p className="mt-2 max-w-2xl text-sm text-slate-300">
-                    Crea, modifica y organiza
-                    las mesas de tu restaurante.
-                    La capacidad puede variar según
-                    cada mesa.
-                  </p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={abrirCrear}
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-amber-500 px-5 py-3 font-black text-slate-950 shadow-lg transition hover:bg-amber-400"
-              >
-                <Plus size={20} />
-                Nueva mesa
-              </button>
-            </div>
-          </div>
-        </section>
+        <PosPageHeader
+          title="Administración de Mesas"
+          subtitle="Crea, modifica y organiza las mesas, zonas y capacidades del restaurante."
+          icon={<UtensilsCrossed size={32} />}
+          backHref="/dashboard/mesas"
+          backLabel="Volver a mesas"
+          onRefresh={cargarMesas}
+          refreshing={cargando}
+          actions={
+            <button
+              type="button"
+              onClick={abrirCrear}
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-amber-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-sm transition hover:bg-amber-400 active:scale-95 cursor-pointer"
+            >
+              <Plus size={16} />
+              <span>Nueva mesa</span>
+            </button>
+          }
+        />
 
         {/* ESTADÍSTICAS */}
         <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -1042,6 +1020,8 @@ export default function AdministrarMesasPage() {
           </div>
         </div>
       )}
+
+      <PosBottomNav />
     </main>
   );
 }

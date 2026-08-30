@@ -14,12 +14,19 @@ import {
 import {
   cajaService,
 } from "@/services/caja.service";
+import { exigirSesion } from "@/lib/auth-guard";
 
 export const dynamic =
   "force-dynamic";
 
 export async function GET() {
   try {
+    await exigirSesion(undefined, [
+      "ADMINISTRADOR",
+      "SUPERADMIN",
+      "GERENTE",
+    ]);
+
     const metricas =
       await cajaService.obtenerMetricasDashboard();
 

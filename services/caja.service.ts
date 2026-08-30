@@ -1,15 +1,29 @@
 import {
   MetodoPago,
+  TipoComprobante,
 } from "@/app/generated/prisma/client";
 
 import { AppError } from "@/lib/errors";
 import { cajaRepository } from "@/repositories/caja.repository";
+import { printerService } from "@/services/printer.service";
 
 type RegistrarPagoDTO = {
   atencionId: string;
   metodo: string;
   monto?: number;
   montoRecibido?: number;
+  referencia?: string;
+  observacion?: string;
+};
+
+export type CobrarYEmitirDTO = {
+  atencionId: string;
+  metodo: string;
+  montoRecibido?: number;
+  tipoComprobante?: "BOLETA" | "FACTURA" | "NOTA_VENTA";
+  clienteDocumento?: string;
+  clienteNombre?: string;
+  clienteDireccion?: string;
   referencia?: string;
   observacion?: string;
 };
@@ -547,6 +561,81 @@ export class CajaService {
     }
   }
 
+  /**
+   * Operación Unificada de Alta Velocidad:
+   * Cobrar + Emitir Comprobante + Auto-Impresión Térmica + Liberar Mesa en 1 Clic.
+   */
+  async cobrarYEmitir(datos: CobrarYEmitirDTO) {
+    const atencionId = datos.atencionId?.trim();
+    const metodo = datos.metodo?.trim().toUpperCase();
+    const tipoComprobante = datos.tipoComprobante?.trim().toUpperCase() || "BOLETA";
+
+    if (!atencionId) {
+      throw new AppError("La atención es obligatoria.", 400);
+    }
+
+    if (!["EFECTIVO", "YAPE", "PLIN", "TARJETA"].includes(metodo)) {
+      throw new AppError("El método de pago no es válido.", 400);
+    }
+
+    if (!["BOLETA", "FACTURA", "NOTA_VENTA"].includes(tipoComprobante)) {
+      throw new AppError("El tipo de comprobante no es válido.", 400);
+    }
+
+    // Validaciones tributarias según el tipo
+    const doc = datos.clienteDocumento?.trim() || "";
+    const nom = datos.clienteNombre?.trim() || "";
+    const dir = datos.clienteDireccion?.trim() || "";
+
+    if (tipoComprobante === "FACTURA") {
+      if (!/^\d{11}$/.test(doc)) {
+        throw new AppError("Para Factura debes ingresar un RUC válido de 11 dígitos.", 400);
+      }
+      if (!nom) {
+        throw new AppError("La razón social es obligatoria para emitir Factura.", 400);
+      }
+      if (!dir) {
+        throw new AppError("La dirección fiscal es obligatoria para emitir Factura.", 400);
+      }
+    }
+
+    if (tipoComprobante === "BOLETA" && doc && !/^\d{8}$/.test(doc)) {
+      throw new AppError("Si ingresas documento para Boleta, debe ser un DNI válido de 8 dígitos.", 400);
+    }
+
+    try {
+      const resultado = await cajaRepository.cobrarYEmitir({
+        atencionId,
+        metodo: MetodoPago[metodo as keyof typeof MetodoPago],
+        montoRecibido: datos.montoRecibido !== undefined ? Number(datos.montoRecibido) : undefined,
+        tipoComprobante: TipoComprobante[tipoComprobante as keyof typeof TipoComprobante],
+        clienteDocumento: doc || undefined,
+        clienteNombre: nom || (tipoComprobante === "BOLETA" ? "Clientes Varios" : undefined),
+        clienteDireccion: dir || undefined,
+        referencia: datos.referencia?.trim() || undefined,
+        observacion: datos.observacion?.trim() || undefined,
+      });
+
+      // Auto-impresión de ticket en segundo plano hacia la impresora de Caja/Recepción
+      printerService.imprimirComprobante(resultado.comprobante.id).catch((err) => {
+        console.warn("[AutoPrint Comprobante] Error al enviar ticket térmico:", err);
+      });
+
+      return resultado;
+    } catch (error) {
+      if (error instanceof Error && error.message === "ATENCION_NO_EXISTE") {
+        throw new AppError("La atención no fue encontrada.", 404);
+      }
+      if (error instanceof Error && (error.message === "ATENCION_YA_PAGADA" || error.message === "ATENCION_YA_CERRADA")) {
+        throw new AppError("Esta atención ya ha sido pagada o cerrada previamente.", 409);
+      }
+      if (error instanceof Error && error.message === "EFECTIVO_INSUFICIENTE") {
+        throw new AppError("El monto en efectivo recibido es menor al total de la cuenta.", 400);
+      }
+      throw error;
+    }
+  }
+
   async liberarMesa(
     atencionId: string
   ) {
@@ -905,6 +994,100 @@ export class CajaService {
     };
   }
 
+  /**
+   * Obtiene el arqueo / reporte de caja en tiempo real para una fecha dada (o hoy).
+   */
+  async obtenerArqueoCaja(sucursalId?: string, fechaTexto?: string) {
+    const baseFecha = fechaTexto ? new Date(`${fechaTexto}T12:00:00`) : new Date();
+    const inicio = new Date(baseFecha);
+    inicio.setHours(0, 0, 0, 0);
+    const fin = new Date(baseFecha);
+    fin.setHours(23, 59, 59, 999);
+
+    const { pagos, comprobantes } = await cajaRepository.obtenerArqueo(inicio, fin, sucursalId);
+
+    let totalEfectivo = 0;
+    let totalYape = 0;
+    let totalPlin = 0;
+    let totalTarjeta = 0;
+
+    for (const p of pagos) {
+      const monto = Number(p.monto);
+      if (p.metodo === "EFECTIVO") totalEfectivo += monto;
+      else if (p.metodo === "YAPE") totalYape += monto;
+      else if (p.metodo === "PLIN") totalPlin += monto;
+      else if (p.metodo === "TARJETA") totalTarjeta += monto;
+    }
+
+    const totalGeneral = Math.round((totalEfectivo + totalYape + totalPlin + totalTarjeta) * 100) / 100;
+    const atencionesUnicas = new Set(pagos.map((p) => p.atencionId));
+
+    const cantidadBoletas = comprobantes.filter((c) => c.tipo === "BOLETA").length;
+    const cantidadFacturas = comprobantes.filter((c) => c.tipo === "FACTURA").length;
+    const cantidadNotasVenta = comprobantes.filter((c) => c.tipo === "NOTA_VENTA").length;
+
+    return {
+      fecha: inicio.toISOString().split("T")[0],
+      totalGeneral,
+      totalEfectivo: Math.round(totalEfectivo * 100) / 100,
+      totalYape: Math.round(totalYape * 100) / 100,
+      totalPlin: Math.round(totalPlin * 100) / 100,
+      totalTarjeta: Math.round(totalTarjeta * 100) / 100,
+      conteoPagos: pagos.length,
+      cantidadAtenciones: atencionesUnicas.size,
+      cantidadBoletas,
+      cantidadFacturas,
+      cantidadNotasVenta,
+      pagosRecientes: pagos.slice(0, 8).map((p) => ({
+        id: p.id,
+        metodo: p.metodo,
+        monto: Number(p.monto),
+        fechaPago: p.fechaPago.toISOString(),
+        mesaNombre: p.atencion.mesa.nombre,
+        codigoAtencion: p.atencion.codigo,
+      })),
+    };
+  }
+
+  /**
+   * Imprime el Ticket de Cierre de Caja / Arqueo Diario Oficial y devuelve el resultado.
+   */
+  async imprimirCierreCaja(datos: {
+    usuarioNombre: string;
+    sucursalId?: string;
+    efectivoDeclarado?: number;
+    fecha?: string;
+  }) {
+    const arqueo = await this.obtenerArqueoCaja(datos.sucursalId, datos.fecha);
+
+    let diferencia: number | undefined = undefined;
+    if (datos.efectivoDeclarado !== undefined) {
+      diferencia = Math.round((datos.efectivoDeclarado - arqueo.totalEfectivo) * 100) / 100;
+    }
+
+    const resultadoImpresion = await printerService.imprimirCierreCaja({
+      fecha: arqueo.fecha,
+      usuarioNombre: datos.usuarioNombre,
+      totalGeneral: arqueo.totalGeneral,
+      totalEfectivo: arqueo.totalEfectivo,
+      totalYape: arqueo.totalYape,
+      totalPlin: arqueo.totalPlin,
+      totalTarjeta: arqueo.totalTarjeta,
+      efectivoDeclarado: datos.efectivoDeclarado,
+      diferencia,
+      cantidadAtenciones: arqueo.cantidadAtenciones,
+      cantidadBoletas: arqueo.cantidadBoletas,
+      cantidadFacturas: arqueo.cantidadFacturas,
+      cantidadNotasVenta: arqueo.cantidadNotasVenta,
+      sucursalId: datos.sucursalId,
+    });
+
+    return {
+      arqueo,
+      diferencia,
+      impresion: resultadoImpresion,
+    };
+  }
 }
 
 export const cajaService =

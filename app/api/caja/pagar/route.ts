@@ -6,6 +6,7 @@ import {
 import { AppError } from "@/lib/errors";
 import { fail, ok } from "@/lib/response";
 import { cajaService } from "@/services/caja.service";
+import { exigirSesion } from "@/lib/auth-guard";
 
 function manejarError(error: unknown) {
   if (error instanceof AppError) {
@@ -43,6 +44,13 @@ export async function POST(
   request: NextRequest
 ) {
   try {
+    await exigirSesion(request, [
+      "CAJERO",
+      "ADMINISTRADOR",
+      "SUPERADMIN",
+      "GERENTE",
+    ]);
+
     const body =
       await request.json();
 

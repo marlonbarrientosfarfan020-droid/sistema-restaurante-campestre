@@ -22,6 +22,8 @@ import {
 import { toast } from "sonner";
 import { usePrinter } from "@/hooks/usePrinter";
 import { ThermalReceiptModal } from "@/components/impresion/ThermalReceiptModal";
+import { PosPageHeader } from "@/components/ui/PosPageHeader";
+import { PosBottomNav } from "@/components/ui/PosBottomNav";
 
 type PrinterConfigItem = {
   id: string;
@@ -176,43 +178,17 @@ export default function ImpresorasConfigPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 md:p-7">
+    <main className="min-h-screen bg-slate-100 p-4 pb-28 md:p-7 lg:pb-8">
       <div className="mx-auto max-w-[1400px] space-y-6">
-        {/* Cabecera Principal */}
-        <header className="rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950 p-6 text-white shadow-xl md:p-8">
-          <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
-            <div>
-              <p className="text-xs font-black uppercase tracking-[0.25em] text-amber-400">
-                Restaurante Campestre Chinka Chinka
-              </p>
-              <h1 className="mt-2 flex items-center gap-3 text-3xl font-black md:text-4xl">
-                <Printer size={36} className="text-amber-400" />
-                Configuración de Impresoras Térmicas
-              </h1>
-              <p className="mt-2 max-w-2xl text-sm text-slate-300">
-                Administra las impresoras térmicas de red (ESC/POS vía TCP puerto 9100) para comandas de cocina, pre-cuentas y comprobantes con modo fallback por navegador.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href="/dashboard/configuracion"
-                className="flex items-center gap-2 rounded-2xl bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20"
-              >
-                <ArrowLeft size={18} />
-                Volver
-              </Link>
-              <button
-                type="button"
-                onClick={cargarConfiguraciones}
-                className="flex items-center gap-2 rounded-2xl bg-white px-4 py-2.5 text-sm font-black text-slate-950 shadow-md transition hover:bg-slate-100 active:scale-95"
-              >
-                <RotateCcw size={16} />
-                Recargar
-              </button>
-            </div>
-          </div>
-        </header>
+        <PosPageHeader
+          title="Impresoras Térmicas"
+          subtitle="Configuración de impresoras térmicas de red (ESC/POS puerto 9100) para Cocina y Caja/Recepción."
+          icon={<Printer size={32} />}
+          backHref="/dashboard/configuracion"
+          backLabel="Volver a configuración"
+          onRefresh={cargarConfiguraciones}
+          refreshing={cargando}
+        />
 
         {/* Tarjetas de Configuración */}
         <div className="grid gap-6 lg:grid-cols-2">
@@ -684,6 +660,8 @@ export default function ImpresorasConfigPage() {
         networkPrinted={ultimoResultado?.networkPrinted}
         networkError={ultimoResultado?.error}
       />
+
+      <PosBottomNav />
     </main>
   );
 }

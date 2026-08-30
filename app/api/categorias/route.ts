@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { AppError } from "@/lib/errors";
 import { fail, ok } from "@/lib/response";
 import { categoriaService } from "@/services/categoria.service";
+import { exigirSesion } from "@/lib/auth-guard";
 
 function manejarError(error: unknown) {
   if (error instanceof AppError) {
@@ -44,6 +45,12 @@ export async function POST(
   request: NextRequest
 ) {
   try {
+    await exigirSesion(request, [
+      "ADMINISTRADOR",
+      "SUPERADMIN",
+      "GERENTE",
+    ]);
+
     const body = await request.json();
 
     const categoria =
@@ -67,6 +74,12 @@ export async function PUT(
   request: NextRequest
 ) {
   try {
+    await exigirSesion(request, [
+      "ADMINISTRADOR",
+      "SUPERADMIN",
+      "GERENTE",
+    ]);
+
     const body = await request.json();
 
     const id =
@@ -99,6 +112,12 @@ export async function DELETE(
   request: NextRequest
 ) {
   try {
+    await exigirSesion(request, [
+      "ADMINISTRADOR",
+      "SUPERADMIN",
+      "GERENTE",
+    ]);
+
     const { searchParams } =
       new URL(request.url);
 

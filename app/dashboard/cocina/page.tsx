@@ -18,6 +18,9 @@ import {
 import { useCocina } from "@/hooks/useCocina";
 import { usePrinter } from "@/hooks/usePrinter";
 import { ThermalReceiptModal } from "@/components/impresion/ThermalReceiptModal";
+import { PosPageHeader } from "@/components/ui/PosPageHeader";
+import { PosBottomNav } from "@/components/ui/PosBottomNav";
+import { formatearHora } from "@/lib/formatters";
 
 import type {
   PedidoResumen,
@@ -38,20 +41,6 @@ function calcularMinutos(
   return Math.floor(
     diferencia / 60000
   );
-}
-
-function formatearHora(
-  fecha: string
-) {
-  return new Intl.DateTimeFormat(
-    "es-PE",
-    {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-      timeZone: "America/Lima",
-    }
-  ).format(new Date(fecha));
 }
 
 function obtenerTiempoEstimado(
@@ -594,37 +583,37 @@ function PedidoCocinaCard({
           </div>
         )}
 
-        <div className="flex items-center justify-between border-t border-slate-200 pt-4 text-sm">
-          <span className="text-slate-500">
-            Hora del pedido
-          </span>
+        <div className="flex items-center justify-between border-t border-slate-200 pt-3 text-sm">
+          <div className="flex items-center gap-1.5 text-xs">
+            <span className="text-slate-500 font-bold">Hora:</span>
+            <span className="font-black text-slate-900">
+              {formatearHora(
+                pedido.fechaPedido
+              )}
+            </span>
+          </div>
 
-          <span className="font-black text-slate-900">
-            {formatearHora(
-              pedido.fechaPedido
+          <button
+            type="button"
+            disabled={imprimiendo}
+            onClick={() => {
+              if (onImprimirPedido) {
+                onImprimirPedido(pedido.id);
+              } else {
+                imprimirPedidoCocina(pedido);
+              }
+            }}
+            className="flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-slate-800 hover:bg-slate-50 disabled:opacity-50"
+            title="Reimprimir comanda física en cocina si el papel se extravió"
+          >
+            {imprimiendo ? (
+              <LoaderCircle size={14} className="animate-spin text-amber-600" />
+            ) : (
+              <Printer size={14} />
             )}
-          </span>
+            <span>Reimprimir</span>
+          </button>
         </div>
-
-        <button
-          type="button"
-          disabled={imprimiendo}
-          onClick={() => {
-            if (onImprimirPedido) {
-              onImprimirPedido(pedido.id);
-            } else {
-              imprimirPedidoCocina(pedido);
-            }
-          }}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-slate-300 bg-white px-5 py-4 font-black text-slate-800 transition hover:border-slate-950 hover:bg-slate-50 disabled:opacity-60"
-        >
-          {imprimiendo ? (
-            <LoaderCircle size={19} className="animate-spin text-amber-600" />
-          ) : (
-            <Printer size={19} />
-          )}
-          Imprimir comanda
-        </button>
 
         {accion ? (
           <button
@@ -715,63 +704,17 @@ export default function CocinaPage() {
     preparando.length;
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 md:p-7">
+    <main className="min-h-screen bg-slate-100 p-4 pb-28 md:p-7 lg:pb-8">
       <div className="mx-auto max-w-[1800px] space-y-6">
-        <header className="rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-orange-950 p-6 text-white shadow-xl md:p-8">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-            <div>
-              <p className="text-sm font-black uppercase tracking-[0.25em] text-orange-400">
-                Restaurante Chinka Chinka
-              </p>
-
-              <h1 className="mt-2 flex items-center gap-3 text-3xl font-black md:text-4xl">
-                <ChefHat
-                  size={38}
-                />
-                Pantalla de cocina
-              </h1>
-
-              <p className="mt-3 max-w-2xl text-slate-300">
-                Flujo de cocina:
-                recibir, preparar y
-                marcar como listo.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/dashboard"
-                className="flex items-center justify-center gap-2 rounded-2xl bg-white/10 px-5 py-3 font-black text-white backdrop-blur transition hover:bg-white/20"
-              >
-                <ArrowLeft
-                  size={19}
-                />
-                Volver al panel
-              </Link>
-
-              <button
-                type="button"
-                onClick={
-                  recargar
-                }
-                disabled={
-                  cargando
-                }
-                className="flex items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3 font-black text-slate-950 transition hover:bg-slate-100 disabled:opacity-50"
-              >
-                <RefreshCcw
-                  size={19}
-                  className={
-                    cargando
-                      ? "animate-spin"
-                      : ""
-                  }
-                />
-                Actualizar
-              </button>
-            </div>
-          </div>
-        </header>
+        <PosPageHeader
+          title="Pantalla de Cocina (KDS)"
+          subtitle="Flujo ágil de cocina: recibir comanda, preparar y marcar como listo para entrega."
+          icon={<ChefHat size={32} />}
+          backHref="/dashboard"
+          backLabel="Volver al panel"
+          onRefresh={recargar}
+          refreshing={cargando}
+        />
 
         {(mensaje ||
           error) && (
@@ -1015,6 +958,8 @@ export default function CocinaPage() {
         networkPrinted={ultimoResultado?.networkPrinted}
         networkError={ultimoResultado?.error}
       />
+
+      <PosBottomNav />
     </main>
   );
 }

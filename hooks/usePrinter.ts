@@ -75,6 +75,36 @@ export function usePrinter(options: UsePrinterOptions = { autoOpenBrowserFallbac
   );
 
   /**
+   * Imprime la copia de comanda / ticket de control para Caja/Recepción
+   */
+  const imprimirComandaControl = useCallback(
+    async (pedidoId: string) => {
+      try {
+        setImprimiendo(true);
+        const res = await fetch("/api/impresion/control", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pedidoId }),
+        });
+
+        const json = await res.json();
+        if (!res.ok || !json.success || !json.data) {
+          throw new Error(json.message || "Error al solicitar copia de comanda");
+        }
+
+        return procesarRespuesta(json.data as ImpresionResult, "Copia Comanda Caja/Control");
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Error al imprimir copia de comanda";
+        toast.error("Error al imprimir copia", { description: msg });
+        throw err;
+      } finally {
+        setImprimiendo(false);
+      }
+    },
+    [procesarRespuesta]
+  );
+
+  /**
    * Imprime la pre-cuenta / ticket de consumo de una atención
    */
   const imprimirPrecuenta = useCallback(
@@ -218,6 +248,7 @@ export function usePrinter(options: UsePrinterOptions = { autoOpenBrowserFallbac
     abrirModalManual,
     cerrarModal,
     imprimirComandaCocina,
+    imprimirComandaControl,
     imprimirPrecuenta,
     imprimirComprobante,
     imprimirPrueba,

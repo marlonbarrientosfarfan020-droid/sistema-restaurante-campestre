@@ -1,4 +1,5 @@
 import { AppError } from "@/lib/errors";
+import { prisma } from "@/lib/prisma";
 
 import {
   comprobanteRepository,
@@ -170,6 +171,39 @@ export class ComprobanteService {
 
       throw error;
     }
+  }
+
+  /**
+   * Búsqueda ultrarrápida de cliente en el historial de comprobantes para autocompletado instantáneo.
+   */
+  async buscarClientePorDocumento(documento: string) {
+    const docLimpio = documento?.trim();
+    if (!docLimpio || docLimpio.length < 8) {
+      return null;
+    }
+
+    const comprobante = await prisma.comprobante.findFirst({
+      where: {
+        clienteDocumento: docLimpio,
+        clienteNombre: { not: null },
+      },
+      orderBy: { fechaEmision: "desc" },
+      select: {
+        clienteDocumento: true,
+        clienteNombre: true,
+        clienteDireccion: true,
+      },
+    });
+
+    if (!comprobante || !comprobante.clienteNombre) {
+      return null;
+    }
+
+    return {
+      documento: comprobante.clienteDocumento,
+      nombre: comprobante.clienteNombre,
+      direccion: comprobante.clienteDireccion || "",
+    };
   }
 }
 

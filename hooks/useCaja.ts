@@ -336,6 +336,48 @@ export function useCaja() {
     }
   }
 
+  async function cobrarYEmitir(datos: {
+    atencionId: string;
+    metodo: "EFECTIVO" | "YAPE" | "PLIN" | "TARJETA";
+    montoRecibido?: number;
+    tipoComprobante?: "BOLETA" | "FACTURA" | "NOTA_VENTA";
+    clienteDocumento?: string;
+    clienteNombre?: string;
+    clienteDireccion?: string;
+    referencia?: string;
+    observacion?: string;
+  }) {
+    try {
+      setProcesando(true);
+      setMensaje("");
+      setError("");
+
+      const respuesta = await fetch("/api/caja/cobrar-y-emitir", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datos),
+      });
+
+      const resultado = await respuesta.json();
+      if (!respuesta.ok || !resultado.success) {
+        throw new Error(resultado.message || "Error al procesar el cobro.");
+      }
+
+      setMensaje(resultado.message);
+      await cargarCuentas();
+      return resultado.data;
+    } catch (errorDesconocido) {
+      const msg =
+        errorDesconocido instanceof Error
+          ? errorDesconocido.message
+          : "Error al procesar el cobro y emisión.";
+      setError(msg);
+      throw errorDesconocido;
+    } finally {
+      setProcesando(false);
+    }
+  }
+
   return {
     cuentas,
     cuentaSeleccionada,
@@ -346,6 +388,7 @@ export function useCaja() {
     recargar: cargarCuentas,
     seleccionarCuenta,
     registrarPago,
+    cobrarYEmitir,
     liberarMesa,
     limpiarMensajes() {
       setMensaje("");

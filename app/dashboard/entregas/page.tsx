@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 
 import { useEntregas } from "@/hooks/useEntregas";
+import { PosPageHeader } from "@/components/ui/PosPageHeader";
+import { PosBottomNav } from "@/components/ui/PosBottomNav";
 
 import type {
   PedidoResumen,
@@ -225,54 +227,17 @@ export default function EntregasPage() {
     );
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 md:p-7">
+    <main className="min-h-screen bg-slate-100 p-4 pb-28 md:p-7 lg:pb-8">
       <div className="mx-auto max-w-[1600px] space-y-6">
-        <header className="rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-violet-950 p-6 text-white shadow-xl md:p-8">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-            <div>
-              <p className="text-sm font-black uppercase tracking-[0.25em] text-violet-300">
-                Restaurante Chinka Chinka
-              </p>
-
-              <h1 className="mt-2 flex items-center gap-3 text-3xl font-black md:text-4xl">
-                <ShoppingBag size={38} />
-                Entregas del mozo
-              </h1>
-
-              <p className="mt-3 text-slate-300">
-                Recoge en Cocina los pedidos listos
-                y confirma cuando lleguen a la mesa.
-              </p>
-            </div>
-
-            <div className="flex gap-3">
-              <Link
-                href="/dashboard"
-                className="flex items-center gap-2 rounded-2xl bg-white/10 px-5 py-3 font-black text-white"
-              >
-                <ArrowLeft size={19} />
-                Volver
-              </Link>
-
-              <button
-                type="button"
-                onClick={recargar}
-                disabled={cargando}
-                className="flex items-center gap-2 rounded-2xl bg-white px-5 py-3 font-black text-slate-950 disabled:opacity-50"
-              >
-                <RefreshCcw
-                  size={19}
-                  className={
-                    cargando
-                      ? "animate-spin"
-                      : ""
-                  }
-                />
-                Actualizar
-              </button>
-            </div>
-          </div>
-        </header>
+        <PosPageHeader
+          title="Entregas del Mozo"
+          subtitle="Recoge en Cocina los pedidos listos y confirma cuando lleguen a la mesa."
+          icon={<ShoppingBag size={32} />}
+          backHref="/dashboard"
+          backLabel="Volver al panel"
+          onRefresh={recargar}
+          refreshing={cargando}
+        />
 
         {(mensaje || error) && (
           <div
@@ -357,6 +322,8 @@ export default function EntregasPage() {
           </section>
         )}
       </div>
+
+      <PosBottomNav />
     </main>
   );
 }

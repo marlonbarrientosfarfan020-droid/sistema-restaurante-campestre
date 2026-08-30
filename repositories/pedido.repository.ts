@@ -132,122 +132,113 @@ export class PedidoRepository {
 
       /*
        * ======================================================
-       * DESCONTAR STOCK
+       * DESCONTAR STOCK INMEDIATAMENTE
        * ======================================================
        *
-       * CLIENTE_QR:
-       * todavía NO descontamos aquí porque el pedido
-       * debe ser confirmado primero por el mozo.
-       *
-       * MOZO / CAJA:
-       * nacen confirmados en RECIBIDO, por lo tanto
-       * descontamos el stock dentro de esta misma transacción.
+       * Tanto pedidos por MOZO como pedidos por CLIENTE_QR
+       * en mesa abierta ingresan confirmados a cocina (RECIBIDO).
+       * Descontamos stock de forma atómica en esta transacción.
        */
-      if (
-        datos.origen !==
-        OrigenPedido.CLIENTE_QR
-      ) {
-        for (const detalle of datos.detalles) {
-          const producto =
-            await tx.producto.findFirst({
-              where: {
-                id: detalle.productoId,
-                sucursalId:
-                  datos.sucursalId,
-                activo: true,
-                disponible: true,
+      for (const detalle of datos.detalles) {
+        const producto =
+          await tx.producto.findFirst({
+            where: {
+              id: detalle.productoId,
+              sucursalId:
+                datos.sucursalId,
+              activo: true,
+              disponible: true,
+            },
+            select: {
+              id: true,
+              nombre: true,
+              controlaStock: true,
+              stockActual: true,
+            },
+          });
+
+        if (!producto) {
+          throw new Error(
+            `PRODUCTO_NO_DISPONIBLE|${detalle.productoId}`
+          );
+        }
+
+        if (
+          !producto.controlaStock
+        ) {
+          continue;
+        }
+
+        const actualizado =
+          await tx.producto.updateMany({
+            where: {
+              id: producto.id,
+              sucursalId:
+                datos.sucursalId,
+              activo: true,
+              disponible: true,
+              controlaStock: true,
+              stockActual: {
+                gte: detalle.cantidad,
               },
-              select: {
-                id: true,
-                nombre: true,
-                controlaStock: true,
-                stockActual: true,
+            },
+            data: {
+              stockActual: {
+                decrement:
+                  detalle.cantidad,
               },
-            });
+            },
+          });
 
-          if (!producto) {
-            throw new Error(
-              `PRODUCTO_NO_DISPONIBLE|${detalle.productoId}`
-            );
-          }
-
-          if (
-            !producto.controlaStock
-          ) {
-            continue;
-          }
-
-          const actualizado =
-            await tx.producto.updateMany({
-              where: {
-                id: producto.id,
-                sucursalId:
-                  datos.sucursalId,
-                activo: true,
-                disponible: true,
-                controlaStock: true,
-                stockActual: {
-                  gte: detalle.cantidad,
-                },
-              },
-              data: {
-                stockActual: {
-                  decrement:
-                    detalle.cantidad,
-                },
-              },
-            });
-
-          if (
-            actualizado.count !== 1
-          ) {
-            const estadoActual =
-              await tx.producto.findUnique({
-                where: {
-                  id: producto.id,
-                },
-                select: {
-                  nombre: true,
-                  stockActual: true,
-                },
-              });
-
-            throw new Error(
-              `STOCK_INSUFICIENTE|${
-                estadoActual?.nombre ??
-                producto.nombre
-              }|${detalle.cantidad}|${Number(
-                estadoActual?.stockActual ??
-                  0
-              )}`
-            );
-          }
-
-          const stockDespues =
+        if (
+          actualizado.count !== 1
+        ) {
+          const estadoActual =
             await tx.producto.findUnique({
               where: {
                 id: producto.id,
               },
               select: {
+                nombre: true,
                 stockActual: true,
               },
             });
 
-          if (
-            stockDespues &&
-            Number(
-              stockDespues.stockActual
-            ) <= 0
-          ) {
-            await tx.producto.update({
-              where: {
-                id: producto.id,
-              },
-              data: {
-                disponible: false,
-              },
-            });
-          }
+          throw new Error(
+            `STOCK_INSUFICIENTE|${
+              estadoActual?.nombre ??
+              producto.nombre
+            }|${detalle.cantidad}|${Number(
+              estadoActual?.stockActual ??
+                0
+            )}`
+          );
+        }
+
+        const stockDespues =
+          await tx.producto.findUnique({
+            where: {
+              id: producto.id,
+            },
+            select: {
+              stockActual: true,
+            },
+          });
+
+        if (
+          stockDespues &&
+          Number(
+            stockDespues.stockActual
+          ) <= 0
+        ) {
+          await tx.producto.update({
+            where: {
+              id: producto.id,
+            },
+            data: {
+              disponible: false,
+            },
+          });
         }
       }
 
@@ -260,10 +251,7 @@ export class PedidoRepository {
               datos.registradoPorId,
             numero: datos.numero,
             origen: datos.origen,
-            estado:
-              datos.origen === OrigenPedido.CLIENTE_QR
-                ? EstadoPedido.PENDIENTE_CONFIRMACION
-                : EstadoPedido.RECIBIDO,
+            estado: EstadoPedido.RECIBIDO,
             observacion: datos.observacion,
             subtotal: datos.subtotal,
 
@@ -630,6 +618,7 @@ listarBandeja() {
           select: {
             id: true,
             estado: true,
+            subtotal: true,
             atencionId: true,
 
             detalles: {
@@ -871,7 +860,7 @@ listarBandeja() {
 
       /*
        * ======================================================
-       * ANULACIÓN -> DEVOLVER STOCK
+       * ANULACIÓN -> DEVOLVER STOCK Y RECALCULAR ATENCIÓN
        * ======================================================
        *
        * Solo devolvemos inventario si el pedido ya había sido
@@ -936,6 +925,43 @@ listarBandeja() {
                   : producto.disponible,
             },
           });
+        }
+      }
+
+      /*
+       * ======================================================
+       * RECALCULAR TOTALES DE LA ATENCIÓN AL ANULAR
+       * ======================================================
+       *
+       * Al anular un pedido, se descuenta de forma atómica su
+       * subtotal de la atención para evitar cobros incorrectos.
+       */
+      if (nuevoEstado === EstadoPedido.ANULADO) {
+        const montoAnulado = Number(pedido.subtotal ?? 0);
+        if (montoAnulado > 0) {
+          const atencionActual = await tx.atencion.findUnique({
+            where: { id: pedido.atencionId },
+            select: { subtotal: true, total: true },
+          });
+
+          if (atencionActual) {
+            const nuevoSubtotal = Math.max(
+              0,
+              Math.round((Number(atencionActual.subtotal) - montoAnulado) * 100) / 100
+            );
+            const nuevoTotal = Math.max(
+              0,
+              Math.round((Number(atencionActual.total) - montoAnulado) * 100) / 100
+            );
+
+            await tx.atencion.update({
+              where: { id: pedido.atencionId },
+              data: {
+                subtotal: nuevoSubtotal,
+                total: nuevoTotal,
+              },
+            });
+          }
         }
       }
 

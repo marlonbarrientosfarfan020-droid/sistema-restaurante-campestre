@@ -1,43 +1,24 @@
 import Link from "next/link";
-
 import {
-  ArrowLeft,
   Printer,
   Settings,
   ShieldCheck,
   UserCog,
 } from "lucide-react";
+import { PosPageHeader } from "@/components/ui/PosPageHeader";
+import { PosBottomNav } from "@/components/ui/PosBottomNav";
 
 export default function ConfiguracionPage() {
   return (
-    <main className="min-h-screen bg-slate-100 p-4 md:p-7">
+    <main className="min-h-screen bg-slate-100 p-4 pb-28 md:p-7 lg:pb-8">
       <div className="mx-auto max-w-[1400px] space-y-6">
-        <header className="rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950 p-6 text-white shadow-xl md:p-8">
-          <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
-            <div>
-              <p className="text-sm font-black uppercase tracking-[0.25em] text-amber-400">
-                Restaurante Chinka Chinka
-              </p>
-
-              <h1 className="mt-2 flex items-center gap-3 text-3xl font-black md:text-4xl">
-                <Settings size={38} />
-                Configuración
-              </h1>
-
-              <p className="mt-3 max-w-2xl text-slate-300">
-                Administra los accesos y configuraciones internas del sistema.
-              </p>
-            </div>
-
-            <Link
-              href="/dashboard"
-              className="flex items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3 font-black text-slate-950 transition hover:bg-slate-100"
-            >
-              <ArrowLeft size={19} />
-              Volver al panel
-            </Link>
-          </div>
-        </header>
+        <PosPageHeader
+          title="Configuración"
+          subtitle="Administra los accesos, impresoras térmicas y parámetros internos del sistema."
+          icon={<Settings size={32} />}
+          backHref="/dashboard"
+          backLabel="Volver al panel"
+        />
 
         <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           <Link
@@ -101,6 +82,8 @@ export default function ConfiguracionPage() {
           </div>
         </section>
       </div>
+
+      <PosBottomNav />
     </main>
   );
 }

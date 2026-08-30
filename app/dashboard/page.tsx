@@ -36,6 +36,7 @@ import {
 } from "lucide-react";
 
 import { toast } from "sonner";
+import { PosBottomNav } from "@/components/ui/PosBottomNav";
 
 import {
   useEffect,
@@ -1801,6 +1802,7 @@ export default function DashboardPage() {
         </div>
       )}
 
+      <PosBottomNav />
     </main>
   );
 }

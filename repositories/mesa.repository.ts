@@ -73,35 +73,6 @@ export class MesaRepository {
   async listarPorSucursal(
     sucursalId: string
   ) {
-    await prisma.mesa.updateMany({
-      where: {
-        activa: true,
-
-        zona: {
-          sucursalId,
-        },
-
-        estado: {
-          in:
-            ESTADOS_MESA_QUE_REQUIEREN_ATENCION,
-        },
-
-        atenciones: {
-          none: {
-            estado: {
-              in:
-                ESTADOS_ATENCION_ACTIVA,
-            },
-          },
-        },
-      },
-
-      data: {
-        estado:
-          EstadoMesa.LIBRE,
-      },
-    });
-
     const mesas =
       await prisma.mesa.findMany({
         where: {

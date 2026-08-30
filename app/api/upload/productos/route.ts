@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { put } from "@vercel/blob";
+import { exigirSesion } from "@/lib/auth-guard";
 
 export const runtime = "nodejs";
 
@@ -23,6 +24,12 @@ function limpiarNombre(nombre: string) {
 
 export async function POST(request: NextRequest) {
   try {
+    await exigirSesion(request, [
+      "ADMINISTRADOR",
+      "SUPERADMIN",
+      "GERENTE",
+    ]);
+
     const formData = await request.formData();
 
     const archivo = formData.get("archivo");

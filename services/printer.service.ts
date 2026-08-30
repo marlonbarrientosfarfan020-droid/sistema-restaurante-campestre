@@ -2,7 +2,6 @@ import { prisma } from "@/lib/prisma";
 import { EscPosBuilder, PaperWidth } from "@/lib/escpos";
 import {
   sendToNetworkPrinter,
-  testPrinterConnection,
 } from "@/lib/network-printer";
 import {
   printerRepository,
@@ -404,6 +403,207 @@ export class PrinterService {
       ticketHtml,
       titulo: `Comanda ${pedido.numero}`,
     };
+  }
+
+  /**
+   * Imprime la Copia de Comanda / Ticket de Control para Caja/Recepción
+   */
+  async imprimirComandaControl(pedidoId: string): Promise<ImpresionResult> {
+    const pedido = await prisma.pedido.findUnique({
+      where: { id: pedidoId },
+      include: {
+        atencion: {
+          include: {
+            mesa: {
+              include: {
+                zona: true,
+              },
+            },
+            mozo: true,
+          },
+        },
+        registradoPor: true,
+        detalles: {
+          include: {
+            producto: true,
+          },
+        },
+      },
+    });
+
+    if (!pedido) {
+      throw new AppError("El pedido no existe.", 404);
+    }
+
+    const config = await printerRepository.obtenerPorTarget("RECEPTION");
+    const paperWidth = (config.paperWidth as PaperWidth) || "80mm";
+
+    const mesaNombre = pedido.atencion.mesa.nombre;
+    const zonaNombre = pedido.atencion.mesa.zona.nombre;
+    const mozoNombre = pedido.registradoPor
+      ? `${pedido.registradoPor.nombres} ${pedido.registradoPor.apellidos}`
+      : pedido.atencion.mozo
+      ? `${pedido.atencion.mozo.nombres} ${pedido.atencion.mozo.apellidos}`
+      : "Mozo General";
+    const fechaHora = formatearFecha(pedido.fechaPedido);
+    const hora = formatearHora(pedido.fechaPedido);
+
+    // 1. ESC/POS Builder
+    const escpos = new EscPosBuilder(paperWidth);
+    escpos
+      .centerText("COPIA COMANDA - CONTROL", { bold: true, size: "title" })
+      .line("=")
+      .centerText(`MESA: ${mesaNombre}`, { bold: true, size: "title" })
+      .centerText(`(${zonaNombre})`, { bold: true })
+      .line()
+      .twoColumns("PEDIDO:", pedido.numero, true)
+      .twoColumns("HORA:", hora, true)
+      .twoColumns("MOZO:", mozoNombre)
+      .twoColumns("ORIGEN:", pedido.origen)
+      .twoColumns("FECHA:", fechaHora)
+      .line("=")
+      .centerText("DESGLOSE DE PRODUCTOS", { bold: true })
+      .line();
+
+    let totalItems = 0;
+    for (const det of pedido.detalles) {
+      const cant = Number(det.cantidad);
+      const subtotal = Number(det.subtotal);
+      totalItems += cant;
+      escpos.twoColumns(`${cant}x ${det.producto.nombre}`, `S/ ${subtotal.toFixed(2)}`, false);
+      if (det.observacion) {
+        escpos.note(det.observacion);
+      }
+    }
+
+    escpos.line();
+    escpos.twoColumns("TOTAL ITEMS:", `${totalItems} items`, true);
+    escpos.twoColumns("SUBTOTAL PEDIDO:", `S/ ${Number(pedido.subtotal).toFixed(2)}`, true);
+
+    if (pedido.observacion) {
+      escpos.line();
+      escpos.centerText("OBSERVACIÓN:", { bold: true });
+      escpos.textLine(pedido.observacion);
+    }
+
+    escpos
+      .line("=")
+      .centerText(`CONTROL #${pedido.numero}`, { bold: true })
+      .cut(true);
+
+    const buffer = escpos.build();
+
+    // 2. HTML Fallback
+    const itemsHtml = pedido.detalles
+      .map(
+        (d) => `
+        <div class="item-row">
+          <div class="item-cant font-bold text-sm">${Number(d.cantidad)}x</div>
+          <div class="item-desc font-bold text-sm">${d.producto.nombre}</div>
+          <div class="item-total font-bold text-sm">S/ ${Number(d.subtotal).toFixed(2)}</div>
+        </div>
+        ${
+          d.observacion
+            ? `<div class="obs-box">⚠️ Obs: ${d.observacion}</div>`
+            : ""
+        }
+      `
+      )
+      .join("");
+
+    const htmlContenido = `
+      <div class="text-center font-bold text-lg">COPIA COMANDA - CONTROL</div>
+      <div class="divider-double"></div>
+      <div class="text-center font-bold text-lg">MESA: ${mesaNombre}</div>
+      <div class="text-center text-xs">(${zonaNombre})</div>
+      <div class="divider"></div>
+      <div class="row"><span class="font-bold">PEDIDO:</span><span class="font-bold">${pedido.numero}</span></div>
+      <div class="row"><span>HORA:</span><span class="font-bold">${hora}</span></div>
+      <div class="row"><span>MOZO:</span><span>${mozoNombre}</span></div>
+      <div class="row"><span>ORIGEN:</span><span>${pedido.origen}</span></div>
+      <div class="divider"></div>
+      <div class="font-bold text-xs" style="margin-bottom: 4px;">PRODUCTOS:</div>
+      ${itemsHtml}
+      <div class="divider"></div>
+      <div class="row font-bold"><span>TOTAL ITEMS:</span><span>${totalItems}</span></div>
+      <div class="row font-bold"><span>SUBTOTAL:</span><span>S/ ${Number(pedido.subtotal).toFixed(2)}</span></div>
+      <div class="divider-double"></div>
+      <div class="text-center font-bold text-xs">CONTROL #${pedido.numero}</div>
+    `;
+
+    const ticketHtml = this.envolverHtmlTicket(
+      htmlContenido,
+      paperWidth,
+      `Copia Comanda ${pedido.numero} - ${mesaNombre}`
+    );
+
+    // 3. Envío de Red
+    let networkPrinted = false;
+    let error: string | undefined;
+
+    if (config.isActive) {
+      const netRes = await sendToNetworkPrinter(config.ipAddress, config.port, buffer, 3500);
+      networkPrinted = netRes.success;
+      if (!netRes.success) {
+        error = netRes.error;
+      }
+    } else {
+      error = "Impresora de caja/control inactiva en la configuración.";
+    }
+
+    return {
+      success: true,
+      networkPrinted,
+      target: "RECEPTION",
+      printerName: config.name,
+      ipAddress: config.ipAddress,
+      paperWidth,
+      error,
+      ticketHtml,
+      titulo: `Copia Comanda ${pedido.numero}`,
+    };
+  }
+
+  /**
+   * Imprime automáticamente en LAS DOS IMPRESORAS (Cocina + Caja/Control) de forma independiente.
+   */
+  async imprimirComandaDoble(pedidoId: string): Promise<{ cocina: ImpresionResult; control: ImpresionResult }> {
+    const [resCocina, resControl] = await Promise.allSettled([
+      this.imprimirComandaCocina(pedidoId),
+      this.imprimirComandaControl(pedidoId),
+    ]);
+
+    const cocina: ImpresionResult =
+      resCocina.status === "fulfilled"
+        ? resCocina.value
+        : {
+            success: false,
+            networkPrinted: false,
+            target: "KITCHEN",
+            printerName: "Impresora Cocina",
+            ipAddress: "",
+            paperWidth: "80mm",
+            error: resCocina.reason instanceof Error ? resCocina.reason.message : "Error al imprimir en cocina",
+            ticketHtml: "",
+            titulo: "Comanda Cocina",
+          };
+
+    const control: ImpresionResult =
+      resControl.status === "fulfilled"
+        ? resControl.value
+        : {
+            success: false,
+            networkPrinted: false,
+            target: "RECEPTION",
+            printerName: "Impresora Caja/Control",
+            ipAddress: "",
+            paperWidth: "80mm",
+            error: resControl.reason instanceof Error ? resControl.reason.message : "Error al imprimir en caja/control",
+            ticketHtml: "",
+            titulo: "Copia Comanda",
+          };
+
+    return { cocina, control };
   }
 
   /**
@@ -885,6 +1085,176 @@ export class PrinterService {
       error,
       ticketHtml,
       titulo: `${tipoTexto} ${numeroComprobante}`,
+    };
+  }
+
+  /**
+   * Imprime el Ticket Térmico de Cierre de Caja / Arqueo Diario (Reporte X / Z)
+   */
+  async imprimirCierreCaja(datos: {
+    fecha: string;
+    usuarioNombre: string;
+    totalGeneral: number;
+    totalEfectivo: number;
+    totalYape: number;
+    totalPlin: number;
+    totalTarjeta: number;
+    efectivoDeclarado?: number;
+    diferencia?: number;
+    cantidadAtenciones: number;
+    cantidadBoletas: number;
+    cantidadFacturas: number;
+    cantidadNotasVenta: number;
+    sucursalId?: string;
+  }): Promise<ImpresionResult> {
+    const config = await printerRepository.obtenerPorTarget("RECEPTION");
+    const paperWidth = (config.paperWidth as PaperWidth) || "80mm";
+
+    let empresaNombre = "RESTAURANTE CHINKA CHINKA";
+    let empresaRuc = "";
+    let empresaDir = "";
+
+    try {
+      const empresa = await prisma.empresa.findFirst();
+      if (empresa) {
+        empresaNombre = empresa.nombre || empresaNombre;
+        empresaRuc = empresa.ruc ? `RUC: ${empresa.ruc}` : "";
+        empresaDir = empresa.direccion || "";
+      }
+    } catch {
+      // Fallback
+    }
+
+    const fechaHora = formatearFecha(new Date());
+
+    // 1. ESC/POS Buffer
+    const escpos = new EscPosBuilder(paperWidth);
+    escpos
+      .centerText(empresaNombre, { bold: true, size: "double-height" })
+      .centerText("Donde te pierdes con el buen sabor");
+
+    if (empresaRuc) escpos.centerText(empresaRuc);
+    if (empresaDir) escpos.centerText(empresaDir);
+
+    escpos
+      .line("=")
+      .centerText("CIERRE DE CAJA DIARIO", { bold: true, size: "double-height" })
+      .centerText("(REPORTE OFICIAL)")
+      .line()
+      .twoColumns("FECHA CIERRE:", fechaHora)
+      .twoColumns("CAJERO:", datos.usuarioNombre)
+      .twoColumns("ATENCIONES:", String(datos.cantidadAtenciones))
+      .line()
+      .centerText("DESGLOSE POR MÉTODO DE PAGO", { bold: true })
+      .line()
+      .twoColumns("Efectivo en Caja:", `S/ ${datos.totalEfectivo.toFixed(2)}`)
+      .twoColumns("Yape Digital:", `S/ ${datos.totalYape.toFixed(2)}`)
+      .twoColumns("Plin Digital:", `S/ ${datos.totalPlin.toFixed(2)}`)
+      .twoColumns("Tarjetas POS:", `S/ ${datos.totalTarjeta.toFixed(2)}`)
+      .line("=")
+      .twoColumns("TOTAL VENTAS:", `S/ ${datos.totalGeneral.toFixed(2)}`)
+      .line("=");
+
+    if (datos.efectivoDeclarado !== undefined) {
+      const dif = datos.diferencia ?? (datos.efectivoDeclarado - datos.totalEfectivo);
+      const estadoCuadre = dif === 0 ? "CUADRADA" : dif > 0 ? "SOBRANTE" : "FALTANTE";
+      escpos
+        .centerText("ARQUEO DE EFECTIVO (GAVETA)", { bold: true })
+        .line()
+        .twoColumns("Efectivo Declarado:", `S/ ${datos.efectivoDeclarado.toFixed(2)}`)
+        .twoColumns("Efectivo Sistema:", `S/ ${datos.totalEfectivo.toFixed(2)}`)
+        .twoColumns(`DIFERENCIA (${estadoCuadre}):`, `S/ ${dif.toFixed(2)}`)
+        .line();
+    }
+
+    escpos
+      .centerText("COMPROBANTES EMITIDOS", { bold: true })
+      .line()
+      .twoColumns("Boletas de Venta:", String(datos.cantidadBoletas))
+      .twoColumns("Facturas con RUC:", String(datos.cantidadFacturas))
+      .twoColumns("Notas de Venta:", String(datos.cantidadNotasVenta))
+      .line()
+      .feed(2)
+      .centerText("___________________________")
+      .centerText("FIRMA DE CONFORMIDAD CAJERO")
+      .feed(3)
+      .cut();
+
+    const buffer = escpos.build();
+
+    // 2. HTML Fallback
+    const htmlContenido = `
+      <div class="text-center font-bold text-lg">${empresaNombre}</div>
+      ${empresaRuc ? `<div class="text-center text-xs">${empresaRuc}</div>` : ""}
+      ${empresaDir ? `<div class="text-center text-xs">${empresaDir}</div>` : ""}
+      <div class="divider-double"></div>
+      <div class="text-center font-bold text-lg">CIERRE DE CAJA DIARIO</div>
+      <div class="text-center text-xs font-bold">(REPORTE OFICIAL)</div>
+      <div class="divider"></div>
+      <div class="row"><span>FECHA:</span><span class="font-bold">${fechaHora}</span></div>
+      <div class="row"><span>CAJERO:</span><span class="font-bold">${datos.usuarioNombre}</span></div>
+      <div class="row"><span>ATENCIONES:</span><span>${datos.cantidadAtenciones}</span></div>
+      <div class="divider"></div>
+      <div class="font-bold text-xs" style="margin-bottom:4px;">DESGLOSE POR MÉTODO:</div>
+      <div class="row"><span>Efectivo:</span><span>S/ ${datos.totalEfectivo.toFixed(2)}</span></div>
+      <div class="row"><span>Yape:</span><span>S/ ${datos.totalYape.toFixed(2)}</span></div>
+      <div class="row"><span>Plin:</span><span>S/ ${datos.totalPlin.toFixed(2)}</span></div>
+      <div class="row"><span>Tarjeta:</span><span>S/ ${datos.totalTarjeta.toFixed(2)}</span></div>
+      <div class="divider-double"></div>
+      <div class="row font-bold text-lg"><span>TOTAL VENTAS:</span><span>S/ ${datos.totalGeneral.toFixed(2)}</span></div>
+      <div class="divider-double"></div>
+      ${
+        datos.efectivoDeclarado !== undefined
+          ? `
+          <div class="font-bold text-xs" style="margin-bottom:4px;">ARQUEO DE EFECTIVO:</div>
+          <div class="row"><span>Declarado:</span><span>S/ ${datos.efectivoDeclarado.toFixed(2)}</span></div>
+          <div class="row"><span>Sistema:</span><span>S/ ${datos.totalEfectivo.toFixed(2)}</span></div>
+          <div class="row font-bold"><span>Diferencia:</span><span>S/ ${(datos.diferencia ?? 0).toFixed(2)}</span></div>
+          <div class="divider"></div>
+        `
+          : ""
+      }
+      <div class="font-bold text-xs" style="margin-bottom:4px;">COMPROBANTES:</div>
+      <div class="row"><span>Boletas:</span><span>${datos.cantidadBoletas}</span></div>
+      <div class="row"><span>Facturas:</span><span>${datos.cantidadFacturas}</span></div>
+      <div class="row"><span>Notas de Venta:</span><span>${datos.cantidadNotasVenta}</span></div>
+      <div class="divider"></div>
+      <div style="margin-top: 24px; text-align: center;">
+        <div>___________________________</div>
+        <div class="text-xs font-bold" style="margin-top: 4px;">FIRMA CAJERO</div>
+      </div>
+    `;
+
+    const ticketHtml = this.envolverHtmlTicket(
+      htmlContenido,
+      paperWidth,
+      `Cierre de Caja - ${fechaHora}`
+    );
+
+    // 3. Envío de Red
+    let networkPrinted = false;
+    let error: string | undefined;
+
+    if (config.isActive) {
+      const netRes = await sendToNetworkPrinter(config.ipAddress, config.port, buffer, 3500);
+      networkPrinted = netRes.success;
+      if (!netRes.success) {
+        error = netRes.error;
+      }
+    } else {
+      error = "Impresora de recepción inactiva en la configuración.";
+    }
+
+    return {
+      success: true,
+      networkPrinted,
+      target: "RECEPTION",
+      printerName: config.name,
+      ipAddress: config.ipAddress,
+      paperWidth,
+      error,
+      ticketHtml,
+      titulo: `Cierre de Caja`,
     };
   }
 }

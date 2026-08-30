@@ -22,6 +22,8 @@ import ProductoCard from "@/components/productos/ProductoCard";
 import ProductoForm from "@/components/productos/ProductoForm";
 import ProductoModal from "@/components/productos/ProductoModal";
 import ProductoToolbar from "@/components/productos/ProductoToolbar";
+import { PosPageHeader } from "@/components/ui/PosPageHeader";
+import { PosBottomNav } from "@/components/ui/PosBottomNav";
 
 import { useProductos } from "@/hooks/useProductos";
 
@@ -395,41 +397,25 @@ export default function ProductosPage() {
   const esMensajeExito = Boolean(mensaje);
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 md:p-7">
+    <main className="min-h-screen bg-slate-100 p-4 pb-28 md:p-7 lg:pb-8">
       <div className="mx-auto max-w-[1600px] space-y-6">
-        <header className="rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950 p-6 text-white shadow-xl md:p-8">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-            <div>
-              <p className="text-sm font-black uppercase tracking-[0.25em] text-amber-400">
-                Restaurante Chinka Chinka
-              </p>
-
-              <h1 className="mt-2 flex items-center gap-3 text-3xl font-black md:text-4xl">
-                <ShoppingBasket size={38} />
-                Catálogo de platos y bebidas
-              </h1>
-
-              <p className="mt-3 max-w-2xl text-slate-300">
-                Registra y administra todo lo que vende el restaurante:
-                platos, gaseosas, bebidas, postres y demás productos que
-                aparecerán para el mozo y en la carta digital.
+        <PosPageHeader
+          title="Catálogo de Productos"
+          subtitle="Registra y administra todo lo que vende el restaurante: platos, bebidas, postres y control de stock."
+          icon={<ShoppingBasket size={32} />}
+          backHref="/dashboard"
+          backLabel="Volver al panel"
+          onRefresh={recargar}
+          refreshing={cargando}
+          actions={
+            <div className="rounded-2xl bg-white/10 px-4 py-2 text-right">
+              <p className="text-[10px] text-slate-300 font-bold uppercase">Sucursal</p>
+              <p className="text-xs font-black text-amber-300 truncate max-w-[140px]">
+                {cargandoDatos ? "..." : sucursal?.nombre ?? "Principal"}
               </p>
             </div>
-
-            <div className="rounded-2xl bg-white/10 px-5 py-4 backdrop-blur">
-              <p className="text-sm text-slate-300">
-                Sucursal activa
-              </p>
-
-              <p className="mt-1 font-black">
-                {cargandoDatos
-                  ? "Cargando..."
-                  : sucursal?.nombre ??
-                    "No disponible"}
-              </p>
-            </div>
-          </div>
-        </header>
+          }
+        />
 
         {mensajeVisible && (
           <section
@@ -772,6 +758,8 @@ export default function ProductosPage() {
           </div>
         </div>
       </ProductoModal>
+
+      <PosBottomNav />
     </main>
   );
 }

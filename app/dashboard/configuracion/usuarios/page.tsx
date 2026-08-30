@@ -18,6 +18,8 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { PosPageHeader } from "@/components/ui/PosPageHeader";
+import { PosBottomNav } from "@/components/ui/PosBottomNav";
 
 import {
   FormEvent,
@@ -845,72 +847,27 @@ export default function UsuariosPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 md:p-7">
+    <main className="min-h-screen bg-slate-100 p-4 pb-28 md:p-7 lg:pb-8">
       <div className="mx-auto max-w-[1600px] space-y-6">
-        <header className="rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950 p-6 text-white shadow-xl md:p-8">
-          <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-center">
-            <div>
-              <p className="text-sm font-black uppercase tracking-[0.25em] text-amber-400">
-                Restaurante Chinka Chinka
-              </p>
-
-              <h1 className="mt-2 flex items-center gap-3 text-3xl font-black md:text-4xl">
-                <Users
-                  size={38}
-                />
-                Usuarios y roles
-              </h1>
-
-              <p className="mt-3 max-w-2xl text-slate-300">
-                Administra al personal,
-                sus accesos y roles.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/dashboard/configuracion"
-                className="rounded-2xl bg-white/10 px-5 py-3 font-black transition hover:bg-white/20"
-              >
-                ← Configuración
-              </Link>
-
-              <button
-                type="button"
-                onClick={
-                  cargarUsuarios
-                }
-                disabled={
-                  cargando
-                }
-                className="flex items-center gap-2 rounded-2xl bg-white px-5 py-3 font-black text-slate-950 disabled:opacity-50"
-              >
-                <RefreshCcw
-                  size={18}
-                  className={
-                    cargando
-                      ? "animate-spin"
-                      : ""
-                  }
-                />
-                Actualizar
-              </button>
-
-              <button
-                type="button"
-                onClick={
-                  abrirCrear
-                }
-                className="flex items-center gap-2 rounded-2xl bg-amber-500 px-5 py-3 font-black text-slate-950 transition hover:bg-amber-400"
-              >
-                <Plus
-                  size={19}
-                />
-                Crear usuario
-              </button>
-            </div>
-          </div>
-        </header>
+        <PosPageHeader
+          title="Usuarios y Roles"
+          subtitle="Administra al personal del restaurante, sus accesos, contraseñas y roles de operación."
+          icon={<Users size={32} />}
+          backHref="/dashboard/configuracion"
+          backLabel="Volver a configuración"
+          onRefresh={cargarUsuarios}
+          refreshing={cargando}
+          actions={
+            <button
+              type="button"
+              onClick={abrirCrear}
+              className="flex items-center gap-2 rounded-2xl bg-amber-500 px-4 py-2.5 text-xs font-black text-slate-950 transition hover:bg-amber-400 active:scale-95 shadow-sm cursor-pointer"
+            >
+              <Plus size={16} />
+              <span>Crear usuario</span>
+            </button>
+          }
+        />
 
         {(mensaje ||
           error) && (
@@ -1443,6 +1400,8 @@ export default function UsuariosPage() {
           </form>
         </ModalBase>
       )}
+
+      <PosBottomNav />
     </main>
   );
 }

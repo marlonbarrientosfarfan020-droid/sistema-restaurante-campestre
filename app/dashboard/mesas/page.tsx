@@ -38,6 +38,7 @@ import { toast } from "sonner";
 
 import AbrirAtencionForm from "@/components/mesas/AbrirAtencionForm";
 import AgregarPedidoForm from "@/components/pedidos/AgregarPedidoForm";
+import { PosBottomNav } from "@/components/ui/PosBottomNav";
 
 import { useMesas } from "@/hooks/useMesas";
 import { usePedidos } from "@/hooks/usePedidos";
@@ -296,7 +297,7 @@ export default function MesasPage() {
   ] = useState("");
 
   const [ahora, setAhora] =
-    useState(Date.now());
+    useState(() => Date.now());
 
   const {
     mesas,
@@ -596,7 +597,7 @@ export default function MesasPage() {
     );
 
   return (
-    <main className="min-h-screen bg-slate-100">
+    <main className="min-h-screen bg-slate-100 pb-24 lg:pb-0">
       <div className="flex min-h-screen">
         <aside className="hidden w-72 shrink-0 border-r border-slate-800 bg-slate-950 px-5 py-6 text-white lg:block">
           <div className="mb-10 flex items-center gap-3">
@@ -1563,6 +1564,8 @@ export default function MesasPage() {
             </div>
           </div>
         )}
+
+      <PosBottomNav />
     </main>
   );
 }

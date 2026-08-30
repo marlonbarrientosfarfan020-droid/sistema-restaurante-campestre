@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import {
   BellRing,
@@ -30,6 +31,7 @@ import {
   UtensilsCrossed,
   WalletCards,
 } from "lucide-react";
+import { PosBottomNav } from "@/components/ui/PosBottomNav";
 
 type ApiResponse<T> = {
   success: boolean;
@@ -131,9 +133,7 @@ function saludoActual() {
   return "Buenas noches";
 }
 
-function estadoMesaVisual(
-  estado: string
-) {
+function estadoMesaVisual(estado: string) {
   const mapa: Record<
     string,
     {
@@ -142,112 +142,75 @@ function estadoMesaVisual(
       tarjeta: string;
       badge: string;
       accion: string;
+      esLibre: boolean;
     }
   > = {
     LIBRE: {
-      texto:
-        "Libre",
-      punto:
-        "bg-slate-400",
-      tarjeta:
-        "border-slate-200 bg-white",
-      badge:
-        "bg-slate-100 text-slate-700",
-      accion:
-        "Abrir y pedir",
+      texto: "Libre",
+      punto: "bg-emerald-400 ring-2 ring-emerald-400/20",
+      tarjeta: "border-slate-200/90 bg-white hover:border-emerald-300",
+      badge: "bg-emerald-50 text-emerald-700 border border-emerald-200/60",
+      accion: "Abrir y pedir",
+      esLibre: true,
     },
-
     OCUPADA: {
-      texto:
-        "Ocupada",
-      punto:
-        "bg-amber-500",
-      tarjeta:
-        "border-amber-200 bg-amber-50",
-      badge:
-        "bg-amber-100 text-amber-800",
-      accion:
-        "Atender",
+      texto: "Ocupada",
+      punto: "bg-amber-500 ring-2 ring-amber-500/20",
+      tarjeta: "border-amber-300/80 bg-amber-50/20 hover:border-amber-400",
+      badge: "bg-amber-100 text-amber-900 border border-amber-300/60",
+      accion: "Atender mesa",
+      esLibre: false,
     },
-
     PEDIDO_PENDIENTE: {
-      texto:
-        "Pedido pendiente",
-      punto:
-        "bg-orange-500",
-      tarjeta:
-        "border-orange-200 bg-orange-50",
-      badge:
-        "bg-orange-100 text-orange-800",
-      accion:
-        "Atender",
+      texto: "En preparación",
+      punto: "bg-sky-500 ring-2 ring-sky-500/20",
+      tarjeta: "border-sky-300/80 bg-sky-50/20 hover:border-sky-400",
+      badge: "bg-sky-100 text-sky-900 border border-sky-300/60",
+      accion: "Ver pedido",
+      esLibre: false,
     },
-
     CONSUMIENDO: {
-      texto:
-        "Consumiendo",
-      punto:
-        "bg-yellow-500",
-      tarjeta:
-        "border-yellow-200 bg-yellow-50",
-      badge:
-        "bg-yellow-100 text-yellow-800",
-      accion:
-        "Nuevo pedido",
+      texto: "Consumiendo",
+      punto: "bg-amber-500 ring-2 ring-amber-500/20",
+      tarjeta: "border-amber-300/80 bg-white hover:border-amber-400",
+      badge: "bg-amber-100 text-amber-900 border border-amber-300/60",
+      accion: "Nuevo pedido",
+      esLibre: false,
     },
-
     SOLICITO_CUENTA: {
-      texto:
-        "Cuenta solicitada",
-      punto:
-        "bg-blue-500",
-      tarjeta:
-        "border-blue-200 bg-blue-50",
-      badge:
-        "bg-blue-100 text-blue-800",
-      accion:
-        "Ver cuenta",
+      texto: "Pidiendo cuenta",
+      punto: "bg-blue-500 animate-pulse ring-2 ring-blue-500/20",
+      tarjeta: "border-blue-400 bg-blue-50/30 hover:border-blue-500 ring-2 ring-blue-500/10",
+      badge: "bg-blue-100 text-blue-900 font-black border border-blue-300",
+      accion: "Ver cuenta",
+      esLibre: false,
     },
-
     PAGADA: {
-      texto:
-        "Pagada",
-      punto:
-        "bg-emerald-500",
-      tarjeta:
-        "border-emerald-200 bg-emerald-50",
-      badge:
-        "bg-emerald-100 text-emerald-800",
-      accion:
-        "Revisar",
+      texto: "Pagada",
+      punto: "bg-emerald-500 ring-2 ring-emerald-500/20",
+      tarjeta: "border-emerald-300 bg-emerald-50/20 hover:border-emerald-400",
+      badge: "bg-emerald-100 text-emerald-800 border border-emerald-300",
+      accion: "Liberar mesa",
+      esLibre: false,
     },
-
     LIMPIEZA: {
-      texto:
-        "Limpieza",
-      punto:
-        "bg-violet-500",
-      tarjeta:
-        "border-violet-200 bg-violet-50",
-      badge:
-        "bg-violet-100 text-violet-800",
-      accion:
-        "Revisar",
+      texto: "Por limpiar",
+      punto: "bg-violet-500 ring-2 ring-violet-500/20",
+      tarjeta: "border-violet-300 bg-violet-50/20 hover:border-violet-400",
+      badge: "bg-violet-100 text-violet-800 border border-violet-300",
+      accion: "Habilitar",
+      esLibre: false,
     },
   };
 
   return (
     mapa[estado] ?? {
-      texto:
-        estado,
-      punto:
-        "bg-slate-400",
-      tarjeta:
-        "border-slate-200 bg-white",
-      badge:
-        "bg-slate-100 text-slate-700",
-      accion:
-        "Atender",
+      texto: estado,
+      punto: "bg-slate-400",
+      tarjeta: "border-slate-200 bg-white",
+      badge: "bg-slate-100 text-slate-700",
+      accion: "Atender",
+      esLibre: false,
     }
   );
 }
@@ -1001,123 +964,81 @@ export default function MozoHomePage() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
-              {mesasFiltradas.map(
-                (mesa) => {
-                  const visual =
-                    estadoMesaVisual(
-                      mesa.estado
-                    );
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 pb-28">
+              {mesasFiltradas.map((mesa) => {
+                const visual = estadoMesaVisual(mesa.estado);
 
-                  return (
-                    <Link
-                      key={
-                        mesa.id
-                      }
-                      href={`/dashboard/mozo/mesa/${mesa.id}`}
-                      className={`group relative overflow-hidden rounded-[26px] border-2 p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] ${visual.tarjeta}`}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="truncate text-[10px] font-black uppercase tracking-wider text-slate-500">
-                            {
-                              mesa
-                                .zona
-                                .nombre
-                            }
-                          </p>
+                return (
+                  <Link
+                    key={mesa.id}
+                    href={`/dashboard/mozo/mesa/${mesa.id}`}
+                    className={`group relative flex flex-col justify-between rounded-3xl border p-3.5 sm:p-4 shadow-sm pos-touch-card select-none ${visual.tarjeta}`}
+                  >
+                    {/* Header de la Mesa */}
+                    <div>
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="truncate text-[10px] font-black uppercase tracking-wider text-slate-400">
+                          {mesa.zona.nombre}
+                        </span>
 
-                          <h3 className="mt-1 text-2xl font-black text-slate-950 md:text-3xl">
-                            {
-                              mesa.nombre
-                            }
-                          </h3>
-                        </div>
-
-                        <span
-                          className={`mt-1 h-3 w-3 shrink-0 rounded-full ${visual.punto}`}
-                        />
+                        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${visual.punto}`} />
                       </div>
 
-                      <span
-                        className={`mt-3 inline-flex rounded-full px-2.5 py-1 text-[10px] font-black ${visual.badge}`}
-                      >
-                        {
-                          visual.texto
-                        }
-                      </span>
+                      <div className="mt-1 flex items-baseline justify-between gap-2">
+                        <h3 className="text-xl sm:text-2xl font-black text-slate-900 leading-none truncate">
+                          {mesa.nombre}
+                        </h3>
 
+                        <span className={`rounded-full px-2 py-0.5 text-[9px] font-black shrink-0 ${visual.badge}`}>
+                          {visual.texto}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Contenido / Métricas de Consumo */}
+                    <div className="my-3">
                       {mesa.atencionActual ? (
-                        <>
-                          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-slate-200/80 pt-3">
-                            <div>
-                              <p className="text-[10px] font-bold uppercase text-slate-400">
-                                Consumo
-                              </p>
-
-                              <p className="mt-0.5 text-lg font-black text-emerald-700">
-                                {dinero(
-                                  mesa
-                                    .atencionActual
-                                    .total
-                                )}
-                              </p>
-                            </div>
-
-                            <div className="text-right">
-                              <p className="text-[10px] font-bold uppercase text-slate-400">
-                                Personas
-                              </p>
-
-                              <p className="mt-0.5 text-lg font-black text-slate-950">
-                                {
-                                  mesa
-                                    .atencionActual
-                                    .cantidadPersonas
-                                }
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="mt-3 flex items-center justify-between rounded-2xl bg-slate-950 px-3 py-2.5 text-white">
-                            <span className="text-xs font-black">
-                              {
-                                visual.accion
-                              }
-                            </span>
-
-                            <ChevronRight
-                              size={17}
-                              className="transition group-hover:translate-x-1"
-                            />
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          <p className="mt-4 text-xs font-semibold text-slate-500">
-                            Capacidad:{" "}
-                            {
-                              mesa.capacidad
-                            }{" "}
-                            personas
+                        <div className="space-y-1">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            Consumo actual
                           </p>
-
-                          <div className="mt-3 flex items-center justify-between rounded-2xl bg-amber-500 px-3 py-2.5 text-slate-950">
-                            <span className="text-xs font-black">
-                              Abrir y pedir
+                          <div className="flex items-baseline justify-between gap-1">
+                            <p className="text-base sm:text-lg font-black text-emerald-700 tabular-nums">
+                              {dinero(mesa.atencionActual.total)}
+                            </p>
+                            <span className="text-xs font-bold text-slate-500 flex items-center gap-0.5">
+                              <Users size={12} className="text-slate-400" />
+                              {mesa.atencionActual.cantidadPersonas}
                             </span>
-
-                            <ChevronRight
-                              size={17}
-                              className="transition group-hover:translate-x-1"
-                            />
                           </div>
-                        </>
+                        </div>
+                      ) : (
+                        <div className="space-y-1">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            Capacidad
+                          </p>
+                          <p className="text-xs font-bold text-slate-600 flex items-center gap-1">
+                            <Users size={13} className="text-amber-500" />
+                            <span>{mesa.capacidad} personas</span>
+                          </p>
+                        </div>
                       )}
-                    </Link>
-                  );
-                }
-              )}
+                    </div>
+
+                    {/* Botón de Acción Rápida */}
+                    <div
+                      className={`flex items-center justify-between rounded-2xl py-2 px-3 text-xs font-black transition ${
+                        visual.esLibre
+                          ? "bg-amber-500 text-slate-950 shadow-sm group-hover:bg-amber-400"
+                          : "bg-slate-900 text-white group-hover:bg-slate-800"
+                      }`}
+                    >
+                      <span className="truncate">{visual.accion}</span>
+                      <ChevronRight size={15} className="transition group-hover:translate-x-0.5 shrink-0" />
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           )}
         </section>
@@ -1203,49 +1124,7 @@ export default function MozoHomePage() {
         </section>
       </div>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-slate-200 bg-white/95 px-3 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_30px_rgba(15,23,42,0.08)] backdrop-blur-xl lg:hidden">
-        <div className="mx-auto grid max-w-lg grid-cols-4 gap-1">
-          <Link
-            href="/dashboard/mozo"
-            className="flex flex-col items-center justify-center rounded-2xl bg-slate-950 px-2 py-2 text-[10px] font-black text-white"
-          >
-            <Sparkles
-              size={20}
-            />
-            Inicio
-          </Link>
-
-          <a
-            href="#mesas"
-            className="flex flex-col items-center justify-center rounded-2xl px-2 py-2 text-[10px] font-black text-slate-600"
-          >
-            <Users
-              size={20}
-            />
-            Mesas
-          </a>
-
-          <Link
-            href="/dashboard/pedidos"
-            className="flex flex-col items-center justify-center rounded-2xl px-2 py-2 text-[10px] font-black text-slate-600"
-          >
-            <ReceiptText
-              size={20}
-            />
-            Pedidos
-          </Link>
-
-          <Link
-            href="/dashboard/caja"
-            className="flex flex-col items-center justify-center rounded-2xl px-2 py-2 text-[10px] font-black text-slate-600"
-          >
-            <CircleDollarSign
-              size={20}
-            />
-            Caja
-          </Link>
-        </div>
-      </nav>
+      <PosBottomNav />
     </main>
   );
 }

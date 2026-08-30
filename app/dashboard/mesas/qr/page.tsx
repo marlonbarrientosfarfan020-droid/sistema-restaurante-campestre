@@ -17,6 +17,8 @@ import {
   QrCode,
   RefreshCcw,
 } from "lucide-react";
+import { PosPageHeader } from "@/components/ui/PosPageHeader";
+import { PosBottomNav } from "@/components/ui/PosBottomNav";
 
 import QRCode from "qrcode";
 
@@ -42,9 +44,6 @@ type MesaQR = Mesa & {
   qrImagen: string;
   url: string;
 };
-
-const SUCURSAL_ID =
-  "cmsf8svo80001m0vgby4fu7qs";
 
 export default function MesasQRPage() {
   const [mesas, setMesas] =
@@ -74,10 +73,26 @@ export default function MesasQRPage() {
         setCargando(true);
         setError("");
 
+        // 1. Obtener la sucursal activa dinámicamente
+        const resSucursal = await fetch("/api/sucursales/principal", {
+          method: "GET",
+          cache: "no-store",
+        });
+        const sucursalData = (await resSucursal.json()) as ApiResponse<{ id: string }>;
+
+        if (!resSucursal.ok || !sucursalData.success || !sucursalData.data?.id) {
+          throw new Error(
+            sucursalData.message || "No se pudo obtener la sucursal activa."
+          );
+        }
+
+        const sucursalId = sucursalData.data.id;
+
+        // 2. Cargar las mesas de dicha sucursal
         const respuesta =
           await fetch(
             `/api/mesas?sucursalId=${encodeURIComponent(
-              SUCURSAL_ID
+              sucursalId
             )}`,
             {
               method: "GET",
@@ -368,67 +383,29 @@ export default function MesasQRPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 md:p-7">
+    <main className="min-h-screen bg-slate-100 p-4 pb-28 md:p-7 lg:pb-8">
       <div className="mx-auto max-w-[1600px] space-y-6">
-        <header className="print:hidden rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950 p-6 text-white shadow-xl md:p-8">
-          <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
-            <div>
-              <p className="text-sm font-black uppercase tracking-[0.25em] text-amber-400">
-                Restaurante Chinka Chinka
-              </p>
-
-              <h1 className="mt-2 flex items-center gap-3 text-3xl font-black md:text-4xl">
-                <QrCode
-                  size={38}
-                />
-
-                QR de mesas
-              </h1>
-
-              <p className="mt-3 text-slate-300">
-                Cada QR identifica automáticamente la mesa del cliente.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/dashboard"
-                className="flex items-center gap-2 rounded-2xl bg-white/10 px-5 py-3 font-black text-white"
-              >
-                <ArrowLeft
-                  size={19}
-                />
-                Volver
-              </Link>
-
+        <div className="print:hidden">
+          <PosPageHeader
+            title="Códigos QR de Mesas"
+            subtitle="Cada QR identifica automáticamente la mesa del cliente para toma de pedidos desde su celular."
+            icon={<QrCode size={32} />}
+            backHref="/dashboard/mesas"
+            backLabel="Volver a mesas"
+            onRefresh={cargarMesas}
+            refreshing={cargando}
+            actions={
               <button
                 type="button"
-                onClick={
-                  cargarMesas
-                }
-                className="flex items-center gap-2 rounded-2xl bg-white/10 px-5 py-3 font-black text-white"
+                onClick={imprimirTodos}
+                className="flex items-center gap-2 rounded-2xl bg-amber-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-sm transition hover:bg-amber-400 active:scale-95 cursor-pointer"
               >
-                <RefreshCcw
-                  size={19}
-                />
-                Actualizar
+                <Printer size={16} />
+                <span>Imprimir todos</span>
               </button>
-
-              <button
-                type="button"
-                onClick={
-                  imprimirTodos
-                }
-                className="flex items-center gap-2 rounded-2xl bg-amber-500 px-5 py-3 font-black text-slate-950"
-              >
-                <Printer
-                  size={19}
-                />
-                Imprimir todos
-              </button>
-            </div>
-          </div>
-        </header>
+            }
+          />
+        </div>
 
         {error && (
           <div className="print:hidden rounded-2xl border border-red-200 bg-red-50 p-4 font-bold text-red-700">
@@ -561,6 +538,10 @@ export default function MesasQRPage() {
           }
         }
       `}</style>
+
+      <div className="print:hidden">
+        <PosBottomNav />
+      </div>
     </main>
   );
 }

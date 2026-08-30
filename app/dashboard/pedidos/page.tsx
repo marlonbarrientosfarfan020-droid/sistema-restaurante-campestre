@@ -28,6 +28,8 @@ import {
 } from "lucide-react";
 
 import { useBandejaPedidos } from "@/hooks/useBandejaPedidos";
+import { PosPageHeader } from "@/components/ui/PosPageHeader";
+import { PosBottomNav } from "@/components/ui/PosBottomNav";
 
 import type {
   PedidoResumen,
@@ -688,104 +690,32 @@ export default function PedidosPage() {
    */
 
   return (
-    <main className="min-h-screen bg-slate-100 px-4 py-5 md:px-7 md:py-7">
+    <main className="min-h-screen bg-slate-100 px-4 py-5 pb-28 md:px-7 md:py-7 lg:pb-8">
 
       <div className="mx-auto max-w-[1600px] space-y-5">
 
         {/* ===================================================
             HEADER
         ==================================================== */}
-
-        <header className="overflow-hidden rounded-[30px] bg-gradient-to-r from-slate-950 via-slate-900 to-orange-950 text-white shadow-xl">
-
-          <div className="flex flex-col gap-6 p-6 md:flex-row md:items-center md:justify-between md:p-8">
-
-            <div>
-
-              <p className="text-xs font-black uppercase tracking-[0.28em] text-orange-400">
-                Restaurante
-                Chinka Chinka
-              </p>
-
-              <h1 className="mt-2 flex items-center gap-3 text-3xl font-black md:text-4xl">
-
-                <ShoppingBasket
-                  size={38}
-                />
-
-                Centro de Pedidos
-
-              </h1>
-
-              <p className="mt-3 max-w-2xl text-sm text-slate-300 md:text-base">
-                Confirma pedidos nuevos y
-                supervisa en tiempo real el
-                avance entre Cocina, Entregas
-                y la mesa.
-              </p>
-
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-
-              <button
-                type="button"
-                onClick={() =>
-                  cargarPedidos()
-                }
-                className="flex items-center gap-2 rounded-2xl bg-white/10 px-5 py-3 font-black text-white transition hover:bg-white/20"
-              >
-                <RefreshCw
-                  size={18}
-                />
-
-                Actualizar
-              </button>
-
-              <Link
-                href="/dashboard"
-                className="flex items-center gap-2 rounded-2xl bg-white px-5 py-3 font-black text-slate-950 transition hover:bg-slate-100"
-              >
-                <MapPin
-                  size={18}
-                />
-
-                Ver mesas
-              </Link>
-
-            </div>
-
+        <PosPageHeader
+          title="Centro de Pedidos"
+          subtitle="Confirma pedidos y supervisa en tiempo real el avance entre Cocina, Entregas y la mesa."
+          icon={<ShoppingBasket size={32} />}
+          backHref="/dashboard"
+          backLabel="Volver al panel"
+          onRefresh={cargarPedidos}
+          refreshing={cargando}
+        >
+          <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-300">
+            <span className="flex items-center gap-2">
+              <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-400" />
+              Actualización automática
+            </span>
+            <span>Cada 5 segundos</span>
+            <span>•</span>
+            <span className="text-amber-300">{resumen.total} pedidos en el periodo</span>
           </div>
-
-          <div className="border-t border-white/10 bg-black/20 px-6 py-3 md:px-8">
-
-            <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-300">
-
-              <span className="flex items-center gap-2">
-
-                <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-400" />
-
-                Actualización automática
-
-              </span>
-
-              <span>
-                Cada 5 segundos
-              </span>
-
-              <span>
-                •
-              </span>
-
-              <span>
-                {resumen.total} pedidos en el periodo
-              </span>
-
-            </div>
-
-          </div>
-
-        </header>
+        </PosPageHeader>
 
         {/* ===================================================
             MENSAJES
@@ -1686,6 +1616,7 @@ export default function PedidosPage() {
 
       </div>
 
+      <PosBottomNav />
     </main>
   );
 }

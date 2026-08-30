@@ -30,7 +30,11 @@ export const metadata: Metadata = {
   description: "Carta Digital Gastronómica y Sistema POS de Alta Cocina Campestre Peruana.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html
       lang="es"

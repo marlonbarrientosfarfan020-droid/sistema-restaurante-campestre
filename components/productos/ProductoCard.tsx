@@ -88,7 +88,7 @@ export default function ProductoCard({
     !estaAgotado;
 
   return (
-    <article className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl">
+    <article className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl pos-touch-card">
       {/* =====================================================
           IMAGEN
       ====================================================== */}

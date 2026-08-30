@@ -6,6 +6,7 @@ import {
 import { AppError } from "@/lib/errors";
 import { fail, ok } from "@/lib/response";
 import { pedidoService } from "@/services/pedido.service";
+import { exigirSesion } from "@/lib/auth-guard";
 
 function manejarError(error: unknown) {
   if (error instanceof AppError) {
@@ -40,8 +41,17 @@ function manejarError(error: unknown) {
   );
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    await exigirSesion(request, [
+      "COCINA",
+      "BARRA",
+      "ADMINISTRADOR",
+      "SUPERADMIN",
+      "GERENTE",
+      "MOZO",
+    ]);
+
     const pedidos =
       await pedidoService.listarParaCocina();
 
@@ -60,6 +70,15 @@ export async function PATCH(
   request: NextRequest
 ) {
   try {
+    await exigirSesion(request, [
+      "COCINA",
+      "BARRA",
+      "ADMINISTRADOR",
+      "SUPERADMIN",
+      "GERENTE",
+      "MOZO",
+    ]);
+
     const body =
       await request.json();
 

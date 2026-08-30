@@ -25,6 +25,9 @@ import {
 } from "react";
 import { usePrinter } from "@/hooks/usePrinter";
 import { ThermalReceiptModal } from "@/components/impresion/ThermalReceiptModal";
+import { PosPageHeader } from "@/components/ui/PosPageHeader";
+import { PosBottomNav } from "@/components/ui/PosBottomNav";
+import { formatearFecha, formatearMoneda } from "@/lib/formatters";
 
 type ApiResponse<T> = {
   success: boolean;
@@ -146,29 +149,13 @@ type NotaVentaDetalle = {
 function dinero(
   valor: string | number | null | undefined
 ) {
-  const numero =
-    Number(valor ?? 0);
-
-  return `S/ ${
-    Number.isFinite(numero)
-      ? numero.toFixed(2)
-      : "0.00"
-  }`;
+  return formatearMoneda(valor);
 }
 
 function fechaPeru(
   fecha: string
 ) {
-  return new Intl.DateTimeFormat(
-    "es-PE",
-    {
-      dateStyle: "short",
-      timeStyle: "short",
-      timeZone: "America/Lima",
-    }
-  ).format(
-    new Date(fecha)
-  );
+  return formatearFecha(fecha);
 }
 
 export default function ComprobantesPage() {
@@ -389,61 +376,17 @@ export default function ComprobantesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 md:p-7">
+    <main className="min-h-screen bg-slate-100 p-4 pb-28 md:p-7 lg:pb-8">
       <div className="mx-auto max-w-[1600px] space-y-6">
-        <header className="rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950 p-6 text-white shadow-xl md:p-8">
-          <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
-            <div>
-              <p className="text-sm font-black uppercase tracking-[0.25em] text-amber-400">
-                Restaurante Chinka Chinka
-              </p>
-
-              <h1 className="mt-2 flex items-center gap-3 text-3xl font-black md:text-4xl">
-                <ReceiptText
-                  size={38}
-                />
-                Notas de Venta
-              </h1>
-
-              <p className="mt-3 max-w-2xl text-slate-300">
-                Consulta, revisa e imprime las notas de venta generadas desde Caja.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/dashboard"
-                className="flex items-center gap-2 rounded-2xl bg-white/10 px-5 py-3 font-black text-white transition hover:bg-white/20"
-              >
-                <ArrowLeft
-                  size={19}
-                />
-                Volver
-              </Link>
-
-              <button
-                type="button"
-                onClick={
-                  cargarNotas
-                }
-                disabled={
-                  cargando
-                }
-                className="flex items-center gap-2 rounded-2xl bg-white px-5 py-3 font-black text-slate-950 disabled:opacity-50"
-              >
-                <RefreshCcw
-                  size={19}
-                  className={
-                    cargando
-                      ? "animate-spin"
-                      : ""
-                  }
-                />
-                Actualizar
-              </button>
-            </div>
-          </div>
-        </header>
+        <PosPageHeader
+          title="Comprobantes y Ventas"
+          subtitle="Consulta, revisa y reimprime Boletas, Facturas y Notas de Venta emitidas desde Caja."
+          icon={<ReceiptText size={32} />}
+          backHref="/dashboard"
+          backLabel="Volver al panel"
+          onRefresh={cargarNotas}
+          refreshing={cargando}
+        />
 
         {error && (
           <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 font-bold text-red-700">
@@ -899,6 +842,8 @@ export default function ComprobantesPage() {
         networkPrinted={ultimoResultado?.networkPrinted}
         networkError={ultimoResultado?.error}
       />
+
+      <PosBottomNav />
     </main>
   );
 }

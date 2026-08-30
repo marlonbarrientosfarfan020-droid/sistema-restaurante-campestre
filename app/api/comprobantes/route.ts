@@ -8,6 +8,7 @@ import { fail, ok } from "@/lib/response";
 import {
   comprobanteService,
 } from "@/services/comprobante.service";
+import { exigirSesion } from "@/lib/auth-guard";
 
 export const runtime = "nodejs";
 
@@ -59,6 +60,13 @@ export async function GET(
   request: NextRequest
 ) {
   try {
+    await exigirSesion(request, [
+      "CAJERO",
+      "ADMINISTRADOR",
+      "SUPERADMIN",
+      "GERENTE",
+    ]);
+
     const { searchParams } =
       new URL(request.url);
 
@@ -110,6 +118,13 @@ export async function POST(
   request: NextRequest
 ) {
   try {
+    await exigirSesion(request, [
+      "CAJERO",
+      "ADMINISTRADOR",
+      "SUPERADMIN",
+      "GERENTE",
+    ]);
+
     const body =
       await request.json();
 
