@@ -33,14 +33,14 @@ export function PosPageHeader({
   const router = useRouter();
 
   return (
-    <header className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-5 text-[#26211E] shadow-xs">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+    <header className="rounded-3xl border border-[#E2DDD5] bg-[#FFFFFF] p-4 sm:p-6 text-[#1C1917] shadow-sm">
+      <div className="flex flex-col justify-between gap-3.5 sm:flex-row sm:items-center">
         {/* Lado Izquierdo: Volver + Título */}
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-3.5 min-w-0">
           {backHref ? (
             <Link
               href={backHref}
-              className="flex h-10 items-center gap-1.5 rounded-xl border border-[#DEC8A5] bg-[#F4E7CF] px-3 text-xs font-black text-[#35251F] shadow-2xs transition hover:bg-[#DEC8A5] active:scale-95 shrink-0"
+              className="flex h-10 items-center gap-1.5 rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3.5 text-xs font-bold text-[#1E382B] shadow-2xs transition hover:bg-[#EBF3EE] hover:border-[#1E382B] active:scale-95 shrink-0"
               title={backLabel}
             >
               <ArrowLeft size={16} />
@@ -50,7 +50,7 @@ export function PosPageHeader({
             <button
               type="button"
               onClick={() => router.back()}
-              className="flex h-10 items-center gap-1.5 rounded-xl border border-[#DEC8A5] bg-[#F4E7CF] px-3 text-xs font-black text-[#35251F] shadow-2xs transition hover:bg-[#DEC8A5] active:scale-95 shrink-0 cursor-pointer"
+              className="flex h-10 items-center gap-1.5 rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3.5 text-xs font-bold text-[#1E382B] shadow-2xs transition hover:bg-[#EBF3EE] hover:border-[#1E382B] active:scale-95 shrink-0 cursor-pointer"
               title={backLabel}
             >
               <ArrowLeft size={16} />
@@ -60,18 +60,18 @@ export function PosPageHeader({
 
           <div className="min-w-0">
             {tag && (
-              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#B8643B] truncate">
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#B8532F] truncate">
                 {tag}
               </p>
             )}
 
-            <h1 className="flex items-center gap-2 text-lg sm:text-xl md:text-2xl font-black text-[#26211E] truncate leading-tight">
-              {icon && <span className="text-[#B8643B] shrink-0">{icon}</span>}
+            <h1 className="font-serif flex items-center gap-2.5 text-lg sm:text-xl md:text-2xl font-black text-[#1C1917] truncate leading-tight mt-0.5">
+              {icon && <span className="text-[#1E382B] shrink-0">{icon}</span>}
               <span className="truncate">{title}</span>
             </h1>
 
             {subtitle && (
-              <p className="mt-0.5 text-xs sm:text-sm font-medium text-[#6B5E55] line-clamp-1 max-w-2xl">
+              <p className="mt-0.5 text-xs sm:text-sm font-medium text-[#665E55] line-clamp-1 max-w-2xl">
                 {subtitle}
               </p>
             )}
@@ -87,12 +87,12 @@ export function PosPageHeader({
               type="button"
               onClick={onRefresh}
               disabled={refreshing}
-              className="flex h-10 items-center gap-1.5 rounded-xl border border-[#DEC8A5] bg-[#FFF8E7] px-3.5 text-xs font-black text-[#5D4037] shadow-2xs transition hover:bg-[#F4E7CF] disabled:opacity-50 active:scale-95 cursor-pointer"
+              className="flex h-10 items-center gap-1.5 rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3.5 text-xs font-bold text-[#1E382B] shadow-2xs transition hover:bg-[#EBF3EE] hover:border-[#1E382B] disabled:opacity-50 active:scale-95 cursor-pointer"
               title="Actualizar datos"
             >
               <RefreshCcw
                 size={15}
-                className={refreshing ? "animate-spin text-[#B8643B]" : ""}
+                className={refreshing ? "animate-spin text-[#B8532F]" : ""}
               />
               <span className="hidden sm:inline">Actualizar</span>
             </button>
@@ -100,7 +100,7 @@ export function PosPageHeader({
         </div>
       </div>
 
-      {children && <div className="mt-3 pt-3 border-t border-[#E8DAC2]">{children}</div>}
+      {children && <div className="mt-3.5 pt-3.5 border-t border-[#E2DDD5]">{children}</div>}
     </header>
   );
 }

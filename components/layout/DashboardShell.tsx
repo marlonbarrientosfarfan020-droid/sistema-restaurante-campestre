@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { DesktopSidebar, type UserSessionData } from "./DesktopSidebar";
 import { MobileDrawer } from "./MobileDrawer";
 import { MobileHeader } from "./MobileHeader";
+import { PosBottomNav } from "@/components/ui/PosBottomNav";
 
 interface DashboardShellProps {
   children: React.ReactNode;
@@ -75,7 +76,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F8F4EA] text-[#26211E]">
+    <div className="min-h-screen flex bg-[#F5F3EF] text-[#1C1917]">
       {/* 1. Sidebar Fijo en Laptop/Desktop */}
       <DesktopSidebar
         sesion={sesion}
@@ -97,7 +98,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
       />
 
       {/* 3. Área Principal */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden min-h-screen">
+      <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden min-h-screen pb-16 lg:pb-0">
         {/* Header Compacto Móvil */}
         <MobileHeader
           onAbrirDrawer={() => setDrawerAbierto(true)}
@@ -109,6 +110,9 @@ export function DashboardShell({ children }: DashboardShellProps) {
         <main className="flex-1 min-w-0 overflow-x-hidden">
           {children}
         </main>
+
+        {/* Navegación Inferior en Móviles */}
+        <PosBottomNav onAbrirDrawer={() => setDrawerAbierto(true)} />
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Menu, UtensilsCrossed } from "lucide-react";
+import { Menu } from "lucide-react";
 import type { UserSessionData } from "./DesktopSidebar";
 
 interface MobileHeaderProps {
@@ -16,29 +16,33 @@ export function MobileHeader({
   tituloModulo,
 }: MobileHeaderProps) {
   return (
-    <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between border-b border-[#E8DAC2] bg-[#FFFDF9]/95 px-3 backdrop-blur-md lg:hidden shadow-xs">
+    <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between border-b border-[#E2DDD5] bg-[#FFFFFF]/95 px-3 backdrop-blur-md lg:hidden shadow-xs">
       {/* Botón ☰ Menú Hamburguesa */}
       <button
         type="button"
         onClick={onAbrirDrawer}
-        className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F4E7CF] text-[#35251F] hover:bg-[#DEC8A5] active:scale-95 transition cursor-pointer shrink-0 shadow-xs"
+        className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FAF8F5] border border-[#E2DDD5] text-[#1E382B] hover:bg-[#EBF3EE] active:scale-95 transition cursor-pointer shrink-0 shadow-2xs"
         title="Abrir menú de navegación"
         aria-label="Abrir menú de navegación"
       >
-        <Menu size={22} className="text-[#35251F]" />
+        <Menu size={20} className="text-[#1E382B]" />
       </button>
 
-      {/* Centro: Título de Identidad Campestre */}
+      {/* Centro: Logo e Identidad Campestre */}
       <div className="flex items-center gap-2 min-w-0 text-center">
-        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#B8643B] text-white shrink-0 shadow-xs">
-          <UtensilsCrossed size={14} />
+        <div className="relative h-7 w-7 rounded-lg bg-[#FAF8F5] border border-[#E2DDD5] p-0.5 shrink-0 shadow-2xs flex items-center justify-center">
+          <img
+            src="/img/logo-chinka.png"
+            alt="Logo Chinka Chinka"
+            className="w-full h-full object-contain"
+          />
         </div>
         <div className="min-w-0">
-          <span className="block text-sm font-black tracking-tight text-[#35251F] truncate leading-tight">
+          <span className="block font-serif text-sm font-black tracking-tight text-[#1E382B] truncate leading-tight">
             CHINKA CHINKA
           </span>
           {tituloModulo && (
-            <span className="block text-[10px] font-bold text-[#746961] truncate leading-none">
+            <span className="block text-[10px] font-bold text-[#665E55] truncate leading-none">
               {tituloModulo}
             </span>
           )}
@@ -48,11 +52,11 @@ export function MobileHeader({
       {/* Derecha: Badge de Usuario / Rol */}
       <div className="flex items-center shrink-0">
         {sesion?.rol ? (
-          <span className="rounded-lg border border-[#DEC8A5] bg-[#FFF8E7] px-2 py-1 text-[10px] font-black uppercase text-[#5D4037] shadow-2xs">
+          <span className="rounded-lg border border-[#E2DDD5] bg-[#FAF8F5] px-2.5 py-1 text-[10px] font-black uppercase text-[#1E382B] shadow-2xs">
             {sesion.rol}
           </span>
         ) : (
-          <div className="h-8 w-8 rounded-full bg-[#F4E7CF] border border-[#DEC8A5] flex items-center justify-center text-xs font-black text-[#5D4037]">
+          <div className="h-8 w-8 rounded-full bg-[#EBF3EE] border border-[#E2DDD5] flex items-center justify-center text-xs font-black text-[#1E382B]">
             CC
           </div>
         )}

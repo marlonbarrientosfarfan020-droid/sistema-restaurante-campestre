@@ -80,13 +80,13 @@ export function DesktopSidebar({
       isActive: pathname === "/dashboard/mozo" || pathname.startsWith("/dashboard/mozo/"),
     },
     {
-      label: "Mesas",
+      label: "Mesas y Salón",
       href: "/dashboard/mesas",
       icon: UtensilsCrossed,
       isActive: pathname === "/dashboard/mesas",
     },
     {
-      label: "Pedidos",
+      label: "Centro de Pedidos",
       href: "/dashboard/pedidos",
       icon: ReceiptText,
       isActive: pathname === "/dashboard/pedidos",
@@ -104,7 +104,7 @@ export function DesktopSidebar({
       isActive: pathname === "/dashboard/entregas",
     },
     {
-      label: "Caja",
+      label: "Caja y Cobros",
       href: "/dashboard/caja",
       icon: CircleDollarSign,
       isActive: pathname === "/dashboard/caja",
@@ -175,50 +175,58 @@ export function DesktopSidebar({
           colapsado ? "justify-center px-2" : ""
         } ${
           item.isActive
-            ? "bg-[#4D362C] text-[#FFF8E7] shadow-sm"
-            : "text-[#D7CCC8] hover:bg-[#3E2C24] hover:text-[#FFF8E7]"
+            ? "bg-[#284D3B] text-[#FFFFFF] shadow-sm font-bold"
+            : "text-[#E2DDD5] hover:bg-[#284D3B]/60 hover:text-[#FFFFFF]"
         }`}
       >
         {item.isActive && (
-          <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-[#B8643B]" />
+          <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-[#D69E2E]" />
         )}
         <Icon
           size={19}
           className={`shrink-0 transition-colors ${
-            item.isActive ? "text-[#E6A078]" : "text-[#BCAAA4] group-hover:text-[#FFF8E7]"
+            item.isActive ? "text-[#D69E2E]" : "text-[#B0A79E] group-hover:text-[#FFFFFF]"
           }`}
         />
-        {!colapsado && <span className="truncate font-medium">{item.label}</span>}
+        {!colapsado && <span className="truncate">{item.label}</span>}
       </Link>
     );
   };
 
   return (
     <aside
-      className={`hidden lg:flex flex-col shrink-0 border-r border-[#4A3730] bg-[#35251F] text-[#F8F4EA] transition-all duration-200 select-none ${
+      className={`hidden lg:flex flex-col shrink-0 border-r border-[#2A4D3B] bg-[#1E382B] text-[#FFFFFF] transition-all duration-200 select-none ${
         colapsado ? "w-20" : "w-64"
       }`}
       style={{ minHeight: "100vh" }}
     >
-      {/* Cabecera / Identidad Campestre */}
-      <div className="flex items-center justify-between border-b border-[#4A3730] px-4 py-4">
+      {/* Cabecera con Logo Oficial */}
+      <div className="flex items-center justify-between border-b border-[#2A4D3B] px-4 py-4">
         {!colapsado ? (
           <Link href="/dashboard" className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#B8643B] text-white shadow-md">
-              <UtensilsCrossed size={20} />
+            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFFFFF] p-1 shadow-md">
+              <img
+                src="/img/logo-chinka.png"
+                alt="Logo Chinka Chinka"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-wider text-[#DEC8A5]">
+              <p className="text-[10px] font-black uppercase tracking-wider text-[#D69E2E]">
                 Restaurante Campestre
               </p>
-              <h1 className="text-base font-black text-[#FFF8E7] truncate leading-tight">
+              <h1 className="font-serif text-base font-black text-[#FFF9ED] truncate leading-tight">
                 Chinka Chinka
               </h1>
             </div>
           </Link>
         ) : (
-          <Link href="/dashboard" className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-[#B8643B] text-white shadow-md">
-            <UtensilsCrossed size={20} />
+          <Link href="/dashboard" className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFFFFF] p-1 shadow-md">
+            <img
+              src="/img/logo-chinka.png"
+              alt="Logo Chinka Chinka"
+              className="w-full h-full object-contain"
+            />
           </Link>
         )}
 
@@ -226,7 +234,7 @@ export function DesktopSidebar({
           <button
             type="button"
             onClick={onToggleColapso}
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#BCAAA4] hover:bg-[#4D362C] hover:text-[#FFF8E7] transition"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#E2DDD5] hover:bg-[#284D3B] hover:text-[#FFFFFF] transition"
             title="Colapsar menú"
           >
             <ChevronLeft size={16} />
@@ -249,7 +257,7 @@ export function DesktopSidebar({
         {/* Sección: OPERACIÓN DIARIA */}
         <div className="space-y-1">
           {!colapsado && (
-            <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.16em] text-[#DEC8A5]/90">
+            <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-[#D69E2E]">
               Operación
             </p>
           )}
@@ -259,18 +267,18 @@ export function DesktopSidebar({
         {/* Sección: GESTIÓN */}
         <div className="space-y-1">
           {!colapsado && (
-            <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.16em] text-[#DEC8A5]/90">
+            <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-[#D69E2E]">
               Gestión
             </p>
           )}
           {navItemsGestion.map(renderNavLink)}
         </div>
 
-        {/* Sección: ADMINISTRACIÓN */}
+        {/* Sección: ADMINISTRACIÓN (Solo roles autorizados) */}
         {puedeAdministrar && (
           <div className="space-y-1">
             {!colapsado && (
-              <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.16em] text-[#DEC8A5]/90">
+              <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-[#D69E2E]">
                 Administración
               </p>
             )}
@@ -279,84 +287,68 @@ export function DesktopSidebar({
         )}
       </div>
 
-      {/* Pie del Sidebar: Sesión + Carta Pública + Logout */}
-      <div className="border-t border-[#4A3730] p-3 space-y-2 bg-[#2D1F1A]">
-        {/* Acceso a Carta Pública */}
+      {/* Pie del Sidebar: Enlace a Carta Pública y Usuario */}
+      <div className="border-t border-[#2A4D3B] p-3 space-y-2">
+        {/* Acceso Rápido a Carta Pública */}
         {!colapsado ? (
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center justify-between rounded-xl bg-[#284D3B]/70 p-2.5 text-xs text-[#E2DDD5] border border-[#2A4D3B]">
             <Link
               href="/carta"
               target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 flex items-center justify-between gap-2 rounded-xl border border-[#B8643B]/40 bg-[#B8643B]/15 px-3 py-2 text-xs font-bold text-[#F4E7CF] transition hover:bg-[#B8643B]/25 hover:border-[#B8643B]"
-              title="Abrir carta digital pública"
+              className="flex items-center gap-2 hover:text-[#D69E2E] transition min-w-0 truncate font-semibold"
+              title="Abrir carta pública en nueva pestaña"
             >
-              <div className="flex items-center gap-2 truncate">
-                <Globe size={14} className="text-[#DEC8A5] shrink-0" />
-                <span className="truncate">Carta Pública</span>
-              </div>
-              <ExternalLink size={12} className="text-[#DEC8A5] shrink-0" />
+              <Globe size={15} className="text-[#D69E2E] shrink-0" />
+              <span className="truncate">Carta Pública</span>
+              <ExternalLink size={12} className="opacity-70 shrink-0" />
             </Link>
-
             <button
               type="button"
               onClick={copiarLinkCarta}
-              className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#B8643B]/40 bg-[#B8643B]/15 text-[#DEC8A5] hover:bg-[#B8643B]/25 transition shrink-0"
-              title="Copiar enlace de carta pública"
+              className="ml-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#1E382B] text-[#E2DDD5] hover:bg-[#D69E2E] hover:text-[#1C1917] transition cursor-pointer"
+              title="Copiar enlace"
             >
-              {copiado ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
+              {copiado ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
             </button>
           </div>
         ) : (
           <Link
             href="/carta"
             target="_blank"
-            rel="noopener noreferrer"
-            className="flex h-9 w-full items-center justify-center rounded-xl bg-[#B8643B]/20 text-[#DEC8A5] hover:bg-[#B8643B]/30"
+            className="flex h-10 w-full items-center justify-center rounded-xl bg-[#284D3B] text-[#D69E2E] hover:text-white transition"
             title="Carta Pública"
           >
-            <Globe size={16} />
+            <Globe size={18} />
           </Link>
         )}
 
-        {/* Tarjeta de Usuario */}
-        {!colapsado && (
-          <div className="rounded-xl bg-[#3E2C24] p-2.5">
-            <div className="flex items-center justify-between">
-              <p className="truncate text-xs font-bold text-[#FFF8E7]">
+        {/* Tarjeta de Usuario & Cerrar Sesión */}
+        <div className="flex items-center justify-between rounded-xl bg-[#15281E] p-2.5">
+          {!colapsado ? (
+            <div className="min-w-0 flex-1 pr-2">
+              <p className="truncate text-xs font-black text-[#FFF9ED]">
                 {cargandoSesion
                   ? "Cargando..."
-                  : sesion
-                  ? `${sesion.nombres} ${sesion.apellidos}`
+                  : sesion?.nombres
+                  ? `${sesion.nombres} ${sesion.apellidos || ""}`
                   : "Usuario"}
               </p>
-              {sesion?.rol && (
-                <span className="rounded bg-[#B8643B]/30 px-1.5 py-0.5 text-[9px] font-black uppercase text-[#F4E7CF] tracking-wide">
-                  {sesion.rol}
-                </span>
-              )}
-            </div>
-            {sesion?.correo && (
-              <p className="mt-0.5 truncate text-[11px] text-[#BCAAA4]">
-                {sesion.correo}
+              <p className="text-[10px] font-bold text-[#D69E2E] uppercase">
+                {sesion?.rol || "PERSONAL"}
               </p>
-            )}
-          </div>
-        )}
+            </div>
+          ) : null}
 
-        {/* Botón Salir */}
-        <button
-          type="button"
-          onClick={onCerrarSesion}
-          disabled={cerrandoSesion}
-          className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-red-300 transition hover:bg-red-950/40 hover:text-red-200 disabled:opacity-50 ${
-            colapsado ? "justify-center px-0" : ""
-          }`}
-          title="Cerrar sesión"
-        >
-          <LogOut size={16} className="shrink-0" />
-          {!colapsado && <span>{cerrandoSesion ? "Cerrando..." : "Cerrar sesión"}</span>}
-        </button>
+          <button
+            type="button"
+            onClick={onCerrarSesion}
+            disabled={cerrandoSesion}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#E2DDD5] hover:bg-rose-900/80 hover:text-white transition cursor-pointer disabled:opacity-50"
+            title="Cerrar sesión"
+          >
+            <LogOut size={16} />
+          </button>
+        </div>
       </div>
     </aside>
   );

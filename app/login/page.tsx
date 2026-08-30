@@ -1,28 +1,23 @@
 "use client";
 
+import React, { useState, useEffect, useRef, FormEvent } from "react";
 import {
   Eye,
   EyeOff,
-  LockKeyhole,
-  ShieldCheck,
-  UserRound,
+  Lock,
+  User,
   UtensilsCrossed,
+  Sparkles,
+  ArrowRight,
+  ChevronRight,
+  SunMedium,
 } from "lucide-react";
-
-import {
-  FormEvent,
-  useState,
-} from "react";
-
-
 
 type LoginResponse = {
   success: boolean;
   message: string;
-
   data?: {
     redirectTo: string;
-
     usuario: {
       nombres: string;
       apellidos: string;
@@ -32,1389 +27,367 @@ type LoginResponse = {
 };
 
 export default function LoginPage() {
+  const [identificador, setIdentificador] = useState("");
+  const [password, setPassword] = useState("");
+  const [mostrarPassword, setMostrarPassword] = useState(false);
+  const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState("");
 
+  // Estados para la animación y secuencia de 5 segundos
+  const [loginExitoso, setLoginExitoso] = useState(false);
+  const [faseBienvenida, setFaseBienvenida] = useState<0 | 1 | 2 | 3 | 4>(0);
+  const [datosLogin, setDatosLogin] = useState<LoginResponse["data"] | null>(null);
+  const [progreso, setProgreso] = useState(0);
 
-  const [
-    identificador,
-    setIdentificador,
-  ] = useState("");
+  const timersRef = useRef<NodeJS.Timeout[]>([]);
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  const [
-    password,
-    setPassword,
-  ] = useState("");
+  const limpiarTimers = () => {
+    timersRef.current.forEach((t) => clearTimeout(t));
+    timersRef.current = [];
+    if (intervalRef.current) clearInterval(intervalRef.current);
+  };
 
-  const [
-    mostrarPassword,
-    setMostrarPassword,
-  ] = useState(false);
+  const saltarAlDashboard = () => {
+    limpiarTimers();
+    if (datosLogin?.redirectTo) {
+      window.location.href = datosLogin.redirectTo;
+    }
+  };
 
-  const [
-    cargando,
-    setCargando,
-  ] = useState(false);
+  useEffect(() => {
+    if (!loginExitoso || !datosLogin) return;
 
-  const [
-    error,
-    setError,
-  ] = useState("");
+    // Respetar prefers-reduced-motion
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  async function iniciarSesion(
-    evento: FormEvent<HTMLFormElement>
-  ) {
+    if (reducedMotion) {
+      window.location.href = datosLogin.redirectTo;
+      return;
+    }
+
+    // Cronograma de la Secuencia de 5 Segundos (5000ms):
+    // 0ms   -> Fase 1: Entrada suave + Logo 3D + "¡Bienvenido a Chinka Chinka!"
+    // 1400ms -> Fase 2: "Donde te pierdes con el buen sabor"
+    // 3000ms -> Fase 3: "Una experiencia llena de sabor, naturaleza y tradición."
+    // 4700ms -> Fase 4: Fade out suave hacia el dashboard
+    // 5000ms -> Redirección al Dashboard
+    setFaseBienvenida(1);
+
+    const t1 = setTimeout(() => setFaseBienvenida(2), 1400);
+    const t2 = setTimeout(() => setFaseBienvenida(3), 3000);
+    const t3 = setTimeout(() => setFaseBienvenida(4), 4700);
+    const t4 = setTimeout(() => {
+      window.location.href = datosLogin.redirectTo;
+    }, 5000);
+
+    timersRef.current = [t1, t2, t3, t4];
+
+    // Barra de progreso fluida (0% a 100% en 5000ms)
+    const inicio = Date.now();
+    const duracion = 5000;
+    intervalRef.current = setInterval(() => {
+      const transcurrido = Date.now() - inicio;
+      const pct = Math.min(100, (transcurrido / duracion) * 100);
+      setProgreso(pct);
+    }, 40);
+
+    return () => limpiarTimers();
+  }, [loginExitoso, datosLogin]);
+
+  async function iniciarSesion(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
 
     try {
       setCargando(true);
       setError("");
 
-      const respuesta =
-        await fetch(
-          "/api/auth/login",
-          {
-            method: "POST",
+      const respuesta = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          identificador,
+          password,
+        }),
+      });
 
-            headers: {
-              "Content-Type":
-                "application/json",
-            },
+      const resultado = (await respuesta.json()) as LoginResponse;
 
-            body: JSON.stringify({
-              identificador,
-              password,
-            }),
-          }
-        );
-
-     const texto = await respuesta.text();
-
-console.log("STATUS LOGIN:", respuesta.status);
-console.log("CONTENT-TYPE:", respuesta.headers.get("content-type"));
-console.log("RESPUESTA LOGIN:", texto);
-
-let resultado: LoginResponse;
-
-try {
-  resultado = JSON.parse(texto) as LoginResponse;
-} catch {
-  throw new Error(
-    `La API de login no devolvió JSON. Estado HTTP: ${respuesta.status}`
-  );
-}
-
-      if (
-        !respuesta.ok ||
-        !resultado.success ||
-        !resultado.data
-      ) {
-        throw new Error(
-          resultado.message ||
-            "No se pudo iniciar sesión."
-        );
+      if (!respuesta.ok || !resultado.success || !resultado.data) {
+        throw new Error(resultado.message || "Credenciales incorrectas.");
       }
 
-     window.location.href =
-  resultado.data.redirectTo;
-    } catch (
-      errorDesconocido
-    ) {
-      setError(
-        errorDesconocido instanceof Error
-          ? errorDesconocido.message
-          : "No se pudo iniciar sesión."
-      );
-    } finally {
+      // Login exitoso: Iniciar secuencia de bienvenida
+      setDatosLogin(resultado.data);
+      setLoginExitoso(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error al iniciar sesión.");
       setCargando(false);
     }
   }
 
   return (
-    <main className="login-root">
-      <div className="login-layout">
-        {/* =====================================================
-            PANEL IZQUIERDO
-        ====================================================== */}
-        <section className="side-panel left-panel">
-          <img
-            src="/img/chinka-gastronomia.png"
-            alt="Gastronomía Restaurante Chinka Chinka"
-            className="side-image"
-          />
+    <div className="relative min-h-screen w-full flex items-center justify-center bg-[#F5F3EF] overflow-hidden select-none">
+      {/* ============================================================
+          FONDO PANORÁMICO CAMPESTRE CON LUZ SOLAR CÁLIDA
+          ============================================================ */}
+      <div className="absolute inset-0 z-0">
+        <img
+          src="/img/hero-campestre.jpg"
+          alt="Restaurante Campestre Chinka Chinka"
+          className={`w-full h-full object-cover object-center transition-transform duration-1000 ${
+            loginExitoso ? "scale-110 filter brightness-95" : "scale-100 filter brightness-90"
+          }`}
+        />
+        {/* Capa de luz solar y atmósfera natural verde bosque / nogal */}
+        <div
+          className={`absolute inset-0 transition-opacity duration-1000 ${
+            loginExitoso
+              ? "bg-gradient-to-tr from-[#1E382B]/90 via-[#2B1D16]/80 to-[#1E382B]/85 backdrop-blur-[3px]"
+              : "bg-gradient-to-tr from-[#1E382B]/85 via-[#2B1D16]/75 to-[#1E382B]/60 backdrop-blur-[2px]"
+          }`}
+        />
+        {/* Rayo de sol cálido sutil */}
+        <div className="absolute -top-32 -right-32 w-96 h-96 bg-amber-400/20 rounded-full blur-3xl pointer-events-none" />
+      </div>
 
-          <div className="left-overlay" />
+      {/* ============================================================
+          SECUENCIA 1: FORMULARIO DE LOGIN CON FADE + ZOOM SUAVE
+          ============================================================ */}
+      {!loginExitoso && (
+        <div className="relative z-10 w-full max-w-md p-4 sm:p-6 transition-all duration-500 animate-in fade-in zoom-in-95">
+          <div className="rounded-3xl border border-[#E2DDD5]/80 bg-[#FFFFFF] p-6 sm:p-8 shadow-2xl backdrop-blur-sm">
+            {/* Header del Login con Logo Original */}
+            <div className="text-center space-y-3 pb-2">
+              <div className="relative mx-auto w-24 h-24 sm:w-28 sm:h-28">
+                <img
+                  src="/img/logo-chinka.png"
+                  alt="Logo Chinka Chinka"
+                  className="w-full h-full object-contain drop-shadow-md"
+                />
+              </div>
 
-          <div className="left-copy">
-            <p className="left-title">
-              Donde te pierdes
-            </p>
-
-            <p className="left-title left-title-accent">
-              con el buen sabor
-            </p>
-
-            <div className="brand-dots">
-              <span className="dot green" />
-              <span className="dot red" />
-              <span className="dot yellow" />
-              <span className="dot red" />
-              <span className="dot green" />
-            </div>
-
-            <div className="location-pill">
-              📍 La Encañada · Panam. Sur Km 146.5
-            </div>
-          </div>
-
-          <div className="tricolor tricolor-right" />
-        </section>
-
-        {/* =====================================================
-            PANEL CENTRAL
-        ====================================================== */}
-        <section className="center-panel">
-          <div className="center-pattern">
-            <span className="pattern-item pattern-1">
-              🌶️
-            </span>
-
-            <span className="pattern-item pattern-2">
-              🍃
-            </span>
-
-            <span className="pattern-item pattern-3">
-              🥘
-            </span>
-
-            <span className="pattern-item pattern-4">
-              🍽️
-            </span>
-          </div>
-
-          <div className="center-content">
-            <div className="brand-block">
-              <img
-                src="/img/logo-chinka.png"
-                alt="Logo Restaurante Chinka Chinka"
-                className="brand-logo"
-              />
-
-              <p className="brand-eyebrow">
-                Restaurante
-              </p>
-
-              <h1 className="brand-name">
-                Chinka Chinka
-              </h1>
-
-              <p className="brand-tagline">
-                Donde te pierdes con el buen sabor
-              </p>
-
-              <div className="brand-line" />
-            </div>
-
-            <div className="login-card">
-              <div className="login-heading">
-                <h2>
-                  Iniciar sesión
-                </h2>
-
-                <p>
-                  Ingresa tus credenciales para acceder al sistema.
+              <div>
+                <p className="text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] text-[#B8532F]">
+                  Restaurante Campestre
+                </p>
+                <h1 className="font-serif text-2xl sm:text-3xl font-black text-[#1E382B] tracking-tight mt-0.5">
+                  Chinka Chinka
+                </h1>
+                <p className="text-xs font-medium text-[#665E55] italic mt-1">
+                  “Donde te pierdes con el buen sabor”
                 </p>
               </div>
 
-              <form
-                onSubmit={iniciarSesion}
-                className="login-form"
-              >
-                <label className="field-group">
-                  <span className="field-label">
-                    Correo electrónico
-                  </span>
+              {/* Línea textil andina sutil */}
+              <div className="w-16 h-0.5 mx-auto bg-gradient-to-r from-[#1E382B] via-[#D69E2E] to-[#B8532F] rounded-full mt-2" />
+            </div>
 
-                  <div className="field-shell">
-                    <UserRound
-                      size={18}
-                      className="field-icon"
-                    />
+            {/* Alerta de Error */}
+            {error && (
+              <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-bold text-rose-800 flex items-center gap-2 animate-in fade-in slide-in-from-top-1">
+                <span className="h-2 w-2 rounded-full bg-rose-600 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
 
-                    <input
-                      type="email"
-                      autoComplete="username"
-                      value={identificador}
-                      onChange={(evento) =>
-                        setIdentificador(
-                          evento.target.value
-                        )
-                      }
-                      placeholder="usuario@chinkachinka.pe"
-                      required
-                    />
-                  </div>
+            {/* Formulario */}
+            <form onSubmit={iniciarSesion} className="mt-6 space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#2B1D16] mb-1.5">
+                  Usuario o Correo
                 </label>
-
-                <label className="field-group">
-                  <span className="field-label">
-                    Contraseña
-                  </span>
-
-                  <div className="field-shell">
-                    <LockKeyhole
-                      size={18}
-                      className="field-icon"
-                    />
-
-                    <input
-                      type={
-                        mostrarPassword
-                          ? "text"
-                          : "password"
-                      }
-                      autoComplete="current-password"
-                      value={password}
-                      onChange={(evento) =>
-                        setPassword(
-                          evento.target.value
-                        )
-                      }
-                      placeholder="Ingresa tu contraseña"
-                      required
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setMostrarPassword(
-                          (actual) => !actual
-                        )
-                      }
-                      className="eye-button"
-                      aria-label={
-                        mostrarPassword
-                          ? "Ocultar contraseña"
-                          : "Mostrar contraseña"
-                      }
-                    >
-                      {mostrarPassword ? (
-                        <EyeOff size={18} />
-                      ) : (
-                        <Eye size={18} />
-                      )}
-                    </button>
+                <div className="relative">
+                  <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#665E55] pointer-events-none">
+                    <User size={18} />
                   </div>
-                </label>
-
-                {error && (
-                  <div className="error-box">
-                    {error}
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={cargando}
-                  className="login-button"
-                >
-                  <UtensilsCrossed
-                    size={19}
+                  <input
+                    type="text"
+                    required
+                    value={identificador}
+                    onChange={(e) => setIdentificador(e.target.value)}
+                    placeholder="Ej: mozo1 o admin@chinka.pe"
+                    disabled={cargando}
+                    className="w-full rounded-2xl border border-[#E2DDD5] bg-[#FAF8F5] py-3 pl-11 pr-4 text-sm font-semibold text-[#1C1917] outline-none transition focus:border-[#1E382B] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#1E382B]/10 disabled:opacity-50"
                   />
-
-                  {cargando
-                    ? "INGRESANDO..."
-                    : "INICIAR SESIÓN"}
-                </button>
-              </form>
-
-              <div className="divider">
-                <span />
-                <UtensilsCrossed size={15} />
-                <span />
-              </div>
-
-              <div className="role-grid">
-                {[
-                  [
-                    "MOZO",
-                    "Mesas y pedidos",
-                    "🧑‍🍳",
-                  ],
-                  [
-                    "COCINA",
-                    "Preparación",
-                    "🍳",
-                  ],
-                  [
-                    "CAJERO",
-                    "Cobros",
-                    "💳",
-                  ],
-                  [
-                    "ADMIN",
-                    "Gestión",
-                    "📊",
-                  ],
-                ].map(
-                  ([
-                    titulo,
-                    descripcion,
-                    icono,
-                  ]) => (
-                    <div
-                      key={titulo}
-                      className="role-card"
-                    >
-                      <div className="role-icon">
-                        {icono}
-                      </div>
-
-                      <p className="role-title">
-                        {titulo}
-                      </p>
-
-                      <p className="role-description">
-                        {descripcion}
-                      </p>
-                    </div>
-                  )
-                )}
-              </div>
-
-              <div className="access-box">
-                <ShieldCheck
-                  size={24}
-                  className="access-icon"
-                />
-
-                <div>
-                  <p className="access-title">
-                    Acceso exclusivo
-                  </p>
-
-                  <p className="access-text">
-                    Sistema de uso interno para personal autorizado.
-                  </p>
                 </div>
               </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#2B1D16] mb-1.5">
+                  Contraseña
+                </label>
+                <div className="relative">
+                  <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#665E55] pointer-events-none">
+                    <Lock size={18} />
+                  </div>
+                  <input
+                    type={mostrarPassword ? "text" : "password"}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    disabled={cargando}
+                    className="w-full rounded-2xl border border-[#E2DDD5] bg-[#FAF8F5] py-3 pl-11 pr-11 text-sm font-semibold text-[#1C1917] outline-none transition focus:border-[#1E382B] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#1E382B]/10 disabled:opacity-50"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setMostrarPassword(!mostrarPassword)}
+                    tabIndex={-1}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#665E55] hover:text-[#1E382B] transition p-1"
+                    title={mostrarPassword ? "Ocultar contraseña" : "Ver contraseña"}
+                  >
+                    {mostrarPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Botón Principal Verde Bosque */}
+              <button
+                type="submit"
+                disabled={cargando}
+                className="w-full mt-2 flex items-center justify-center gap-2 rounded-2xl bg-[#1E382B] hover:bg-[#15281E] text-white py-3.5 px-5 text-sm font-black tracking-wide shadow-lg shadow-[#1E382B]/25 active:scale-[0.98] transition cursor-pointer disabled:opacity-50"
+              >
+                {cargando ? (
+                  <>
+                    <span className="h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                    <span>Validando credenciales...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Ingresar al Sistema</span>
+                    <ArrowRight size={17} />
+                  </>
+                )}
+              </button>
+            </form>
+
+            {/* Enlace Carta Pública */}
+            <div className="mt-6 pt-5 border-t border-[#E2DDD5] text-center">
+              <a
+                href="/carta"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1E382B] hover:text-[#B8532F] transition"
+              >
+                <UtensilsCrossed size={14} />
+                <span>Ver Carta Digital Pública</span>
+                <ChevronRight size={13} />
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================
+          SECUENCIA 2: ANIMACIÓN POST LOGIN DE 5 SEGUNDOS
+          ============================================================ */}
+      {loginExitoso && (
+        <div
+          className={`relative z-20 w-full h-full min-h-screen flex flex-col items-center justify-between p-6 sm:p-10 text-center transition-all duration-700 ${
+            faseBienvenida === 4 ? "opacity-0 scale-105" : "opacity-100 scale-100"
+          }`}
+        >
+          {/* Botón "Saltar" en la Esquina Superior Derecha */}
+          <div className="w-full flex justify-end">
+            <button
+              type="button"
+              onClick={saltarAlDashboard}
+              className="flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-[#FFF9ED] backdrop-blur-md hover:bg-white/25 active:scale-95 transition cursor-pointer shadow-lg"
+            >
+              <span>Saltar</span>
+              <ArrowRight size={14} />
+            </button>
+          </div>
+
+          {/* Contenido Central: Logo 3D + Textos Progresivos */}
+          <div className="max-w-xl mx-auto my-auto space-y-6 sm:space-y-8">
+            {/* 3. Logo con Efecto 3D y Resplandor Dorado */}
+            <div className="relative mx-auto w-36 h-36 sm:w-44 sm:h-44 group cursor-default">
+              <div
+                className="w-full h-full transition-transform duration-700 ease-out"
+                style={{
+                  transform: "perspective(800px) rotateX(8deg) rotateY(-4deg) scale(1.05)",
+                  filter: "drop-shadow(0 15px 35px rgba(214, 158, 46, 0.45)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4))",
+                }}
+              >
+                <img
+                  src="/img/logo-chinka.png"
+                  alt="Logo Chinka Chinka 3D"
+                  className="w-full h-full object-contain animate-pulse"
+                />
+              </div>
             </div>
 
-            <div className="signature">
-              <p>
-                Sistema de Gestión · Restaurante Chinka Chinka
-              </p>
+            {/* 4. ¡Bienvenido a Chinka Chinka! */}
+            <div
+              className={`space-y-2 transition-all duration-700 ease-out ${
+                faseBienvenida >= 1
+                  ? "opacity-100 translate-y-0"
+                  : "opacity-0 translate-y-4"
+              }`}
+            >
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#D69E2E]/20 border border-[#D69E2E]/40 px-4 py-1 text-xs font-black uppercase tracking-widest text-[#D69E2E] shadow-sm">
+                <Sparkles size={14} />
+                <span>Acceso Autorizado</span>
+              </div>
 
-              <p className="signature-author">
-                Desarrollado por{" "}
-                <strong>
-                  Marlon Barrientos Farfán
-                </strong>{" "}
-                · Ingeniero de Sistemas
+              <h2 className="font-serif text-3xl sm:text-5xl font-black text-[#FFF9ED] tracking-tight leading-tight drop-shadow-md">
+                ¡Bienvenido a Chinka Chinka!
+              </h2>
+
+              {datosLogin?.usuario && (
+                <p className="text-sm sm:text-base font-bold text-[#EBF3EE] drop-shadow-xs">
+                  Hola, {datosLogin.usuario.nombres} ({datosLogin.usuario.rol})
+                </p>
+              )}
+            </div>
+
+            {/* 5. "Donde te pierdes con el buen sabor" */}
+            <div
+              className={`transition-all duration-700 ease-out ${
+                faseBienvenida >= 2
+                  ? "opacity-100 translate-y-0"
+                  : "opacity-0 translate-y-4"
+              }`}
+            >
+              <p className="font-serif text-xl sm:text-2xl italic font-bold text-[#D69E2E] drop-shadow-sm">
+                “Donde te pierdes con el buen sabor”
+              </p>
+            </div>
+
+            {/* 6. "Una experiencia llena de sabor, naturaleza y tradición." */}
+            <div
+              className={`transition-all duration-700 ease-out ${
+                faseBienvenida >= 3
+                  ? "opacity-100 translate-y-0"
+                  : "opacity-0 translate-y-4"
+              }`}
+            >
+              <p className="text-xs sm:text-sm text-[#E2DDD5] max-w-md mx-auto leading-relaxed drop-shadow-xs">
+                Una experiencia llena de sabor, naturaleza y tradición.
               </p>
             </div>
           </div>
 
-          <div className="tricolor tricolor-left" />
-          <div className="tricolor tricolor-center-right" />
-        </section>
-
-        {/* =====================================================
-            PANEL DERECHO
-        ====================================================== */}
-        <section className="side-panel right-panel">
-          <img
-            src="/img/chinka-cultura.png"
-            alt="Cultura peruana Restaurante Chinka Chinka"
-            className="side-image"
-          />
-
-          <div className="right-overlay" />
-
-          <div className="culture-copy">
-            <p>
-              Nuestra cultura,
-            </p>
-
-            <p className="culture-accent">
-              nuestro sabor
-            </p>
-
-            <div className="culture-line">
-              <span />
-              <i className="red-dot" />
-              <i className="yellow-dot" />
-              <i className="green-dot" />
-              <span />
+          {/* 7. Barra de Progreso Fluida hacia el Dashboard */}
+          <div className="w-full max-w-xs mx-auto space-y-2 pb-4">
+            <div className="h-1.5 w-full bg-white/15 rounded-full overflow-hidden backdrop-blur-sm">
+              <div
+                className="h-full bg-gradient-to-r from-[#D69E2E] via-[#B8532F] to-[#1E382B] transition-all duration-75 ease-linear rounded-full"
+                style={{ width: `${progreso}%` }}
+              />
             </div>
+            <p className="text-[10px] font-bold text-[#E2DDD5]/80 uppercase tracking-widest">
+              Preparando tu panel campestre...
+            </p>
           </div>
-
-          <div className="tricolor tricolor-left-edge" />
-        </section>
-      </div>
-
-      <style jsx global>{`
-        * {
-          box-sizing: border-box;
-        }
-
-        html,
-        body {
-          margin: 0;
-          padding: 0;
-          overflow: hidden;
-          background: #160d08;
-        }
-
-        .login-root {
-          width: 100%;
-          height: 100dvh;
-          overflow: hidden;
-          background: #160d08;
-        }
-
-        .login-layout {
-          display: grid;
-          grid-template-columns: 31% 38% 31%;
-          width: 100%;
-          height: 100dvh;
-          overflow: hidden;
-        }
-
-        .side-panel,
-        .center-panel {
-          position: relative;
-          height: 100dvh;
-          overflow: hidden;
-        }
-
-        .side-panel {
-          display: block;
-          background: #1a100a;
-        }
-
-        .side-image {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-        }
-
-        .left-overlay {
-          position: absolute;
-          inset: 0;
-          background:
-            linear-gradient(
-              to top,
-              rgba(0, 0, 0, 0.90),
-              rgba(0, 0, 0, 0.14) 54%,
-              rgba(0, 0, 0, 0.10)
-            );
-        }
-
-        .right-overlay {
-          position: absolute;
-          inset: 0;
-          background:
-            linear-gradient(
-              to bottom,
-              rgba(0, 0, 0, 0.45),
-              rgba(0, 0, 0, 0.02) 48%,
-              rgba(0, 0, 0, 0.70)
-            );
-        }
-
-        .left-copy {
-          position: absolute;
-          z-index: 5;
-          left: clamp(28px, 3vw, 58px);
-          right: 28px;
-          bottom: clamp(24px, 4.5vh, 56px);
-          color: white;
-        }
-
-        .left-title {
-          margin: 0;
-          font-family: Georgia, "Times New Roman", serif;
-          font-size: clamp(32px, 3.15vw, 58px);
-          line-height: 1.05;
-          font-weight: 900;
-          font-style: italic;
-          text-shadow:
-            0 6px 22px rgba(0,0,0,0.5);
-        }
-
-        .left-title-accent {
-          margin-top: 4px;
-          color: #f2b21d;
-        }
-
-        .brand-dots {
-          display: flex;
-          gap: 7px;
-          margin-top: 18px;
-        }
-
-        .dot {
-          width: 9px;
-          height: 9px;
-          border-radius: 999px;
-        }
-
-        .green {
-          background: #218637;
-        }
-
-        .red {
-          background: #c72424;
-        }
-
-        .yellow {
-          background: #f0b31c;
-        }
-
-        .location-pill {
-          display: inline-flex;
-          margin-top: 18px;
-          padding: 9px 14px;
-          border: 1px solid rgba(255,255,255,0.22);
-          border-radius: 999px;
-          background: rgba(0,0,0,0.45);
-          backdrop-filter: blur(8px);
-          font-size: 12px;
-          font-weight: 800;
-        }
-
-        .center-panel {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: clamp(8px, 1.2vh, 16px)
-                   clamp(18px, 2.2vw, 36px);
-          background: #fbf1dc;
-        }
-
-        .center-pattern {
-          position: absolute;
-          inset: 0;
-          pointer-events: none;
-          opacity: 0.03;
-        }
-
-        .pattern-item {
-          position: absolute;
-          font-size: 62px;
-        }
-
-        .pattern-1 {
-          left: 7%;
-          top: 6%;
-        }
-
-        .pattern-2 {
-          right: 7%;
-          top: 8%;
-        }
-
-        .pattern-3 {
-          left: 8%;
-          bottom: 7%;
-        }
-
-        .pattern-4 {
-          right: 7%;
-          bottom: 6%;
-        }
-
-        .center-content {
-          position: relative;
-          z-index: 3;
-          width: min(100%, 590px);
-          max-height: calc(100dvh - 12px);
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          transform: translateY(1.5vh);
-        }
-
-        .brand-block {
-          text-align: center;
-          flex-shrink: 0;
-        }
-
-        .brand-logo {
-          display: block;
-          width: 132px;
-          height: 132px;
-          margin: 0 auto;
-          border-radius: 24px;
-          object-fit: contain;
-        }
-
-        .brand-eyebrow {
-          margin: 7px 0 0;
-          color: #65432d;
-          font-size: 9px;
-          font-weight: 900;
-          letter-spacing: 0.34em;
-          text-transform: uppercase;
-        }
-
-        .brand-name {
-          margin: 2px 0 0;
-          color: #2c1a10;
-          font-family: Georgia, "Times New Roman", serif;
-          font-size: 33px;
-          line-height: 1;
-          font-weight: 900;
-          text-transform: uppercase;
-          letter-spacing: 0.035em;
-        }
-
-        .brand-tagline {
-          margin: 5px 0 0;
-          color: #bb2b24;
-          font-family: Georgia, "Times New Roman", serif;
-          font-size: 14px;
-          line-height: 1.15;
-          font-weight: 700;
-          font-style: italic;
-        }
-
-        .brand-line {
-          width: 76px;
-          height: 3px;
-          margin: 9px auto 0;
-          border-radius: 99px;
-          background:
-            linear-gradient(
-              to right,
-              #278b3a,
-              #e3b120,
-              #c52626
-            );
-        }
-
-        .login-card {
-          width: 100%;
-          margin-top: 13px;
-          padding: 18px 20px 16px;
-          border: 1px solid #dfcba6;
-          border-radius: 24px;
-          background: rgba(255,255,255,0.84);
-          box-shadow:
-            0 18px 50px rgba(66,35,15,0.16);
-          backdrop-filter: blur(10px);
-        }
-
-        .login-heading h2 {
-          margin: 0;
-          color: #2c1a10;
-          font-size: 21px;
-          line-height: 1.1;
-          font-weight: 900;
-        }
-
-        .login-heading p {
-          margin: 4px 0 0;
-          color: #7a6253;
-          font-size: 11px;
-          line-height: 1.3;
-        }
-
-        .login-form {
-          display: grid;
-          gap: 11px;
-          margin-top: 13px;
-        }
-
-        .field-group {
-          display: block;
-        }
-
-        .field-label {
-          display: block;
-          margin-bottom: 5px;
-          color: #4c3527;
-          font-size: 11px;
-          font-weight: 900;
-        }
-
-        .field-shell {
-          display: flex;
-          align-items: center;
-          min-height: 42px;
-          padding: 0 12px;
-          border: 1px solid #dac8aa;
-          border-radius: 13px;
-          background: white;
-          transition: 0.2s ease;
-        }
-
-        .field-shell:focus-within {
-          border-color: #b92a24;
-          box-shadow:
-            0 0 0 3px rgba(185,42,36,0.10);
-        }
-
-        .field-icon {
-          flex-shrink: 0;
-          color: #7d6657;
-        }
-
-        .field-shell input {
-          width: 100%;
-          min-width: 0;
-          border: 0;
-          outline: 0;
-          background: transparent;
-          padding: 10px;
-          color: #2c1a10;
-          font-size: 12px;
-        }
-
-        .eye-button {
-          display: grid;
-          place-items: center;
-          border: 0;
-          border-radius: 8px;
-          background: transparent;
-          padding: 4px;
-          color: #6b584b;
-          cursor: pointer;
-        }
-
-        .eye-button:hover {
-          background: #f4ead7;
-        }
-
-        .error-box {
-          padding: 8px 10px;
-          border: 1px solid #fecaca;
-          border-radius: 10px;
-          background: #fef2f2;
-          color: #b91c1c;
-          font-size: 11px;
-          font-weight: 800;
-        }
-
-        .login-button {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          width: 100%;
-          min-height: 43px;
-          border: 0;
-          border-radius: 13px;
-          background:
-            linear-gradient(
-              to right,
-              #b9151b,
-              #d42626
-            );
-          color: white;
-          font-size: 13px;
-          font-weight: 900;
-          box-shadow:
-            0 8px 18px rgba(185,21,27,0.18);
-          cursor: pointer;
-        }
-
-        .login-button:hover {
-          filter: brightness(1.08);
-        }
-
-        .login-button:disabled {
-          cursor: not-allowed;
-          opacity: 0.6;
-        }
-
-        .divider {
-          display: flex;
-          align-items: center;
-          gap: 9px;
-          margin: 11px 0 10px;
-          color: #9d7c5c;
-        }
-
-        .divider span {
-          flex: 1;
-          height: 1px;
-          background: #ddc9a5;
-        }
-
-        .role-grid {
-          display: grid;
-          grid-template-columns:
-            repeat(4, minmax(0, 1fr));
-          gap: 7px;
-        }
-
-        .role-card {
-          padding: 8px 4px 7px;
-          border: 1px solid #e4d3b5;
-          border-radius: 12px;
-          background: #fff9ec;
-          text-align: center;
-        }
-
-        .role-icon {
-          font-size: 17px;
-          line-height: 1;
-        }
-
-        .role-title {
-          margin: 5px 0 0;
-          color: #2f2118;
-          font-size: 9px;
-          font-weight: 900;
-        }
-
-        .role-description {
-          margin: 3px 0 0;
-          color: #78675b;
-          font-size: 7px;
-          line-height: 1.05;
-        }
-
-        .access-box {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          margin-top: 10px;
-          padding: 9px 12px;
-          border-radius: 12px;
-          background:
-            linear-gradient(
-              to right,
-              #2d1b10,
-              #3b2415
-            );
-          color: white;
-          box-shadow:
-            0 8px 20px rgba(45,27,16,0.14);
-        }
-
-        .access-icon {
-          flex-shrink: 0;
-          color: #f0b323;
-        }
-
-        .access-title {
-          margin: 0;
-          color: #f0b323;
-          font-size: 10px;
-          font-weight: 900;
-        }
-
-        .access-text {
-          margin: 2px 0 0;
-          color: rgba(255,255,255,0.8);
-          font-size: 7px;
-          line-height: 1.15;
-        }
-
-        .signature {
-          margin-top: 10px;
-          text-align: center;
-          color: #776252;
-          font-size: 8px;
-          font-weight: 700;
-          line-height: 1.25;
-        }
-
-        .signature p {
-          margin: 0;
-        }
-
-        .signature-author {
-          margin-top: 3px !important;
-          color: #91725f;
-          font-size: 7px;
-          letter-spacing: 0.01em;
-        }
-
-        .signature-author strong {
-          color: #6b432c;
-        }
-
-        .culture-copy {
-          position: absolute;
-          z-index: 5;
-          top: clamp(24px, 4vh, 54px);
-          left: 24px;
-          right: 24px;
-          text-align: center;
-          color: white;
-          font-family: Georgia, "Times New Roman", serif;
-          font-size: clamp(28px, 3vw, 52px);
-          line-height: 1.02;
-          font-weight: 700;
-          font-style: italic;
-          text-shadow:
-            0 5px 20px rgba(0,0,0,0.45);
-        }
-
-        .culture-copy p {
-          margin: 0;
-        }
-
-        .culture-accent {
-          margin-top: 4px !important;
-          color: #f3b11d;
-          font-weight: 900;
-        }
-
-        .culture-line {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 7px;
-          margin: 15px auto 0;
-        }
-
-        .culture-line span {
-          width: 36px;
-          height: 2px;
-          background: #c72525;
-        }
-
-        .culture-line i {
-          width: 9px;
-          height: 9px;
-          border-radius: 50%;
-        }
-
-        .red-dot {
-          background: #c72525;
-        }
-
-        .yellow-dot {
-          background: #f0b31d;
-        }
-
-        .green-dot {
-          background: #218637;
-        }
-
-        .tricolor {
-          position: absolute;
-          top: 0;
-          z-index: 20;
-          width: 16px;
-          height: 100%;
-          background:
-            linear-gradient(
-              to right,
-              #278b3a 0 34%,
-              #e3b120 34% 67%,
-              #c52626 67% 100%
-            );
-        }
-
-        .tricolor-right {
-          right: 0;
-        }
-
-        .tricolor-left,
-        .tricolor-left-edge {
-          left: 0;
-        }
-
-        .tricolor-center-right {
-          right: 0;
-        }
-
-        /* ==================================================
-           TABLET / CELULAR
-        =================================================== */
-        @media (max-width: 1023px) {
-          html,
-          body {
-            overflow: auto;
-          }
-
-          .login-root {
-            min-height: 100dvh;
-            height: auto;
-            overflow: auto;
-          }
-
-          .login-layout {
-            display: block;
-            min-height: 100dvh;
-            height: auto;
-          }
-
-          .side-panel {
-            display: none;
-          }
-
-          .center-panel {
-            min-height: 100dvh;
-            height: auto;
-            padding: 24px 18px;
-            overflow: visible;
-          }
-
-          .center-content {
-            width: min(100%, 560px);
-            max-height: none;
-            transform: none;
-          }
-
-          .brand-logo {
-            width: 150px;
-            height: 150px;
-          }
-        }
-
-        /* ==================================================
-           LAPTOP 1366 x 768 / 100% ZOOM
-           La clave está aquí:
-           más grande que la versión anterior,
-           pero todavía entra completa.
-        =================================================== */
-        @media (
-          min-width: 1024px
-        ) and (
-          max-height: 800px
-        ) {
-          .login-layout {
-            grid-template-columns:
-              31% 38% 31%;
-          }
-
-          .center-panel {
-            padding:
-              4px 18px
-              5px;
-          }
-
-          .center-content {
-            width: min(100%, 535px);
-            max-height:
-              calc(100dvh - 6px);
-            transform:
-              translateY(8px);
-          }
-
-          .brand-logo {
-            width: 112px;
-            height: 112px;
-            border-radius: 19px;
-          }
-
-          .brand-eyebrow {
-            margin-top: 4px;
-            font-size: 7px;
-          }
-
-          .brand-name {
-            margin-top: 1px;
-            font-size: 27px;
-          }
-
-          .brand-tagline {
-            margin-top: 3px;
-            font-size: 11px;
-          }
-
-          .brand-line {
-            width: 58px;
-            height: 2px;
-            margin-top: 6px;
-          }
-
-          .login-card {
-            margin-top: 9px;
-            padding:
-              13px 15px
-              12px;
-            border-radius: 19px;
-          }
-
-          .login-heading h2 {
-            font-size: 17px;
-          }
-
-          .login-heading p {
-            margin-top: 2px;
-            font-size: 8px;
-          }
-
-          .login-form {
-            gap: 7px;
-            margin-top: 8px;
-          }
-
-          .field-label {
-            margin-bottom: 3px;
-            font-size: 8px;
-          }
-
-          .field-shell {
-            min-height: 35px;
-            padding: 0 9px;
-            border-radius: 10px;
-          }
-
-          .field-shell input {
-            padding:
-              7px 8px;
-            font-size: 9px;
-          }
-
-          .login-button {
-            min-height: 35px;
-            border-radius: 10px;
-            font-size: 10px;
-          }
-
-          .divider {
-            margin:
-              7px 0
-              6px;
-          }
-
-          .role-grid {
-            gap: 5px;
-          }
-
-          .role-card {
-            padding:
-              6px 2px
-              5px;
-            border-radius: 9px;
-          }
-
-          .role-icon {
-            font-size: 14px;
-          }
-
-          .role-title {
-            margin-top: 3px;
-            font-size: 7px;
-          }
-
-          .role-description {
-            font-size: 5px;
-          }
-
-          .access-box {
-            gap: 7px;
-            margin-top: 7px;
-            padding:
-              6px 9px;
-            border-radius: 9px;
-          }
-
-          .access-title {
-            font-size: 8px;
-          }
-
-          .access-text {
-            font-size: 5px;
-          }
-
-          .signature {
-            margin-top: 7px;
-            font-size: 6px;
-          }
-
-          .signature-author {
-            margin-top:
-              2px !important;
-            font-size: 5.5px;
-          }
-
-          .left-title {
-            font-size:
-              clamp(
-                30px,
-                3vw,
-                44px
-              );
-          }
-
-          .location-pill {
-            margin-top: 12px;
-            padding:
-              7px 11px;
-            font-size: 9px;
-          }
-
-          .culture-copy {
-            top: 24px;
-            font-size:
-              clamp(
-                26px,
-                2.7vw,
-                39px
-              );
-          }
-        }
-
-        /* ==================================================
-           PANTALLAS MUY BAJAS
-        =================================================== */
-        @media (
-          min-width: 1024px
-        ) and (
-          max-height: 680px
-        ) {
-          .center-content {
-            transform:
-              translateY(4px);
-          }
-
-          .brand-logo {
-            width: 92px;
-            height: 92px;
-          }
-
-          .brand-name {
-            font-size: 23px;
-          }
-
-          .brand-tagline {
-            font-size: 9px;
-          }
-
-          .login-card {
-            margin-top: 7px;
-            padding:
-              10px 12px
-              9px;
-          }
-
-          .login-heading h2 {
-            font-size: 15px;
-          }
-
-          .login-form {
-            gap: 5px;
-            margin-top: 6px;
-          }
-
-          .field-shell {
-            min-height: 31px;
-          }
-
-          .login-button {
-            min-height: 31px;
-          }
-
-          .role-card {
-            padding:
-              4px 1px;
-          }
-
-          .access-box {
-            margin-top: 5px;
-            padding:
-              5px 8px;
-          }
-
-          .signature {
-            margin-top: 4px;
-          }
-        }
-
-        /* ==================================================
-           FULL HD Y MONITORES GRANDES
-        =================================================== */
-        @media (
-          min-width: 1600px
-        ) and (
-          min-height: 900px
-        ) {
-          .center-content {
-            width: min(100%, 620px);
-            transform:
-              translateY(1vh);
-          }
-
-          .brand-logo {
-            width: 176px;
-            height: 176px;
-          }
-
-          .brand-eyebrow {
-            font-size: 11px;
-          }
-
-          .brand-name {
-            font-size: 40px;
-          }
-
-          .brand-tagline {
-            font-size: 17px;
-          }
-
-          .login-card {
-            margin-top: 16px;
-            padding:
-              22px 24px
-              20px;
-          }
-
-          .login-heading h2 {
-            font-size: 24px;
-          }
-
-          .login-heading p {
-            font-size: 13px;
-          }
-
-          .field-shell {
-            min-height: 48px;
-          }
-
-          .field-shell input {
-            font-size: 14px;
-          }
-
-          .login-button {
-            min-height: 48px;
-            font-size: 15px;
-          }
-
-          .role-card {
-            padding:
-              11px 6px
-              10px;
-          }
-
-          .role-icon {
-            font-size: 22px;
-          }
-
-          .role-title {
-            font-size: 11px;
-          }
-
-          .role-description {
-            font-size: 9px;
-          }
-
-          .access-title {
-            font-size: 12px;
-          }
-
-          .access-text {
-            font-size: 9px;
-          }
-
-          .signature {
-            font-size: 9px;
-          }
-
-          .signature-author {
-            font-size: 8px;
-          }
-        }
-      `}</style>
-    </main>
+        </div>
+      )}
+    </div>
   );
 }

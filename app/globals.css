@@ -1,25 +1,28 @@
 @import "tailwindcss";
 
 :root {
-  --background: #F8F4EA;
-  --foreground: #26211E;
+  --background: #F5F3EF;
+  --foreground: #1C1917;
   
-  /* Paleta Campestre Chinka Chinka */
-  --campestre-bg: #F8F4EA;
-  --campestre-surface: #FFFDF9;
-  --campestre-vanilla: #FFF8E7;
-  --campestre-crema: #F4E7CF;
-  --campestre-sand: #DEC8A5;
-  --campestre-border: #E8DAC2;
-  --campestre-coffee: #5D4037;
-  --campestre-dark: #35251F;
-  --campestre-text: #26211E;
-  --campestre-muted: #6B5E55;
-  --campestre-terracota: #B8643B;
-  --campestre-terracota-hover: #9E4F28;
-  --campestre-terracota-light: #FDEEE7;
-  --campestre-olive: #2D6A4F;
-  --campestre-ochre: #B45309;
+  /* Paleta Campestre Peruana Chinka Chinka */
+  --campestre-bg: #F5F3EF;          /* Piedra caliza / Blanco hueso suave */
+  --campestre-surface: #FFFFFF;     /* Blanco puro para tarjetas nítidas */
+  --campestre-surface-subtle: #FAF8F5;
+  --campestre-border: #E2DDD5;      /* Piedra pulida */
+  --campestre-border-subtle: #EDE8E1;
+  --campestre-forest: #1E382B;      /* Verde Bosque Andino */
+  --campestre-forest-hover: #15281E;
+  --campestre-forest-light: #EBF3EE;
+  --campestre-terracota: #B8532F;   /* Terracota Adobe */
+  --campestre-terracota-hover: #9C4222;
+  --campestre-terracota-light: #FDF2EE;
+  --campestre-gold: #D69E2E;        /* Dorado Sol Inca */
+  --campestre-gold-hover: #B7821E;
+  --campestre-gold-light: #FEF8E7;
+  --campestre-wood: #2B1D16;        /* Madera Nogal */
+  --campestre-wood-light: #4A352B;
+  --campestre-text: #1C1917;        /* Texto principal carbón andino */
+  --campestre-muted: #665E55;       /* Texto secundario cálido */
 }
 
 @theme inline {
@@ -32,8 +35,8 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: #F8F4EA;
-  color: #26211E;
+  background-color: #F5F3EF;
+  color: #1C1917;
 }
 
 body {
@@ -49,8 +52,8 @@ input, select, textarea {
 }
 
 ::selection {
-  background-color: #DEC8A5;
-  color: #35251F;
+  background-color: #1E382B;
+  color: #FFFFFF;
 }
 
 /* Scrollbar estilizado */
@@ -71,10 +74,15 @@ input, select, textarea {
   bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Efectos táctiles y transiciones ágiles para POS */
+/* Tarjetas y microinteracciones táctiles */
 .pos-touch-card {
-  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1), border-color 140ms ease;
   -webkit-tap-highlight-color: transparent;
+}
+
+.pos-touch-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(30, 56, 43, 0.08), 0 8px 10px -6px rgba(30, 56, 43, 0.04);
 }
 
 .pos-touch-card:active {
@@ -83,35 +91,58 @@ input, select, textarea {
 
 /* Botones principales Campestre */
 .btn-campestre-primary {
-  background-color: #B8643B;
+  background-color: #1E382B;
   color: #FFFFFF;
   font-weight: 800;
-  transition: all 120ms ease;
+  transition: all 140ms ease;
   -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 4px 14px 0 rgba(30, 56, 43, 0.25);
 }
 
 .btn-campestre-primary:hover {
-  background-color: #9E4F28;
+  background-color: #15281E;
+  box-shadow: 0 6px 20px 0 rgba(30, 56, 43, 0.35);
+  transform: translateY(-1px);
 }
 
 .btn-campestre-primary:active {
   transform: scale(0.97);
-  filter: brightness(0.95);
+  box-shadow: 0 2px 8px 0 rgba(30, 56, 43, 0.2);
+}
+
+.btn-campestre-terracota {
+  background-color: #B8532F;
+  color: #FFFFFF;
+  font-weight: 800;
+  transition: all 140ms ease;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 4px 14px 0 rgba(184, 83, 47, 0.25);
+}
+
+.btn-campestre-terracota:hover {
+  background-color: #9C4222;
+  transform: translateY(-1px);
 }
 
 .btn-campestre-secondary {
-  background-color: #F4E7CF;
-  color: #35251F;
+  background-color: #FFFFFF;
+  color: #1E382B;
   font-weight: 700;
-  border: 1px solid #DEC8A5;
-  transition: all 120ms ease;
+  border: 1px solid #E2DDD5;
+  transition: all 140ms ease;
 }
 
 .btn-campestre-secondary:hover {
-  background-color: #DEC8A5;
+  background-color: #FAF8F5;
+  border-color: #1E382B;
 }
 
 .btn-campestre-secondary:active {
   transform: scale(0.97);
 }
 
+/* Patrón textil andino geométrico sutil */
+.peruvian-pattern-line {
+  background-image: linear-gradient(90deg, #1E382B 0%, #D69E2E 25%, #B8532F 50%, #D69E2E 75%, #1E382B 100%);
+  height: 3px;
+}

@@ -76,10 +76,10 @@ export function MobileDrawer({
       const url = `${window.location.origin}/carta`;
       await navigator.clipboard.writeText(url);
       setCopiado(true);
-      toast.success("Enlace copiado");
+      toast.success("Enlace de la carta pública copiado");
       setTimeout(() => setCopiado(false), 2000);
     } catch {
-      toast.error("Error al copiar");
+      toast.error("Error al copiar enlace");
     }
   };
 
@@ -91,7 +91,7 @@ export function MobileDrawer({
       isActive: pathname === "/dashboard/mozo" || pathname.startsWith("/dashboard/mozo/"),
     },
     {
-      label: "Mesas y Atención",
+      label: "Mesas y Salón",
       href: "/dashboard/mesas",
       icon: UtensilsCrossed,
       isActive: pathname === "/dashboard/mesas",
@@ -182,73 +182,75 @@ export function MobileDrawer({
         key={item.href}
         href={item.href}
         onClick={onCerrar}
-        className={`group relative flex items-center gap-3.5 rounded-xl px-3.5 py-3 text-sm font-bold transition-all active:scale-[0.98] ${
+        className={`group relative flex items-center gap-3.5 rounded-xl px-3.5 py-3 text-sm font-semibold transition-all duration-150 active:scale-[0.98] ${
           item.isActive
-            ? "bg-[#4D362C] text-[#FFF8E7] shadow-sm"
-            : "text-[#D7CCC8] hover:bg-[#3E2C24] hover:text-[#FFF8E7]"
+            ? "bg-[#284D3B] text-[#FFFFFF] shadow-sm font-bold"
+            : "text-[#E2DDD5] hover:bg-[#284D3B]/60 hover:text-white"
         }`}
       >
         {item.isActive && (
-          <span className="absolute left-0 top-2 bottom-2 w-1.5 rounded-r bg-[#B8643B]" />
+          <span className="absolute left-0 top-2 bottom-2 w-1.5 rounded-r bg-[#D69E2E]" />
         )}
         <Icon
           size={20}
-          className={`shrink-0 ${
-            item.isActive ? "text-[#E6A078]" : "text-[#BCAAA4]"
+          className={`shrink-0 transition-colors ${
+            item.isActive ? "text-[#D69E2E]" : "text-[#B0A79E] group-hover:text-white"
           }`}
         />
-        <span className="truncate font-semibold">{item.label}</span>
+        <span className="truncate">{item.label}</span>
       </Link>
     );
   };
 
   return (
     <>
-      {/* Backdrop / Oscurecimiento */}
+      {/* Backdrop con desenfoque */}
       <div
-        onClick={onCerrar}
-        className={`fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] transition-opacity duration-200 lg:hidden ${
+        className={`fixed inset-0 z-50 bg-[#1C1917]/70 backdrop-blur-xs transition-opacity duration-300 lg:hidden ${
           abierto ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
+        onClick={onCerrar}
         aria-hidden="true"
       />
 
-      {/* Drawer Panel que entra desde la izquierda */}
+      {/* Drawer deslizante desde la izquierda */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 flex w-[82%] max-w-[320px] flex-col border-r border-[#4A3730] bg-[#35251F] text-[#F8F4EA] shadow-2xl transition-transform duration-200 ease-out lg:hidden pb-safe ${
+        className={`fixed top-0 bottom-0 left-0 z-50 flex w-[85vw] max-w-sm flex-col bg-[#1E382B] text-[#FFFFFF] shadow-2xl transition-transform duration-300 ease-out lg:hidden ${
           abierto ? "translate-x-0" : "-translate-x-full"
         }`}
-        aria-label="Menú Móvil Principal"
       >
-        {/* Cabecera del Drawer */}
-        <div className="flex items-center justify-between border-b border-[#4A3730] px-4 py-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#B8643B] text-white shadow-md">
-              <UtensilsCrossed size={20} />
+        {/* Cabecera del Drawer con Logo Oficial */}
+        <div className="flex items-center justify-between border-b border-[#2A4D3B] px-4 py-4">
+          <Link href="/dashboard" onClick={onCerrar} className="flex items-center gap-3 min-w-0">
+            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFFFFF] p-1 shadow-md">
+              <img
+                src="/img/logo-chinka.png"
+                alt="Logo Chinka Chinka"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-wider text-[#DEC8A5]">
+              <p className="text-[10px] font-black uppercase tracking-wider text-[#D69E2E]">
                 Restaurante Campestre
               </p>
-              <h2 className="text-base font-black text-[#FFF8E7] truncate leading-tight">
+              <h2 className="font-serif text-base font-black text-[#FFF9ED] truncate leading-tight">
                 Chinka Chinka
               </h2>
             </div>
-          </div>
+          </Link>
 
           <button
             type="button"
             onClick={onCerrar}
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-[#BCAAA4] hover:bg-[#4D362C] hover:text-[#FFF8E7] active:scale-90 transition cursor-pointer shrink-0"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#E2DDD5] hover:bg-[#284D3B] hover:text-white transition cursor-pointer"
             title="Cerrar menú"
-            aria-label="Cerrar menú"
           >
             <X size={20} />
           </button>
         </div>
 
-        {/* Links con Scroll */}
-        <div className="flex-1 overflow-y-auto px-3 py-3 space-y-4 scrollbar-none">
+        {/* Lista de Navegación con Scroll */}
+        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5 scrollbar-none">
           {/* Inicio */}
           <div className="space-y-1">
             {renderNavLink({
@@ -259,26 +261,26 @@ export function MobileDrawer({
             })}
           </div>
 
-          {/* OPERACIÓN */}
+          {/* Sección Operación */}
           <div className="space-y-1">
-            <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.16em] text-[#DEC8A5]/90">
-              Operación Diaria
+            <p className="px-3.5 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-[#D69E2E]">
+              Operación
             </p>
             {navItemsOperacion.map(renderNavLink)}
           </div>
 
-          {/* GESTIÓN */}
+          {/* Sección Gestión */}
           <div className="space-y-1">
-            <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.16em] text-[#DEC8A5]/90">
+            <p className="px-3.5 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-[#D69E2E]">
               Gestión
             </p>
             {navItemsGestion.map(renderNavLink)}
           </div>
 
-          {/* ADMINISTRACIÓN */}
+          {/* Sección Administración */}
           {puedeAdministrar && (
             <div className="space-y-1">
-              <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.16em] text-[#DEC8A5]/90">
+              <p className="px-3.5 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-[#D69E2E]">
                 Administración
               </p>
               {navItemsAdmin.map(renderNavLink)}
@@ -286,67 +288,55 @@ export function MobileDrawer({
           )}
         </div>
 
-        {/* Pie del Drawer */}
-        <div className="border-t border-[#4A3730] p-3 space-y-2 bg-[#2D1F1A]">
-          {/* Link Carta Pública */}
-          <div className="flex items-center gap-1.5">
+        {/* Pie del Drawer: Enlace a Carta Pública y Usuario */}
+        <div className="border-t border-[#2A4D3B] p-3.5 space-y-2 pb-safe">
+          {/* Acceso Rápido a Carta Pública */}
+          <div className="flex items-center justify-between rounded-xl bg-[#284D3B]/70 p-2.5 text-xs text-[#E2DDD5] border border-[#2A4D3B]">
             <Link
               href="/carta"
               target="_blank"
-              rel="noopener noreferrer"
               onClick={onCerrar}
-              className="flex-1 flex items-center justify-between gap-2 rounded-xl border border-[#B8643B]/40 bg-[#B8643B]/15 px-3 py-2 text-xs font-bold text-[#F4E7CF] active:scale-95 transition"
+              className="flex items-center gap-2 hover:text-[#D69E2E] transition min-w-0 truncate font-semibold"
             >
-              <div className="flex items-center gap-2 truncate">
-                <Globe size={14} className="text-[#DEC8A5]" />
-                <span className="truncate">Ver Carta Pública</span>
-              </div>
-              <ExternalLink size={12} className="text-[#DEC8A5]" />
+              <Globe size={15} className="text-[#D69E2E] shrink-0" />
+              <span className="truncate">Ver Carta Pública</span>
+              <ExternalLink size={12} className="opacity-70 shrink-0" />
             </Link>
-
             <button
               type="button"
               onClick={copiarLinkCarta}
-              className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#B8643B]/40 bg-[#B8643B]/15 text-[#DEC8A5] active:scale-90 transition"
+              className="ml-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#1E382B] text-[#E2DDD5] hover:bg-[#D69E2E] hover:text-[#1C1917] transition cursor-pointer"
               title="Copiar enlace"
             >
-              {copiado ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
+              {copiado ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
             </button>
           </div>
 
-          {/* Sesión Actual */}
-          <div className="rounded-xl bg-[#3E2C24] p-2.5">
-            <div className="flex items-center justify-between">
-              <p className="truncate text-xs font-bold text-[#FFF8E7]">
+          {/* Tarjeta de Usuario & Cerrar Sesión */}
+          <div className="flex items-center justify-between rounded-xl bg-[#15281E] p-3">
+            <div className="min-w-0 flex-1 pr-2">
+              <p className="truncate text-xs font-black text-[#FFF9ED]">
                 {cargandoSesion
                   ? "Cargando..."
-                  : sesion
-                  ? `${sesion.nombres} ${sesion.apellidos}`
+                  : sesion?.nombres
+                  ? `${sesion.nombres} ${sesion.apellidos || ""}`
                   : "Usuario"}
               </p>
-              {sesion?.rol && (
-                <span className="rounded bg-[#B8643B]/30 px-1.5 py-0.5 text-[9px] font-black uppercase text-[#F4E7CF]">
-                  {sesion.rol}
-                </span>
-              )}
-            </div>
-            {sesion?.correo && (
-              <p className="mt-0.5 truncate text-[11px] text-[#BCAAA4]">
-                {sesion.correo}
+              <p className="text-[10px] font-bold text-[#D69E2E] uppercase">
+                {sesion?.rol || "PERSONAL"}
               </p>
-            )}
-          </div>
+            </div>
 
-          {/* Botón Salir */}
-          <button
-            type="button"
-            onClick={onCerrarSesion}
-            disabled={cerrandoSesion}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-950/40 border border-red-900/40 py-2.5 text-xs font-black text-red-200 active:scale-95 transition disabled:opacity-50"
-          >
-            <LogOut size={15} />
-            <span>{cerrandoSesion ? "Cerrando..." : "Cerrar sesión"}</span>
-          </button>
+            <button
+              type="button"
+              onClick={onCerrarSesion}
+              disabled={cerrandoSesion}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-950/60 text-rose-300 hover:bg-rose-900 hover:text-white transition cursor-pointer disabled:opacity-50"
+              title="Cerrar sesión"
+            >
+              <LogOut size={16} />
+            </button>
+          </div>
         </div>
       </aside>
     </>
