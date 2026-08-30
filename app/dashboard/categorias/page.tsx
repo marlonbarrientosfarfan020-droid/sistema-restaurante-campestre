@@ -233,20 +233,20 @@ export default function CategoriasPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 pb-28 md:p-7 lg:pb-8">
-      <div className="mx-auto max-w-[1500px] space-y-6">
+    <div className="min-h-screen bg-[#F8F4EA] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
+      <div className="space-y-5">
         <PosPageHeader
           title="Categorías del Menú"
           subtitle="Organiza las categorías que agrupan platos, bebidas, postres y promociones de la carta."
-          icon={<FolderTree size={32} />}
+          icon={<FolderTree size={26} />}
           backHref="/dashboard"
           backLabel="Volver al panel"
           onRefresh={recargar}
           refreshing={cargando}
           actions={
-            <div className="rounded-2xl bg-white/10 px-4 py-2 text-right">
-              <p className="text-[10px] text-slate-300 font-bold uppercase">Sucursal</p>
-              <p className="text-xs font-black text-amber-300 truncate max-w-[140px]">
+            <div className="rounded-xl bg-[#FFF8E7] border border-[#DEC8A5] px-3.5 py-1.5 text-right">
+              <p className="text-[9px] text-[#746961] font-bold uppercase">Sucursal</p>
+              <p className="text-xs font-black text-[#B8643B] truncate max-w-[140px]">
                 {cargandoSucursal ? "..." : sucursal?.nombre ?? "Principal"}
               </p>
             </div>
@@ -255,28 +255,20 @@ export default function CategoriasPage() {
 
         {(mensaje || error || errorSucursal) && (
           <section
-            className={`flex items-start justify-between gap-4 rounded-2xl border px-5 py-4 ${
+            className={`flex items-start justify-between gap-4 rounded-2xl border px-4 py-3 text-xs ${
               mensaje
-                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                : "border-red-200 bg-red-50 text-red-800"
+                ? "border-emerald-300 bg-emerald-50 text-emerald-900"
+                : "border-rose-200 bg-rose-50 text-rose-900"
             }`}
           >
             <div className="flex items-start gap-3">
               {mensaje ? (
-                <CheckCircle2
-                  size={21}
-                  className="mt-0.5 shrink-0"
-                />
+                <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-700" />
               ) : (
-                <AlertCircle
-                  size={21}
-                  className="mt-0.5 shrink-0"
-                />
+                <AlertCircle size={18} className="mt-0.5 shrink-0 text-rose-700" />
               )}
 
-              <p className="font-bold">
-                {mensaje || error || errorSucursal}
-              </p>
+              <p className="font-bold">{mensaje || error || errorSucursal}</p>
             </div>
 
             <button
@@ -284,46 +276,42 @@ export default function CategoriasPage() {
               onClick={limpiarMensajes}
               className="rounded-lg p-1 transition hover:bg-black/5"
             >
-              <X size={18} />
+              <X size={16} />
             </button>
           </section>
         )}
 
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <section className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+          <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-4 shadow-2xs">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-bold text-slate-500">
+                <p className="text-[11px] sm:text-xs font-bold text-[#6B5E55]">
                   Total de categorías
                 </p>
-
-                <p className="mt-2 text-3xl font-black text-slate-950">
+                <p className="mt-1 text-2xl sm:text-3xl font-black text-[#26211E]">
                   {categorias.length}
                 </p>
               </div>
-
-              <div className="rounded-2xl bg-slate-950 p-3 text-white">
-                <Tags size={25} />
+              <div className="rounded-xl bg-[#F4E7CF] p-2.5 text-[#5D4037]">
+                <Tags size={20} />
               </div>
             </div>
           </div>
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="text-sm font-bold text-slate-500">
+          <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-4 shadow-2xs">
+            <p className="text-[11px] sm:text-xs font-bold text-[#6B5E55]">
               Categorías activas
             </p>
-
-            <p className="mt-2 text-3xl font-black text-emerald-600">
+            <p className="mt-1 text-2xl sm:text-3xl font-black text-emerald-800">
               {totalActivas}
             </p>
           </div>
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:col-span-2 xl:col-span-1">
-            <p className="text-sm font-bold text-slate-500">
+          <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-4 shadow-2xs">
+            <p className="text-[11px] sm:text-xs font-bold text-[#6B5E55]">
               Resultados mostrados
             </p>
-
-            <p className="mt-2 text-3xl font-black text-amber-600">
+            <p className="mt-1 text-2xl sm:text-3xl font-black text-[#B8643B]">
               {categoriasFiltradas.length}
             </p>
           </div>
@@ -428,9 +416,7 @@ export default function CategoriasPage() {
           </div>
         </div>
       </CategoriaModal>
-
-      <PosBottomNav />
-    </main>
+    </div>
   );
 }
 

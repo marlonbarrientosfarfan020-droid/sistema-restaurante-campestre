@@ -474,28 +474,31 @@ export default function MesaMozoPage() {
     await imprimirComandaControl(pedidoId);
   }
 
-  if (cargando && !mesa) {
+  if (cargando) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-100">
-        <LoaderCircle size={44} className="animate-spin text-amber-500" />
+      <main className="flex min-h-screen items-center justify-center bg-[#F8F4EA]">
+        <div className="text-center">
+          <LoaderCircle size={40} className="mx-auto animate-spin text-[#B8643B]" />
+          <p className="mt-3 text-xs font-bold text-[#746961]">Cargando comanda...</p>
+        </div>
       </main>
     );
   }
 
   if (!mesa) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-100 p-5">
-        <div className="rounded-3xl bg-white p-8 text-center shadow-sm max-w-md">
-          <AlertCircle size={40} className="mx-auto text-rose-500 mb-3" />
-          <h2 className="text-xl font-black text-slate-900">Mesa no disponible</h2>
-          <p className="text-sm text-slate-500 mt-1">{error || "No se pudo cargar la mesa."}</p>
+      <main className="flex min-h-screen items-center justify-center bg-[#F8F4EA] p-5">
+        <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-8 text-center shadow-sm max-w-md">
+          <AlertCircle size={36} className="mx-auto text-rose-600 mb-3" />
+          <h2 className="text-lg font-black text-[#26211E]">Mesa no disponible</h2>
+          <p className="text-xs text-[#746961] mt-1">{error || "No se pudo cargar la mesa."}</p>
         </div>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 pb-36">
+    <div className="min-h-screen bg-[#F8F4EA] pb-36">
       {/* Header Sticky */}
       <MozoMesaHeader
         mesaNombre={mesa.nombre}
@@ -510,10 +513,10 @@ export default function MesaMozoPage() {
         onVolver={handleVolver}
       />
 
-      <div className="mx-auto max-w-6xl space-y-4 p-4">
+      <div className="mx-auto max-w-6xl space-y-4 p-3 sm:p-4">
         {/* Banner de Errores */}
         {error && (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-bold text-rose-800 flex items-center gap-2 animate-in fade-in">
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-bold text-rose-800 flex items-center gap-2 animate-in fade-in">
             <AlertCircle size={16} className="text-rose-600 shrink-0" />
             <span>{error}</span>
           </div>
@@ -521,29 +524,29 @@ export default function MesaMozoPage() {
 
         {/* Mesa Libre: Pantalla de Apertura */}
         {!mesa.atencionActual ? (
-          <section className="rounded-3xl bg-white p-6 shadow-sm">
+          <section className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-6 shadow-2xs">
             <div className="mx-auto max-w-md text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-600 mb-4">
-                <Users size={36} />
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFF8E7] text-[#B8643B] border border-[#DEC8A5] mb-4">
+                <Users size={30} />
               </div>
 
-              <h2 className="text-2xl font-black text-slate-950">Mesa Libre</h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Selecciona la cantidad de comensales para abrir la atención
+              <h2 className="text-xl font-black text-[#26211E]">Mesa Libre</h2>
+              <p className="mt-1 text-xs sm:text-sm text-[#746961]">
+                Selecciona la cantidad de personas para abrir la atención
               </p>
 
-              <div className="mx-auto mt-6 flex max-w-xs items-center justify-between rounded-2xl bg-slate-100 p-2">
+              <div className="mx-auto mt-5 flex max-w-xs items-center justify-between rounded-xl bg-[#F8F4EA] border border-[#E8DAC2] p-2">
                 <button
                   type="button"
                   onClick={() =>
                     setCantidadPersonas((act) => Math.max(1, act - 1))
                   }
-                  className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-slate-800 shadow-sm font-bold active:scale-95"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#FFFDF9] text-[#35251F] border border-[#DEC8A5] shadow-2xs font-black active:scale-95 cursor-pointer"
                 >
-                  <Minus size={20} />
+                  <Minus size={18} />
                 </button>
 
-                <span className="text-3xl font-black text-slate-900">
+                <span className="text-2xl sm:text-3xl font-black text-[#26211E]">
                   {cantidadPersonas}
                 </span>
 
@@ -554,26 +557,26 @@ export default function MesaMozoPage() {
                       Math.min(mesa.capacidad, act + 1)
                     )
                   }
-                  className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500 text-slate-950 font-bold active:scale-95"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#B8643B] text-white font-black hover:bg-[#9E4F28] active:scale-95 cursor-pointer"
                 >
-                  <Plus size={20} />
+                  <Plus size={18} />
                 </button>
               </div>
 
-              <p className="mt-2 text-xs text-slate-400">
-                Capacidad máxima: {mesa.capacidad} personas
+              <p className="mt-2 text-xs font-bold text-[#746961]">
+                Capacidad: {mesa.capacidad} personas
               </p>
 
               <button
                 type="button"
                 onClick={handleAbrirAtencion}
                 disabled={procesando}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-amber-500 px-5 py-4 text-base font-black text-slate-950 shadow-lg shadow-amber-500/20 hover:bg-amber-400 active:scale-95 transition disabled:opacity-50 cursor-pointer"
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#B8643B] hover:bg-[#9E4F28] px-5 py-3.5 text-sm sm:text-base font-black text-white shadow-md shadow-[#B8643B]/20 active:scale-95 transition disabled:opacity-50 cursor-pointer"
               >
                 {procesando ? (
-                  <LoaderCircle size={20} className="animate-spin text-slate-950" />
+                  <LoaderCircle size={18} className="animate-spin text-white" />
                 ) : (
-                  <CheckCircle2 size={20} className="text-slate-950" />
+                  <CheckCircle2 size={18} className="text-white" />
                 )}
                 <span>ABRIR Y TOMAR PEDIDO</span>
               </button>
@@ -583,12 +586,12 @@ export default function MesaMozoPage() {
           <>
             {/* Estado: Cuenta Solicitada */}
             {cuentaSolicitada ? (
-              <section className="rounded-3xl border border-blue-200 bg-blue-50 p-6 text-center shadow-sm">
-                <CheckCircle2 size={40} className="mx-auto text-blue-600 mb-2" />
-                <h2 className="text-lg font-black text-blue-950">
+              <section className="rounded-2xl border border-sky-300 bg-sky-50 p-6 text-center shadow-2xs">
+                <CheckCircle2 size={36} className="mx-auto text-sky-700 mb-2" />
+                <h2 className="text-base sm:text-lg font-black text-sky-950">
                   Cuenta Solicitada a Caja
                 </h2>
-                <p className="text-xs text-blue-700 mt-1 max-w-md mx-auto">
+                <p className="text-xs text-sky-800 mt-1 max-w-md mx-auto">
                   La caja está procesando el cobro de esta mesa. No se admiten nuevos pedidos.
                 </p>
               </section>
@@ -680,6 +683,6 @@ export default function MesaMozoPage() {
         onConfirm={handleConfirmarDescarteYVolver}
         onCancel={() => setModalConfirmarSalida(false)}
       />
-    </main>
+    </div>
   );
 }

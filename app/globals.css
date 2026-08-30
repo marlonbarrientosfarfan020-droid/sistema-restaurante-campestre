@@ -1,8 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0c0a09;
-  --foreground: #fafaf9;
+  --background: #F8F4EA;
+  --foreground: #26211E;
+  
+  /* Paleta Campestre Chinka Chinka */
+  --campestre-bg: #F8F4EA;
+  --campestre-surface: #FFFDF9;
+  --campestre-vanilla: #FFF8E7;
+  --campestre-crema: #F4E7CF;
+  --campestre-sand: #DEC8A5;
+  --campestre-border: #E8DAC2;
+  --campestre-coffee: #5D4037;
+  --campestre-dark: #35251F;
+  --campestre-text: #26211E;
+  --campestre-muted: #6B5E55;
+  --campestre-terracota: #B8643B;
+  --campestre-terracota-hover: #9E4F28;
+  --campestre-terracota-light: #FDEEE7;
+  --campestre-olive: #2D6A4F;
+  --campestre-ochre: #B45309;
 }
 
 @theme inline {
@@ -15,20 +32,28 @@
 
 html {
   scroll-behavior: smooth;
+  background-color: #F8F4EA;
+  color: #26211E;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Evitar zoom automático en campos de formulario en iOS/móviles */
+input, select, textarea {
+  font-size: 16px;
 }
 
 ::selection {
-  background-color: #f59e0b;
-  color: #0c0a09;
+  background-color: #DEC8A5;
+  color: #35251F;
 }
 
-/* Scrollbar estilizado para barra de categorías */
+/* Scrollbar estilizado */
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
@@ -39,32 +64,54 @@ body {
 
 /* Soporte para safe area insets en dispositivos móviles */
 .pb-safe {
-  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
 }
 
 .bottom-safe {
   bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Efectos táctiles y transiciones ágiles para POS (150ms) */
+/* Efectos táctiles y transiciones ágiles para POS */
 .pos-touch-card {
   transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 
 .pos-touch-card:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
-.pos-btn-primary {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  color: #0f172a;
-  font-weight: 900;
+/* Botones principales Campestre */
+.btn-campestre-primary {
+  background-color: #B8643B;
+  color: #FFFFFF;
+  font-weight: 800;
   transition: all 120ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 
-.pos-btn-primary:active {
-  transform: scale(0.96);
+.btn-campestre-primary:hover {
+  background-color: #9E4F28;
+}
+
+.btn-campestre-primary:active {
+  transform: scale(0.97);
   filter: brightness(0.95);
 }
+
+.btn-campestre-secondary {
+  background-color: #F4E7CF;
+  color: #35251F;
+  font-weight: 700;
+  border: 1px solid #DEC8A5;
+  transition: all 120ms ease;
+}
+
+.btn-campestre-secondary:hover {
+  background-color: #DEC8A5;
+}
+
+.btn-campestre-secondary:active {
+  transform: scale(0.97);
+}
+

@@ -1,5 +1,6 @@
 "use client";
 
+import React from "react";
 import { LoaderCircle, Printer, ReceiptText, X } from "lucide-react";
 import { formatearMoneda } from "@/lib/formatters";
 
@@ -41,132 +42,129 @@ export function MozoConsumoModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center sm:justify-center bg-slate-950/80 backdrop-blur-md p-0 sm:p-4 animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-end sm:items-center sm:justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] sm:max-h-[85vh] w-full sm:max-w-2xl overflow-hidden rounded-t-3xl sm:rounded-3xl bg-slate-950 border border-slate-800 text-white shadow-2xl flex flex-col animate-in zoom-in-95 duration-200"
+        className="max-h-[90vh] sm:max-h-[85vh] w-full sm:max-w-2xl overflow-hidden rounded-t-3xl sm:rounded-3xl bg-[#FFFDF9] border border-[#E8DAC2] text-[#26211E] shadow-2xl flex flex-col animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 p-4 sm:p-5 bg-slate-900/80">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
+        <div className="flex items-center justify-between border-b border-[#E8DAC2] p-4 sm:p-5 bg-[#F8F4EA]">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF8E7] text-[#B8643B] border border-[#DEC8A5] shrink-0">
               <ReceiptText size={20} />
             </div>
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-wider text-amber-400">
+            <div className="min-w-0">
+              <p className="text-[10px] font-black uppercase tracking-wider text-[#B8643B] truncate">
                 {mesaNombre} {atencionCodigo ? `• Atención ${atencionCodigo}` : ""}
               </p>
-              <h2 className="text-xl font-black text-white">Consumo Acumulado</h2>
+              <h2 className="text-base sm:text-lg font-black text-[#26211E] truncate">
+                Consumo Acumulado / Pre-cuenta
+              </h2>
             </div>
           </div>
+
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition"
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F4E7CF] text-[#5D4037] hover:bg-[#DEC8A5] active:scale-95 transition cursor-pointer shrink-0"
           >
             <X size={18} />
           </button>
         </div>
 
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+        {/* Lista de Platos Acumulados */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3">
           {items.length === 0 ? (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-8 text-center text-slate-400">
-              <ReceiptText size={40} className="mx-auto text-slate-600 mb-2" />
-              <p className="font-bold">Sin consumo registrado aún.</p>
-              <p className="text-xs text-slate-500 mt-1">
-                Los platos enviados a cocina se acumularán automáticamente aquí.
-              </p>
+            <div className="py-12 text-center text-[#746961]">
+              <ReceiptText size={40} className="mx-auto text-[#DEC8A5]" />
+              <p className="mt-3 font-black text-sm text-[#26211E]">Aún no hay consumo registrado</p>
+              <p className="text-xs text-[#746961] mt-1">Los platos confirmados se consolidarán aquí</p>
             </div>
           ) : (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-slate-900 border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-400 font-bold">
-                  <tr>
-                    <th className="py-3 px-4">Cant. / Producto</th>
-                    <th className="py-3 px-3 text-right">P. Unit</th>
-                    <th className="py-3 px-4 text-right">Subtotal</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60">
-                  {items.map((item) => (
-                    <tr key={item.productoId} className="hover:bg-slate-800/30">
-                      <td className="py-3 px-4">
-                        <div className="font-bold text-white">
-                          <span className="text-amber-400 font-black mr-2">
-                            {item.cantidad}×
-                          </span>
-                          {item.nombre}
+            <div className="space-y-2">
+              {items.map((item) => (
+                <div
+                  key={item.productoId}
+                  className="flex items-start justify-between gap-3 rounded-xl border border-[#E8DAC2] bg-[#F8F4EA] p-3 text-xs"
+                >
+                  <div className="flex items-start gap-3 min-w-0">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#B8643B] text-[11px] font-black text-white">
+                      {item.cantidad}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-black text-[#26211E] text-xs sm:text-sm truncate">
+                        {item.nombre}
+                      </p>
+                      <p className="text-[11px] font-bold text-[#746961] mt-0.5">
+                        P. Unit: {formatearMoneda(item.precioUnitario)}
+                      </p>
+                      {item.observaciones.length > 0 && (
+                        <div className="mt-1 space-y-0.5">
+                          {item.observaciones.map((obs, i) => (
+                            <p key={i} className="text-[10px] italic text-[#B8643B] font-medium">
+                              • {obs}
+                            </p>
+                          ))}
                         </div>
-                        {item.observaciones.length > 0 && (
-                          <p className="text-xs text-amber-400/90 mt-0.5">
-                            Nota: {item.observaciones.join(", ")}
-                          </p>
-                        )}
-                      </td>
-                      <td className="py-3 px-3 text-right text-slate-400 font-medium">
-                        {formatearMoneda(item.precioUnitario)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-black text-emerald-400">
-                        {formatearMoneda(item.subtotal)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      )}
+                    </div>
+                  </div>
+
+                  <span className="font-black text-[#26211E] text-xs sm:text-sm shrink-0">
+                    {formatearMoneda(item.subtotal)}
+                  </span>
+                </div>
+              ))}
             </div>
           )}
-
-          {/* Resumen Totales */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 space-y-2">
-            <div className="flex justify-between text-xs text-slate-400">
-              <span>Subtotal:</span>
-              <span className="font-bold text-slate-200">
-                {formatearMoneda(subtotal)}
-              </span>
-            </div>
-            {Number(descuento) > 0 && (
-              <div className="flex justify-between text-xs text-amber-400">
-                <span>Descuento:</span>
-                <span className="font-bold">
-                  -{formatearMoneda(descuento)}
-                </span>
-              </div>
-            )}
-            <div className="border-t border-slate-800 pt-2 flex justify-between items-baseline">
-              <span className="font-black text-base text-white">TOTAL CONSUMO:</span>
-              <span className="text-2xl font-black text-emerald-400">
-                {formatearMoneda(total)}
-              </span>
-            </div>
-          </div>
         </div>
 
-        {/* Footer */}
-        <div className="border-t border-slate-800 p-4 pb-safe bg-slate-900/90 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <button
-            type="button"
-            disabled={imprimiendo || items.length === 0}
-            onClick={onImprimirPrecuenta}
-            className="w-full sm:w-auto flex-1 flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 py-3.5 px-5 font-black text-slate-950 shadow-lg shadow-amber-500/20 transition active:scale-95 disabled:opacity-50 text-sm cursor-pointer"
-          >
-            {imprimiendo ? (
-              <LoaderCircle size={18} className="animate-spin text-slate-950" />
-            ) : (
-              <Printer size={18} className="text-slate-950" />
+        {/* Footer con Totales y Botón Imprimir Precuenta */}
+        <div className="border-t border-[#E8DAC2] p-4 sm:p-5 bg-[#F8F4EA] space-y-3 pb-safe">
+          <div className="space-y-1 text-xs">
+            <div className="flex justify-between text-[#746961] font-bold">
+              <span>Subtotal:</span>
+              <span>{formatearMoneda(subtotal)}</span>
+            </div>
+            {Number(descuento) > 0 && (
+              <div className="flex justify-between text-emerald-800 font-bold">
+                <span>Descuento aplicado:</span>
+                <span>-{formatearMoneda(descuento)}</span>
+              </div>
             )}
-            <span>Imprimir Pre-cuenta</span>
-          </button>
+            <div className="flex justify-between text-sm sm:text-base font-black text-[#26211E] pt-1 border-t border-[#E8DAC2]">
+              <span>Total Consumo:</span>
+              <span className="text-[#B8643B]">{formatearMoneda(total)}</span>
+            </div>
+          </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full sm:w-auto rounded-2xl border border-slate-700 bg-slate-800 hover:bg-slate-700 py-3.5 px-5 text-sm font-bold text-slate-200 transition active:scale-95 cursor-pointer"
-          >
-            Continuar atendiendo
-          </button>
+          <div className="flex flex-col sm:flex-row gap-2 pt-1">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 rounded-xl border border-[#DEC8A5] bg-[#F4E7CF] py-3 text-xs sm:text-sm font-black text-[#35251F] hover:bg-[#DEC8A5] active:scale-95 transition cursor-pointer"
+            >
+              Cerrar
+            </button>
+
+            {items.length > 0 && (
+              <button
+                type="button"
+                disabled={imprimiendo}
+                onClick={onImprimirPrecuenta}
+                className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-[#B8643B] hover:bg-[#9E4F28] py-3 text-xs sm:text-sm font-black text-white shadow-md shadow-[#B8643B]/20 transition active:scale-95 disabled:opacity-50 cursor-pointer"
+              >
+                {imprimiendo ? (
+                  <LoaderCircle size={16} className="animate-spin text-white" />
+                ) : (
+                  <Printer size={16} />
+                )}
+                <span>{imprimiendo ? "Imprimiendo..." : "Imprimir Pre-cuenta"}</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

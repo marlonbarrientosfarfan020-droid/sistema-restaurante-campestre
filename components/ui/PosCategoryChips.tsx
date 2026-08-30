@@ -38,20 +38,20 @@ export function PosCategoryChips({
           <button
             type="button"
             onClick={() => onSeleccionar("TODOS")}
-            className={`flex shrink-0 items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-black transition active:scale-95 cursor-pointer select-none ${
+            className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-black transition active:scale-95 cursor-pointer select-none ${
               categoriaSeleccionada === "TODOS"
-                ? "bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20"
-                : "bg-white text-slate-700 border border-slate-200/80 hover:bg-slate-50"
+                ? "bg-[#B8643B] text-white shadow-xs"
+                : "bg-[#FFFDF9] text-[#5D4037] border border-[#E8DAC2] hover:bg-[#F4E7CF]"
             }`}
           >
-            <Utensils size={14} className={categoriaSeleccionada === "TODOS" ? "text-slate-950" : "text-amber-500"} />
+            <Utensils size={13} className={categoriaSeleccionada === "TODOS" ? "text-white" : "text-[#B8643B]"} />
             <span>Todos</span>
             {typeof totalTodos === "number" && (
               <span
                 className={`ml-1 rounded-full px-1.5 py-0.2 text-[10px] font-black ${
                   categoriaSeleccionada === "TODOS"
-                    ? "bg-slate-950/15 text-slate-950"
-                    : "bg-slate-100 text-slate-600"
+                    ? "bg-white/20 text-white"
+                    : "bg-[#F4E7CF] text-[#5D4037]"
                 }`}
               >
                 {totalTodos}
@@ -68,10 +68,10 @@ export function PosCategoryChips({
               key={cat.id}
               type="button"
               onClick={() => onSeleccionar(cat.id)}
-              className={`flex shrink-0 items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-black transition active:scale-95 cursor-pointer select-none ${
+              className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-black transition active:scale-95 cursor-pointer select-none ${
                 activo
-                  ? "bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20"
-                  : "bg-white text-slate-700 border border-slate-200/80 hover:bg-slate-50"
+                  ? "bg-[#B8643B] text-white shadow-xs"
+                  : "bg-[#FFFDF9] text-[#5D4037] border border-[#E8DAC2] hover:bg-[#F4E7CF]"
               }`}
             >
               {cat.icono}
@@ -80,8 +80,8 @@ export function PosCategoryChips({
                 <span
                   className={`ml-1 rounded-full px-1.5 py-0.2 text-[10px] font-black ${
                     activo
-                      ? "bg-slate-950/15 text-slate-950"
-                      : "bg-slate-100 text-slate-600"
+                      ? "bg-white/20 text-white"
+                      : "bg-[#F4E7CF] text-[#5D4037]"
                   }`}
                 >
                   {cat.cantidad}

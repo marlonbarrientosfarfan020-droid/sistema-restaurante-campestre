@@ -437,14 +437,13 @@ export default function AdministrarMesasPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 pb-28 lg:pb-8">
-      <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8 space-y-6">
-
+    <div className="min-h-screen bg-[#F8F4EA] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
+      <div className="space-y-5">
         {/* ENCABEZADO */}
         <PosPageHeader
           title="Administración de Mesas"
           subtitle="Crea, modifica y organiza las mesas, zonas y capacidades del restaurante."
-          icon={<UtensilsCrossed size={32} />}
+          icon={<UtensilsCrossed size={26} />}
           backHref="/dashboard/mesas"
           backLabel="Volver a mesas"
           onRefresh={cargarMesas}
@@ -1020,8 +1019,6 @@ export default function AdministrarMesasPage() {
           </div>
         </div>
       )}
-
-      <PosBottomNav />
-    </main>
+    </div>
   );
 }

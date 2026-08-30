@@ -484,56 +484,40 @@ export default function TicketPage() {
       "CERRADA";
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 print:bg-white print:p-0 md:p-7">
-      <div className="mx-auto max-w-[1400px] space-y-6">
-        <header className="rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950 p-6 text-white shadow-xl print:hidden md:p-8">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+    <div className="min-h-screen bg-[#F8F4EA] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16 print:bg-white print:p-0">
+      <div className="space-y-5">
+        <header className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-4 sm:p-5 shadow-2xs print:hidden">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <p className="text-sm font-black uppercase tracking-[0.25em] text-amber-400">
+              <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#B8643B]">
                 Restaurante Chinka Chinka
-              </p>
-
-              <h1 className="mt-2 flex items-center gap-3 text-3xl font-black md:text-4xl">
-                <ReceiptText
-                  size={38}
-                />
-
-                Ticket de consumo
+              </span>
+              <h1 className="mt-0.5 flex items-center gap-2.5 text-xl sm:text-2xl font-black text-[#26211E] tracking-tight">
+                <ReceiptText size={26} className="text-[#5D4037]" />
+                <span>Ticket de Consumo Acumulado</span>
               </h1>
-
-              <p className="mt-3 text-slate-300">
-                Consumo acumulado de{" "}
-                {
-                  ticket.atencion
-                    .mesa.nombre
-                }
-                .
+              <p className="text-xs sm:text-sm font-medium text-[#6B5E55] mt-0.5">
+                Mesa {ticket.atencion.mesa.nombre} ({ticket.atencion.mesa.zona.nombre}) • Atención #{ticket.atencion.codigo}
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={handleVolver}
-                className="flex items-center gap-2 rounded-2xl bg-white/10 px-5 py-3 font-black text-white transition hover:bg-white/20 active:scale-95"
+                className="flex h-10 items-center gap-1.5 rounded-xl border border-[#DEC8A5] bg-[#FFF8E7] px-3.5 text-xs font-black text-[#5D4037] hover:bg-[#F4E7CF] active:scale-95 transition shadow-2xs cursor-pointer"
               >
-                <ArrowLeft
-                  size={19}
-                />
-                Volver a la mesa
+                <ArrowLeft size={15} />
+                <span>Volver a la mesa</span>
               </button>
 
               <button
                 type="button"
-                onClick={
-                  cargarTicket
-                }
-                className="flex items-center gap-2 rounded-2xl bg-white px-5 py-3 font-black text-slate-950"
+                onClick={cargarTicket}
+                className="flex h-10 items-center gap-1.5 rounded-xl border border-[#DEC8A5] bg-[#F4E7CF] px-3.5 text-xs font-black text-[#35251F] hover:bg-[#DEC8A5] active:scale-95 transition shadow-2xs cursor-pointer"
               >
-                <RefreshCcw
-                  size={19}
-                />
-                Actualizar
+                <RefreshCcw size={15} />
+                <span>Actualizar</span>
               </button>
             </div>
           </div>
@@ -1063,6 +1047,6 @@ export default function TicketPage() {
         networkPrinted={ultimoResultado?.networkPrinted}
         networkError={ultimoResultado?.error}
       />
-    </main>
+    </div>
   );
 }

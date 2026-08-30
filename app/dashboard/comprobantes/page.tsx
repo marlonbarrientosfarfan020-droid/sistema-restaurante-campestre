@@ -376,12 +376,12 @@ export default function ComprobantesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 pb-28 md:p-7 lg:pb-8">
-      <div className="mx-auto max-w-[1600px] space-y-6">
+    <div className="min-h-screen bg-[#F8F4EA] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
+      <div className="space-y-5">
         <PosPageHeader
           title="Comprobantes y Ventas"
           subtitle="Consulta, revisa y reimprime Boletas, Facturas y Notas de Venta emitidas desde Caja."
-          icon={<ReceiptText size={32} />}
+          icon={<ReceiptText size={26} />}
           backHref="/dashboard"
           backLabel="Volver al panel"
           onRefresh={cargarNotas}
@@ -389,40 +389,35 @@ export default function ComprobantesPage() {
         />
 
         {error && (
-          <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 font-bold text-red-700">
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 font-bold text-xs text-rose-800">
             {error}
           </div>
         )}
 
-        <section className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="text-sm font-bold text-slate-500">
-              Notas emitidas
+        <section className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+          <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-4 shadow-2xs">
+            <p className="text-[11px] sm:text-xs font-bold text-[#6B5E55]">
+              Comprobantes emitidos
             </p>
-
-            <p className="mt-2 text-3xl font-black text-slate-950">
+            <p className="mt-1 text-2xl sm:text-3xl font-black text-[#26211E]">
               {notas.length}
             </p>
           </div>
 
-          <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm">
-            <p className="text-sm font-bold text-emerald-700">
-              Total documentado
+          <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-4 shadow-2xs">
+            <p className="text-[11px] sm:text-xs font-bold text-[#6B5E55]">
+              Total facturado
             </p>
-
-            <p className="mt-2 text-3xl font-black text-emerald-700">
-              {dinero(
-                totalEmitido
-              )}
+            <p className="mt-1 text-2xl sm:text-3xl font-black text-emerald-800">
+              {dinero(totalEmitido)}
             </p>
           </div>
 
-          <div className="rounded-3xl border border-amber-200 bg-amber-50 p-5 shadow-sm">
-            <p className="text-sm font-bold text-amber-700">
-              Serie
+          <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-4 shadow-2xs">
+            <p className="text-[11px] sm:text-xs font-bold text-[#6B5E55]">
+              Serie activa
             </p>
-
-            <p className="mt-2 text-3xl font-black text-amber-700">
+            <p className="mt-1 text-2xl sm:text-3xl font-black text-[#B8643B]">
               NV01
             </p>
           </div>
@@ -842,8 +837,6 @@ export default function ComprobantesPage() {
         networkPrinted={ultimoResultado?.networkPrinted}
         networkError={ultimoResultado?.error}
       />
-
-      <PosBottomNav />
-    </main>
+    </div>
   );
 }

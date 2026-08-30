@@ -383,13 +383,13 @@ export default function MesasQRPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 pb-28 md:p-7 lg:pb-8">
-      <div className="mx-auto max-w-[1600px] space-y-6">
+    <div className="min-h-screen bg-[#F8F4EA] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
+      <div className="space-y-5">
         <div className="print:hidden">
           <PosPageHeader
             title="Códigos QR de Mesas"
-            subtitle="Cada QR identifica automáticamente la mesa del cliente para toma de pedidos desde su celular."
-            icon={<QrCode size={32} />}
+            subtitle="Imprime o descarga los códigos QR para que los comensales vean la carta digital."
+            icon={<QrCode size={26} />}
             backHref="/dashboard/mesas"
             backLabel="Volver a mesas"
             onRefresh={cargarMesas}
@@ -398,9 +398,9 @@ export default function MesasQRPage() {
               <button
                 type="button"
                 onClick={imprimirTodos}
-                className="flex items-center gap-2 rounded-2xl bg-amber-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-sm transition hover:bg-amber-400 active:scale-95 cursor-pointer"
+                className="flex items-center gap-2 rounded-xl border border-[#DEC8A5] bg-[#FFF8E7] px-3.5 py-2 text-xs font-black text-[#5D4037] hover:bg-[#F4E7CF] active:scale-95 transition shadow-2xs cursor-pointer"
               >
-                <Printer size={16} />
+                <Printer size={15} />
                 <span>Imprimir todos</span>
               </button>
             }
@@ -538,10 +538,6 @@ export default function MesasQRPage() {
           }
         }
       `}</style>
-
-      <div className="print:hidden">
-        <PosBottomNav />
-      </div>
-    </main>
+    </div>
   );
 }

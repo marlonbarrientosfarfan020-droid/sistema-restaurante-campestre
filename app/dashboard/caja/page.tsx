@@ -1,9 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
   CircleDollarSign,
   LoaderCircle,
   RefreshCcw,
@@ -25,7 +24,6 @@ import {
 } from "@/components/caja/CobrarRapidoPanel";
 import { ArqueoCajaModal } from "@/components/caja/ArqueoCajaModal";
 import { ThermalReceiptModal } from "@/components/impresion/ThermalReceiptModal";
-import { PosBottomNav } from "@/components/ui/PosBottomNav";
 import { formatearMoneda } from "@/lib/formatters";
 
 type TabCaja = "PENDIENTES" | "PAGADAS";
@@ -145,181 +143,195 @@ export default function CajaPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-100 p-4 pb-28 md:p-8 lg:pb-8">
-      <div className="mx-auto max-w-7xl space-y-6">
-        {/* Cabecera Principal */}
-        <header className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-          <div className="flex items-center gap-4">
-            <Link
-              href="/dashboard"
-              className="flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50"
-            >
-              <ArrowLeft size={20} />
-            </Link>
-            <div>
-              <div className="flex items-center gap-2">
-                <CircleDollarSign className="text-emerald-600" size={28} />
-                <h1 className="text-3xl font-black text-slate-950">Módulo de Caja</h1>
-              </div>
-              <p className="text-sm font-medium text-slate-500 mt-0.5">
-                Cobranza 1-clic, emisión de comprobantes y liberación automática
-              </p>
-            </div>
+    <div className="min-h-screen bg-[#F8F4EA] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
+      {/* 1. Header Compacto de Caja */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-4 sm:p-5 shadow-2xs">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F4E7CF] text-[#5D4037] border border-[#DEC8A5] shrink-0">
+            <CircleDollarSign size={22} />
           </div>
-
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:block rounded-2xl bg-white px-5 py-2.5 border border-slate-200 shadow-sm text-right">
-              <span className="text-xs font-bold text-slate-400 uppercase">Por Cobrar en Salón</span>
-              <p className="text-lg font-black text-slate-900">{formatearMoneda(totalPendienteSuma)}</p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setArqueoModalAbierto(true)}
-              className="flex items-center gap-2 rounded-2xl bg-slate-900 hover:bg-slate-800 px-4 py-3 font-bold text-white shadow-sm transition active:scale-95 cursor-pointer"
-            >
-              <Scale size={18} className="text-emerald-400" />
-              <span>Arqueo / Cierre</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => recargar()}
-              disabled={cargando}
-              className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-50"
-            >
-              <RefreshCcw size={18} className={cargando ? "animate-spin" : ""} />
-              <span>Actualizar</span>
-            </button>
+          <div>
+            <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#B8643B]">
+              Cobros y Facturación
+            </span>
+            <h1 className="text-xl sm:text-2xl font-black text-[#26211E] tracking-tight">
+              Caja • Liquidación Rápida
+            </h1>
+            <p className="text-xs sm:text-sm font-medium text-[#6B5E55]">
+              Pendiente por cobrar:{" "}
+              <strong className="text-[#B8643B] font-black">
+                {formatearMoneda(totalPendienteSuma)}
+              </strong>
+            </p>
           </div>
-        </header>
+        </div>
 
-        {/* Notificaciones globales */}
-        {mensaje && (
-          <div className="flex items-center gap-3 rounded-2xl bg-emerald-50 p-4 border border-emerald-200 text-emerald-900">
-            <CheckCircle2 size={20} className="text-emerald-600 shrink-0" />
-            <p className="font-bold text-sm">{mensaje}</p>
-          </div>
-        )}
+        <div className="flex items-center gap-2 self-end sm:self-auto">
+          <button
+            type="button"
+            onClick={() => setArqueoModalAbierto(true)}
+            className="flex h-10 items-center gap-2 rounded-xl border border-[#DEC8A5] bg-[#FFF8E7] px-3.5 text-xs font-black text-[#5D4037] hover:bg-[#F4E7CF] active:scale-95 transition cursor-pointer shadow-2xs"
+            title="Arqueo y Cierre de Caja"
+          >
+            <Scale size={15} />
+            <span>Arqueo de Caja</span>
+          </button>
 
-        {error && (
-          <div className="flex items-center gap-3 rounded-2xl bg-rose-50 p-4 border border-rose-200 text-rose-900">
-            <AlertCircle size={20} className="text-rose-600 shrink-0" />
-            <p className="font-bold text-sm">{error}</p>
-          </div>
-        )}
-
-        {/* Layout Principal: Lista de Cuentas a la Izquierda, Detalle y Cobro a la Derecha */}
-        <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
-          {/* Panel Izquierdo: Buscador, Pestañas y Lista */}
-          <aside className="space-y-4">
-            <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
-              {/* Buscador */}
-              <div className="relative">
-                <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder="Buscar mesa o zona..."
-                  value={filtroTexto}
-                  onChange={(e) => setFiltroTexto(e.target.value)}
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-emerald-500"
-                />
-              </div>
-
-              {/* Tabs Pendientes / Pagadas */}
-              <div className="grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1">
-                <button
-                  type="button"
-                  onClick={() => setTabActual("PENDIENTES")}
-                  className={`rounded-xl py-2 text-xs font-black uppercase transition ${
-                    tabActual === "PENDIENTES"
-                      ? "bg-white text-slate-900 shadow-sm"
-                      : "text-slate-500 hover:text-slate-800"
-                  }`}
-                >
-                  Por Cobrar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTabActual("PAGADAS")}
-                  className={`rounded-xl py-2 text-xs font-black uppercase transition ${
-                    tabActual === "PAGADAS"
-                      ? "bg-white text-slate-900 shadow-sm"
-                      : "text-slate-500 hover:text-slate-800"
-                  }`}
-                >
-                  Historial / Pagadas
-                </button>
-              </div>
-            </div>
-
-            {/* Listado de Mesas */}
-            {cargando && cuentas.length === 0 ? (
-              <div className="rounded-3xl bg-white p-12 text-center border border-slate-200">
-                <LoaderCircle size={32} className="mx-auto animate-spin text-emerald-600" />
-                <p className="mt-3 text-sm font-bold text-slate-500">Cargando cuentas...</p>
-              </div>
-            ) : (
-              <CuentasLista
-                cuentas={cuentasFiltradas}
-                cuentaSeleccionada={cuentaSeleccionada}
-                onSeleccionarCuenta={handleSeleccionarCuenta}
-              />
-            )}
-          </aside>
-
-          {/* Panel Derecho: Detalle de Cuenta Seleccionada y Opciones de Cobro */}
-          <main>
-            {!cuentaSeleccionada ? (
-              <div className="flex min-h-[500px] flex-col items-center justify-center rounded-3xl border-2 border-dashed border-slate-200 bg-white p-12 text-center">
-                <WalletCards size={64} className="text-slate-300 mb-4" />
-                <h3 className="text-2xl font-black text-slate-900">Selecciona una Mesa</h3>
-                <p className="text-slate-500 max-w-sm mt-1">
-                  Haz clic en cualquier mesa de la lista izquierda para liquidar la cuenta y emitir comprobante.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-6">
-                <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
-                  {/* Detalle de Platos */}
-                  <CuentaDetallePanel cuenta={cuentaSeleccionada} />
-
-                  {/* Formulario Unificado de Cobro y Comprobante 1-Clic */}
-                  <div>
-                    <CobrarRapidoPanel
-                      cuenta={cuentaSeleccionada}
-                      procesando={procesando}
-                      comprobanteExistente={comprobanteEmitido}
-                      onCobrarYEmitir={handleCobrarYEmitir}
-                      onReimprimirTicket={handleReimprimirTicket}
-                      imprimiendo={imprimiendo}
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-          </main>
+          <button
+            type="button"
+            onClick={recargar}
+            disabled={cargando}
+            className="flex h-10 items-center justify-center gap-2 rounded-xl border border-[#DEC8A5] bg-[#F4E7CF] px-4 text-xs font-black text-[#35251F] hover:bg-[#DEC8A5] active:scale-95 transition cursor-pointer disabled:opacity-50 shadow-2xs"
+          >
+            <RefreshCcw
+              size={15}
+              className={cargando ? "animate-spin text-[#B8643B]" : ""}
+            />
+            <span className="hidden sm:inline">Actualizar</span>
+          </button>
         </div>
       </div>
 
-      {/* Modal de Arqueo y Cierre de Caja */}
+      {/* 2. Mensajes de Éxito / Error */}
+      {mensaje && (
+        <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-3.5 text-xs font-bold text-emerald-900 flex items-center gap-2">
+          <CheckCircle2 size={16} className="text-emerald-700 shrink-0" />
+          <span>{mensaje}</span>
+        </div>
+      )}
+      {error && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-bold text-rose-900 flex items-center gap-2">
+          <AlertCircle size={16} className="text-rose-700 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* 3. Panel Principal: Lista Izquierda + Cobro Rápido Derecha */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Columna Izquierda: Tabs + Buscador + Lista de Cuentas */}
+        <div className="lg:col-span-5 xl:col-span-5 space-y-3">
+          {/* Tabs */}
+          <div className="flex rounded-xl bg-[#F4E7CF] border border-[#DEC8A5] p-1 text-xs font-black">
+            <button
+              type="button"
+              onClick={() => {
+                setTabActual("PENDIENTES");
+                limpiarMensajes();
+              }}
+              className={`flex-1 py-2 text-center rounded-lg transition ${
+                tabActual === "PENDIENTES"
+                  ? "bg-[#35251F] text-[#FFF8E7] shadow-2xs"
+                  : "text-[#5D4037] hover:text-[#26211E]"
+              }`}
+            >
+              Por Cobrar (
+              {
+                cuentas.filter(
+                  (c) => c.estado === "ABIERTA" || c.estado === "SOLICITO_CUENTA"
+                ).length
+              }
+              )
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTabActual("PAGADAS");
+                limpiarMensajes();
+              }}
+              className={`flex-1 py-2 text-center rounded-lg transition ${
+                tabActual === "PAGADAS"
+                  ? "bg-[#35251F] text-[#FFF8E7] shadow-2xs"
+                  : "text-[#5D4037] hover:text-[#26211E]"
+              }`}
+            >
+              Cerradas Hoy (
+              {
+                cuentas.filter(
+                  (c) => c.estado === "PAGADA" || c.estado === "CERRADA"
+                ).length
+              }
+              )
+            </button>
+          </div>
+
+          {/* Buscador */}
+          <div className="relative">
+            <Search
+              size={16}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#746961] pointer-events-none"
+            />
+            <input
+              type="text"
+              value={filtroTexto}
+              onChange={(e) => setFiltroTexto(e.target.value)}
+              placeholder="Buscar mesa o código..."
+              className="w-full rounded-xl border border-[#E8DAC2] bg-[#FFFDF9] py-2.5 pl-10 pr-4 text-xs font-bold text-[#26211E] shadow-2xs outline-none placeholder:text-[#94867D] focus:border-[#B8643B] transition"
+            />
+          </div>
+
+          {/* Lista de Cuentas */}
+          {cargando && cuentas.length === 0 ? (
+            <div className="py-12 text-center">
+              <LoaderCircle size={32} className="mx-auto animate-spin text-[#B8643B]" />
+              <p className="mt-2 text-xs font-bold text-[#746961]">Cargando cuentas...</p>
+            </div>
+          ) : (
+            <CuentasLista
+              cuentas={cuentasFiltradas}
+              cuentaSeleccionada={cuentaSeleccionada}
+              onSeleccionarCuenta={handleSeleccionarCuenta}
+            />
+          )}
+        </div>
+
+        {/* Columna Derecha: Panel de Cobro Rápido o Detalle */}
+        <div className="lg:col-span-7 xl:col-span-7">
+          {cuentaSeleccionada ? (
+            cuentaSeleccionada.estado === "PAGADA" ||
+            cuentaSeleccionada.estado === "CERRADA" ? (
+              <CuentaDetallePanel
+                cuenta={cuentaSeleccionada}
+              />
+            ) : (
+              <CobrarRapidoPanel
+                cuenta={cuentaSeleccionada}
+                procesando={procesando}
+                comprobanteExistente={comprobanteEmitido}
+                onCobrarYEmitir={handleCobrarYEmitir}
+                onReimprimirTicket={handleReimprimirTicket}
+                imprimiendo={imprimiendo}
+              />
+            )
+          ) : (
+            <div className="rounded-2xl border border-dashed border-[#DEC8A5] bg-[#FFFDF9] p-12 text-center space-y-2">
+              <WalletCards size={40} className="mx-auto text-[#DEC8A5]" />
+              <h3 className="text-base font-black text-[#26211E]">
+                Selecciona una mesa para liquidar
+              </h3>
+              <p className="text-xs text-[#746961] max-w-sm mx-auto">
+                Elige una cuenta de la lista para ingresar el método de pago, emitir boleta o factura y liberar la mesa en 1 solo paso.
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Modal de Arqueo de Caja */}
       <ArqueoCajaModal
         isOpen={arqueoModalAbierto}
         onClose={() => setArqueoModalAbierto(false)}
       />
 
-      {/* Modal de Contingencia Térmica para Impresión por Navegador */}
+      {/* Modal de Impresión Térmica */}
       <ThermalReceiptModal
         isOpen={modalAbierto}
         onClose={cerrarModal}
         ticketHtml={ultimoResultado?.ticketHtml || ""}
-        titulo={ultimoResultado?.titulo || "Comprobante Térmico"}
+        titulo={ultimoResultado?.titulo || "Comprobante"}
         paperWidth={ultimoResultado?.paperWidth || "80mm"}
         networkPrinted={ultimoResultado?.networkPrinted}
         networkError={ultimoResultado?.error}
       />
-
-      <PosBottomNav />
     </div>
   );
 }

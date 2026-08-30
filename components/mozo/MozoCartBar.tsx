@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   ChevronDown,
   ChevronUp,
@@ -64,25 +64,25 @@ export function MozoCartBar({
   if (carrito.length === 0) return null;
 
   return (
-    <div className="fixed bottom-0 inset-x-0 z-40 border-t border-slate-800 bg-slate-950/98 p-3 sm:p-4 pb-safe text-white shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom duration-200">
+    <div className="fixed bottom-0 inset-x-0 z-40 border-t border-[#4A3730] bg-[#35251F]/98 p-3 sm:p-4 pb-safe text-[#F8F4EA] shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom duration-200">
       <div className="mx-auto max-w-5xl space-y-3">
         {/* Encabezado del Carrito Desplegable */}
         <div className="flex items-center justify-between">
           <button
             type="button"
             onClick={() => setExpandido(!expandido)}
-            className="flex items-center gap-2 text-xs font-bold text-slate-300 hover:text-white transition"
+            className="flex items-center gap-2 text-xs font-bold text-[#DEC8A5] hover:text-[#FFF8E7] transition cursor-pointer"
           >
-            <ShoppingCart size={16} className="text-amber-400" />
+            <ShoppingCart size={16} className="text-[#E6A078]" />
             <span className="font-black">
               Nuevo Pedido ({totalCantidad} {totalCantidad === 1 ? "plato" : "platos"})
             </span>
             {expandido ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
           </button>
 
-          <span className="text-xs font-bold text-slate-400">
-            Consumo acumulado mesa:{" "}
-            <strong className="text-emerald-400 font-black">
+          <span className="text-xs font-bold text-[#D7CCC8]">
+            Consumo mesa:{" "}
+            <strong className="text-emerald-300 font-black">
               {formatearMoneda(consumoActualMesa)}
             </strong>
           </span>
@@ -90,7 +90,7 @@ export function MozoCartBar({
 
         {/* Lista de Platos en Nuevo Pedido */}
         {expandido && (
-          <div className="max-h-44 space-y-2 overflow-y-auto pr-1">
+          <div className="max-h-44 space-y-2 overflow-y-auto pr-1 scrollbar-none">
             {carrito.map((item) => {
               const subtotalItem = Number(item.producto.precioVenta) * item.cantidad;
               const tieneNota = Boolean(item.observacion?.trim());
@@ -99,15 +99,15 @@ export function MozoCartBar({
               return (
                 <div
                   key={item.producto.id}
-                  className="rounded-2xl border border-slate-800 bg-slate-900/90 p-2.5 space-y-2"
+                  className="rounded-xl border border-[#4A3730] bg-[#4D362C] p-2.5 space-y-2"
                 >
                   <div className="flex items-center justify-between gap-3">
                     {/* Info */}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs sm:text-sm font-black text-white">
+                      <p className="truncate text-xs sm:text-sm font-black text-[#FFF8E7]">
                         {item.producto.nombre}
                       </p>
-                      <p className="text-[11px] font-bold text-amber-400">
+                      <p className="text-[11px] font-bold text-[#DEC8A5]">
                         {formatearMoneda(subtotalItem)}
                       </p>
                     </div>
@@ -120,10 +120,10 @@ export function MozoCartBar({
                           editandoEstaNota ? null : item.producto.id
                         )
                       }
-                      className={`flex h-8 items-center gap-1 rounded-xl px-2.5 text-[11px] font-bold transition active:scale-95 ${
+                      className={`flex h-8 items-center gap-1 rounded-lg px-2.5 text-[11px] font-bold transition active:scale-95 cursor-pointer ${
                         tieneNota
-                          ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
-                          : "bg-slate-800 text-slate-400 hover:text-white"
+                          ? "bg-[#B8643B]/30 text-[#FFF8E7] border border-[#B8643B]"
+                          : "bg-[#35251F] text-[#D7CCC8] hover:text-[#FFF8E7]"
                       }`}
                       title="Agregar indicación para cocina"
                     >
@@ -138,12 +138,12 @@ export function MozoCartBar({
                         onClick={() =>
                           onCambiarCantidad(item.producto.id, item.cantidad - 1)
                         }
-                        className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-800 text-white hover:bg-slate-700 active:scale-95"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#35251F] text-[#FFF8E7] hover:bg-[#2D1F1A] active:scale-95 cursor-pointer"
                       >
                         <Minus size={14} />
                       </button>
 
-                      <span className="min-w-6 text-center font-black text-sm text-white">
+                      <span className="min-w-6 text-center font-black text-sm text-[#FFF8E7]">
                         {item.cantidad}
                       </span>
 
@@ -152,7 +152,7 @@ export function MozoCartBar({
                         onClick={() =>
                           onCambiarCantidad(item.producto.id, item.cantidad + 1)
                         }
-                        className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500 text-slate-950 font-bold hover:bg-amber-400 active:scale-95"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#B8643B] text-white font-bold hover:bg-[#9E4F28] active:scale-95 cursor-pointer"
                       >
                         <Plus size={14} />
                       </button>
@@ -160,7 +160,7 @@ export function MozoCartBar({
                       <button
                         type="button"
                         onClick={() => onRemoverItem(item.producto.id)}
-                        className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 active:scale-95 ml-1"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-950/40 text-red-300 hover:bg-red-900/60 active:scale-95 ml-1 cursor-pointer"
                         title="Eliminar del pedido"
                       >
                         <Trash2 size={14} />
@@ -173,13 +173,14 @@ export function MozoCartBar({
                     <div className="pt-1">
                       <input
                         type="text"
-                        placeholder="Ej: Sin sal, bien cocido, primero para los niños..."
+                        placeholder="Ej: Sin cebolla, bien cocido, primero para niños..."
                         value={item.observacion}
                         onChange={(e) =>
                           onCambiarObservacion(item.producto.id, e.target.value)
                         }
-                        className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none focus:border-amber-500"
-                      />
+                        className="w-full rounded-lg border border-[#5E4337] bg-[#35251F] px-3 py-1.5 text-xs text-[#FFF8E7] placeholder-[#94867D] outline-none focus:border-[#B8643B]"
+                      >
+                      </input>
                     </div>
                   )}
                 </div>
@@ -189,32 +190,32 @@ export function MozoCartBar({
         )}
 
         {/* Barra de Totales y Botón Único Principal */}
-        <div className="flex items-center justify-between gap-4 pt-1 border-t border-slate-800">
+        <div className="flex items-center justify-between gap-4 pt-1 border-t border-[#4A3730]">
           <div>
-            <p className="text-[10px] uppercase font-bold text-slate-400">
-              Total nuevo pedido
+            <p className="text-[10px] uppercase font-bold text-[#DEC8A5]">
+              Total pedido
             </p>
-            <p className="text-xl sm:text-2xl font-black text-amber-400">
+            <p className="text-xl sm:text-2xl font-black text-[#FFF8E7]">
               {formatearMoneda(subtotalNuevoPedido)}
             </p>
           </div>
 
-          {/* BOTÓN PRINCIPAL: ENVIAR E IMPRIMIR (1 SOLO CLIC) */}
+          {/* BOTÓN PRINCIPAL: ENVIAR E IMPRIMIR (1 SOLO TOQUE) */}
           <button
             type="button"
             disabled={procesando}
             onClick={handleClickEnviar}
-            className="flex-1 max-w-sm flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 py-3.5 px-6 font-black text-slate-950 shadow-xl shadow-amber-500/25 transition active:scale-95 disabled:opacity-50 text-sm sm:text-base cursor-pointer"
+            className="flex-1 max-w-sm flex items-center justify-center gap-2 rounded-xl bg-[#B8643B] hover:bg-[#9E4F28] py-3.5 px-6 font-black text-white shadow-xl shadow-[#B8643B]/30 transition active:scale-95 disabled:opacity-50 text-sm sm:text-base cursor-pointer"
           >
             {procesando ? (
               <>
-                <LoaderCircle size={20} className="animate-spin text-slate-950" />
+                <LoaderCircle size={18} className="animate-spin text-white" />
                 <span>Enviando e imprimiendo...</span>
               </>
             ) : (
               <>
-                <Printer size={20} className="text-slate-950" />
-                <Send size={16} className="text-slate-950 -ml-1" />
+                <Printer size={18} className="text-white" />
+                <Send size={15} className="text-white -ml-0.5" />
                 <span>ENVIAR E IMPRIMIR</span>
               </>
             )}

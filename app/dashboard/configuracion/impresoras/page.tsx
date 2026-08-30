@@ -178,12 +178,12 @@ export default function ImpresorasConfigPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 pb-28 md:p-7 lg:pb-8">
-      <div className="mx-auto max-w-[1400px] space-y-6">
+    <div className="min-h-screen bg-[#F8F4EA] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
+      <div className="space-y-5">
         <PosPageHeader
           title="Impresoras Térmicas"
           subtitle="Configuración de impresoras térmicas de red (ESC/POS puerto 9100) para Cocina y Caja/Recepción."
-          icon={<Printer size={32} />}
+          icon={<Printer size={26} />}
           backHref="/dashboard/configuracion"
           backLabel="Volver a configuración"
           onRefresh={cargarConfiguraciones}
@@ -660,8 +660,6 @@ export default function ImpresorasConfigPage() {
         networkPrinted={ultimoResultado?.networkPrinted}
         networkError={ultimoResultado?.error}
       />
-
-      <PosBottomNav />
-    </main>
+    </div>
   );
 }

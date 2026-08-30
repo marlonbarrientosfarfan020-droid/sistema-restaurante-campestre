@@ -1,37 +1,21 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
-
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-
 import {
-  BellRing,
-  ChefHat,
-  ChevronRight,
-  CircleDollarSign,
+  CheckCircle2,
   Clock3,
-  CookingPot,
   LoaderCircle,
-  LogOut,
-  PackageCheck,
   ReceiptText,
   RefreshCcw,
   Search,
-  ShoppingBasket,
-  Sparkles,
-  Store,
-  UserRound,
   Users,
   UtensilsCrossed,
   WalletCards,
+  ArrowRight,
 } from "lucide-react";
-import { PosBottomNav } from "@/components/ui/PosBottomNav";
+import { formatearMoneda } from "@/lib/formatters";
 
 type ApiResponse<T> = {
   success: boolean;
@@ -45,25 +29,7 @@ type SesionActual = {
   nombres: string;
   apellidos: string;
   correo: string;
-  rol:
-    | "SUPERADMIN"
-    | "ADMINISTRADOR"
-    | "CAJERO"
-    | "MOZO"
-    | "COCINA"
-    | "BARRA"
-    | "GERENTE";
-  exp: number;
-};
-
-type SucursalPrincipal = {
-  id: string;
-  nombre: string;
-  codigo: string;
-
-  empresa: {
-    nombre: string;
-  };
+  rol: string;
 };
 
 type AtencionActual = {
@@ -71,18 +37,10 @@ type AtencionActual = {
   codigo: string;
   estado: string;
   cantidadPersonas: number;
-  metodoPagoPrevisto:
-    | string
-    | null;
-  subtotal:
-    | string
-    | number;
-  descuento:
-    | string
-    | number;
-  total:
-    | string
-    | number;
+  metodoPagoPrevisto: string | null;
+  subtotal: string | number;
+  descuento: string | number;
+  total: string | number;
   fechaApertura: string;
   cantidadPedidos?: number;
 };
@@ -95,1036 +53,311 @@ type Mesa = {
   qrCode: string | null;
   estado: string;
   activa: boolean;
-
   zona: {
     id: string;
     nombre: string;
   };
-
-  atencionActual:
-    | AtencionActual
-    | null;
+  atencionActual: AtencionActual | null;
 };
 
-function dinero(
-  valor:
-    | string
-    | number
-    | null
-    | undefined
-) {
-  return `S/ ${Number(
-    valor ?? 0
-  ).toFixed(2)}`;
-}
+export default function ModoMozoPage() {
+  const router = useRouter();
 
-function saludoActual() {
-  const hora =
-    new Date().getHours();
+  const [mesas, setMesas] = useState<Mesa[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [actualizando, setActualizando] = useState(false);
+  const [error, setError] = useState("");
 
-  if (hora < 12) {
-    return "Buenos días";
-  }
+  const [filtro, setFiltro] = useState<"TODAS" | "LIBRES" | "OCUPADAS" | "CUENTAS">("TODAS");
+  const [zonaFiltro, setZonaFiltro] = useState<string>("TODAS");
+  const [busqueda, setBusqueda] = useState("");
 
-  if (hora < 19) {
-    return "Buenas tardes";
-  }
+  const cargarMesas = useCallback(async (silencioso = false) => {
+    try {
+      if (!silencioso) setCargando(true);
+      else setActualizando(true);
+      setError("");
 
-  return "Buenas noches";
-}
+      const res = await fetch("/api/mesas", { cache: "no-store" });
+      const json = (await res.json()) as ApiResponse<Mesa[]>;
 
-function estadoMesaVisual(estado: string) {
-  const mapa: Record<
-    string,
-    {
-      texto: string;
-      punto: string;
-      tarjeta: string;
-      badge: string;
-      accion: string;
-      esLibre: boolean;
+      if (!res.ok || !json.success || !json.data) {
+        throw new Error(json.message || "Error al cargar mesas");
+      }
+
+      setMesas(json.data.filter((m) => m.activa));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error al cargar mesas");
+    } finally {
+      setCargando(false);
+      setActualizando(false);
     }
-  > = {
-    LIBRE: {
-      texto: "Libre",
-      punto: "bg-emerald-400 ring-2 ring-emerald-400/20",
-      tarjeta: "border-slate-200/90 bg-white hover:border-emerald-300",
-      badge: "bg-emerald-50 text-emerald-700 border border-emerald-200/60",
-      accion: "Abrir y pedir",
-      esLibre: true,
-    },
-    OCUPADA: {
-      texto: "Ocupada",
-      punto: "bg-amber-500 ring-2 ring-amber-500/20",
-      tarjeta: "border-amber-300/80 bg-amber-50/20 hover:border-amber-400",
-      badge: "bg-amber-100 text-amber-900 border border-amber-300/60",
-      accion: "Atender mesa",
-      esLibre: false,
-    },
-    PEDIDO_PENDIENTE: {
-      texto: "En preparación",
-      punto: "bg-sky-500 ring-2 ring-sky-500/20",
-      tarjeta: "border-sky-300/80 bg-sky-50/20 hover:border-sky-400",
-      badge: "bg-sky-100 text-sky-900 border border-sky-300/60",
-      accion: "Ver pedido",
-      esLibre: false,
-    },
-    CONSUMIENDO: {
-      texto: "Consumiendo",
-      punto: "bg-amber-500 ring-2 ring-amber-500/20",
-      tarjeta: "border-amber-300/80 bg-white hover:border-amber-400",
-      badge: "bg-amber-100 text-amber-900 border border-amber-300/60",
-      accion: "Nuevo pedido",
-      esLibre: false,
-    },
-    SOLICITO_CUENTA: {
-      texto: "Pidiendo cuenta",
-      punto: "bg-blue-500 animate-pulse ring-2 ring-blue-500/20",
-      tarjeta: "border-blue-400 bg-blue-50/30 hover:border-blue-500 ring-2 ring-blue-500/10",
-      badge: "bg-blue-100 text-blue-900 font-black border border-blue-300",
-      accion: "Ver cuenta",
-      esLibre: false,
-    },
-    PAGADA: {
-      texto: "Pagada",
-      punto: "bg-emerald-500 ring-2 ring-emerald-500/20",
-      tarjeta: "border-emerald-300 bg-emerald-50/20 hover:border-emerald-400",
-      badge: "bg-emerald-100 text-emerald-800 border border-emerald-300",
-      accion: "Liberar mesa",
-      esLibre: false,
-    },
-    LIMPIEZA: {
-      texto: "Por limpiar",
-      punto: "bg-violet-500 ring-2 ring-violet-500/20",
-      tarjeta: "border-violet-300 bg-violet-50/20 hover:border-violet-400",
-      badge: "bg-violet-100 text-violet-800 border border-violet-300",
-      accion: "Habilitar",
-      esLibre: false,
-    },
-  };
-
-  return (
-    mapa[estado] ?? {
-      texto: estado,
-      punto: "bg-slate-400",
-      tarjeta: "border-slate-200 bg-white",
-      badge: "bg-slate-100 text-slate-700",
-      accion: "Atender",
-      esLibre: false,
-    }
-  );
-}
-
-export default function MozoHomePage() {
-  const [
-    sesion,
-    setSesion,
-  ] =
-    useState<SesionActual | null>(
-      null
-    );
-
-  const [
-    sucursal,
-    setSucursal,
-  ] =
-    useState<SucursalPrincipal | null>(
-      null
-    );
-
-  const [
-    mesas,
-    setMesas,
-  ] =
-    useState<Mesa[]>([]);
-
-  const [
-    cargando,
-    setCargando,
-  ] =
-    useState(true);
-
-  const [
-    actualizando,
-    setActualizando,
-  ] =
-    useState(false);
-
-  const [
-    cerrandoSesion,
-    setCerrandoSesion,
-  ] =
-    useState(false);
-
-  const [
-    error,
-    setError,
-  ] =
-    useState("");
-
-  const [
-    busqueda,
-    setBusqueda,
-  ] =
-    useState("");
-
-  const [
-    filtro,
-    setFiltro,
-  ] =
-    useState<
-      | "TODAS"
-      | "LIBRES"
-      | "OCUPADAS"
-      | "CUENTAS"
-    >("TODAS");
-
-  const cargarDatos =
-    useCallback(
-      async (
-        cargaInicial =
-          false
-      ) => {
-        try {
-          if (
-            cargaInicial
-          ) {
-            setCargando(
-              true
-            );
-          } else {
-            setActualizando(
-              true
-            );
-          }
-
-          setError("");
-
-          const [
-            respuestaSesion,
-            respuestaSucursal,
-          ] =
-            await Promise.all([
-              fetch(
-                "/api/auth/me",
-                {
-                  method:
-                    "GET",
-                  cache:
-                    "no-store",
-                }
-              ),
-
-              fetch(
-                "/api/sucursales/principal",
-                {
-                  method:
-                    "GET",
-                  cache:
-                    "no-store",
-                }
-              ),
-            ]);
-
-          const resultadoSesion =
-            (await respuestaSesion.json()) as ApiResponse<SesionActual>;
-
-          const resultadoSucursal =
-            (await respuestaSucursal.json()) as ApiResponse<SucursalPrincipal>;
-
-          if (
-            !respuestaSesion.ok ||
-            !resultadoSesion.success ||
-            !resultadoSesion.data
-          ) {
-            window.location.href =
-              "/login";
-
-            return;
-          }
-
-          if (
-            !respuestaSucursal.ok ||
-            !resultadoSucursal.success ||
-            !resultadoSucursal.data
-          ) {
-            throw new Error(
-              resultadoSucursal.message ||
-                "No se pudo cargar la sucursal."
-            );
-          }
-
-          setSesion(
-            resultadoSesion.data
-          );
-
-          setSucursal(
-            resultadoSucursal.data
-          );
-
-          const respuestaMesas =
-            await fetch(
-              `/api/mesas?sucursalId=${encodeURIComponent(
-                resultadoSucursal
-                  .data.id
-              )}`,
-              {
-                method:
-                  "GET",
-                cache:
-                  "no-store",
-              }
-            );
-
-          const resultadoMesas =
-            (await respuestaMesas.json()) as ApiResponse<
-              Mesa[]
-            >;
-
-          if (
-            !respuestaMesas.ok ||
-            !resultadoMesas.success
-          ) {
-            throw new Error(
-              resultadoMesas.message ||
-                "No se pudieron cargar las mesas."
-            );
-          }
-
-          setMesas(
-            resultadoMesas.data ??
-              []
-          );
-        } catch (
-          errorDesconocido
-        ) {
-          setError(
-            errorDesconocido instanceof
-              Error
-              ? errorDesconocido.message
-              : "No se pudo cargar el modo mozo."
-          );
-        } finally {
-          setCargando(
-            false
-          );
-
-          setActualizando(
-            false
-          );
-        }
-      },
-      []
-    );
+  }, []);
 
   useEffect(() => {
-    cargarDatos(
-      true
-    );
+    cargarMesas();
+    const interval = setInterval(() => cargarMesas(true), 12000);
+    return () => clearInterval(interval);
+  }, [cargarMesas]);
 
-    const intervalo =
-      window.setInterval(
-        () => {
-          cargarDatos(
-            false
-          );
-        },
-        5000
-      );
+  // Zonas únicas
+  const zonas = useMemo(() => {
+    const setZ = new Set<string>();
+    mesas.forEach((m) => {
+      if (m.zona?.nombre) setZ.add(m.zona.nombre);
+    });
+    return Array.from(setZ);
+  }, [mesas]);
 
-    return () => {
-      window.clearInterval(
-        intervalo
-      );
-    };
-  }, [cargarDatos]);
+  // Contadores
+  const mesasLibres = useMemo(
+    () => mesas.filter((m) => !m.atencionActual || m.estado === "LIBRE").length,
+    [mesas]
+  );
+  const mesasOcupadas = useMemo(
+    () =>
+      mesas.filter(
+        (m) =>
+          m.atencionActual &&
+          m.estado !== "LIBRE" &&
+          m.atencionActual.estado !== "SOLICITO_CUENTA"
+      ).length,
+    [mesas]
+  );
+  const mesasConCuenta = useMemo(
+    () =>
+      mesas.filter(
+        (m) =>
+          m.atencionActual?.estado === "SOLICITO_CUENTA" ||
+          m.estado === "SOLICITO_CUENTA"
+      ).length,
+    [mesas]
+  );
 
-  async function cerrarSesion() {
-    try {
-      setCerrandoSesion(
-        true
-      );
+  // Filtrado
+  const mesasFiltradas = useMemo(() => {
+    return mesas.filter((m) => {
+      const estaLibre = !m.atencionActual || m.estado === "LIBRE";
+      const pideCuenta =
+        m.atencionActual?.estado === "SOLICITO_CUENTA" ||
+        m.estado === "SOLICITO_CUENTA";
+      const estaOcupada = !estaLibre && !pideCuenta;
 
-      await fetch(
-        "/api/auth/logout",
-        {
-          method:
-            "POST",
-        }
-      );
-    } finally {
-      window.location.href =
-        "/login";
-    }
-  }
+      if (filtro === "LIBRES" && !estaLibre) return false;
+      if (filtro === "OCUPADAS" && !estaOcupada) return false;
+      if (filtro === "CUENTAS" && !pideCuenta) return false;
 
-  const mesasLibres =
-    useMemo(
-      () =>
-        mesas.filter(
-          (mesa) =>
-            mesa.estado ===
-            "LIBRE"
-        ).length,
-      [mesas]
-    );
+      if (zonaFiltro !== "TODAS" && m.zona?.nombre !== zonaFiltro) return false;
 
-  const mesasOcupadas =
-    useMemo(
-      () =>
-        mesas.filter(
-          (mesa) =>
-            mesa.estado !==
-            "LIBRE"
-        ).length,
-      [mesas]
-    );
+      if (busqueda.trim()) {
+        const query = busqueda.trim().toLowerCase();
+        const coincideNum = String(m.numero).includes(query);
+        const coincideNombre = m.nombre.toLowerCase().includes(query);
+        const coincideZona = m.zona?.nombre.toLowerCase().includes(query);
+        if (!coincideNum && !coincideNombre && !coincideZona) return false;
+      }
 
-  const cuentasSolicitadas =
-    useMemo(
-      () =>
-        mesas.filter(
-          (mesa) =>
-            mesa.estado ===
-              "SOLICITO_CUENTA" ||
-            mesa.estado ===
-              "PAGADA"
-        ).length,
-      [mesas]
-    );
-
-  const consumoAbierto =
-    useMemo(
-      () =>
-        mesas.reduce(
-          (
-            total,
-            mesa
-          ) =>
-            total +
-            Number(
-              mesa
-                .atencionActual
-                ?.total ??
-                0
-            ),
-          0
-        ),
-      [mesas]
-    );
-
-  const mesasFiltradas =
-    useMemo(() => {
-      const texto =
-        busqueda
-          .trim()
-          .toLocaleLowerCase(
-            "es-PE"
-          );
-
-      return mesas.filter(
-        (mesa) => {
-          const coincideTexto =
-            !texto ||
-            mesa.nombre
-              .toLocaleLowerCase(
-                "es-PE"
-              )
-              .includes(
-                texto
-              ) ||
-            mesa.zona.nombre
-              .toLocaleLowerCase(
-                "es-PE"
-              )
-              .includes(
-                texto
-              ) ||
-            String(
-              mesa.numero
-            ).includes(
-              texto
-            );
-
-          const coincideFiltro =
-            filtro ===
-              "TODAS" ||
-            (filtro ===
-              "LIBRES" &&
-              mesa.estado ===
-                "LIBRE") ||
-            (filtro ===
-              "OCUPADAS" &&
-              mesa.estado !==
-                "LIBRE") ||
-            (filtro ===
-              "CUENTAS" &&
-              [
-                "SOLICITO_CUENTA",
-                "PAGADA",
-              ].includes(
-                mesa.estado
-              ));
-
-          return (
-            coincideTexto &&
-            coincideFiltro
-          );
-        }
-      );
-    }, [
-      mesas,
-      busqueda,
-      filtro,
-    ]);
-
-  if (cargando) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-100">
-        <div className="text-center">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-[28px] bg-slate-950 text-amber-400 shadow-xl">
-            <UtensilsCrossed
-              size={35}
-            />
-          </div>
-
-          <LoaderCircle
-            size={35}
-            className="mx-auto mt-6 animate-spin text-amber-500"
-          />
-
-          <p className="mt-3 font-black text-slate-700">
-            Preparando tu turno...
-          </p>
-        </div>
-      </main>
-    );
-  }
+      return true;
+    });
+  }, [mesas, filtro, zonaFiltro, busqueda]);
 
   return (
-    <main className="min-h-screen bg-slate-100 pb-28 lg:pb-8">
-      <header className="relative overflow-hidden bg-slate-950 text-white">
-        <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-amber-500/20 blur-3xl" />
-        <div className="absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-orange-600/20 blur-3xl" />
-
-        <div className="relative mx-auto max-w-[1500px] px-4 pb-7 pt-5 md:px-7 md:pb-9 md:pt-7">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-500 text-slate-950 shadow-lg">
-                <UtensilsCrossed
-                  size={25}
-                />
-              </div>
-
-              <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase tracking-[0.24em] text-amber-400">
-                  Restaurante Chinka Chinka
-                </p>
-
-                <h1 className="mt-0.5 truncate text-xl font-black md:text-2xl">
-                  {saludoActual()},{" "}
-                  {sesion?.nombres ??
-                    "Mozo"} 👋
-                </h1>
-
-                <p className="mt-0.5 truncate text-xs font-bold text-slate-400">
-                  {sucursal?.nombre ??
-                    "Sucursal Principal"}{" "}
-                  · Modo Mozo
-                </p>
-              </div>
-            </div>
-
-            <div className="flex shrink-0 gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  cargarDatos(
-                    false
-                  )
-                }
-                disabled={
-                  actualizando
-                }
-                className="rounded-2xl bg-white/10 p-3 text-white transition hover:bg-white/15 disabled:opacity-50"
-                title="Actualizar"
-              >
-                <RefreshCcw
-                  size={20}
-                  className={
-                    actualizando
-                      ? "animate-spin"
-                      : ""
-                  }
-                />
-              </button>
-
-              <button
-                type="button"
-                onClick={
-                  cerrarSesion
-                }
-                disabled={
-                  cerrandoSesion
-                }
-                className="rounded-2xl bg-red-500/15 p-3 text-red-200 transition hover:bg-red-500/25 disabled:opacity-50"
-                title="Cerrar sesión"
-              >
-                {cerrandoSesion ? (
-                  <LoaderCircle
-                    size={20}
-                    className="animate-spin"
-                  />
-                ) : (
-                  <LogOut
-                    size={20}
-                  />
-                )}
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-6 grid grid-cols-4 gap-2 md:gap-3">
-            <button
-              type="button"
-              onClick={() =>
-                setFiltro(
-                  "LIBRES"
-                )
-              }
-              className={`rounded-2xl border p-3 text-left backdrop-blur transition ${
-                filtro ===
-                "LIBRES"
-                  ? "border-amber-400 bg-amber-400 text-slate-950"
-                  : "border-white/10 bg-white/10 text-white"
-              }`}
-            >
-              <p className="text-[10px] font-black uppercase opacity-70">
-                Libres
-              </p>
-
-              <p className="mt-1 text-2xl font-black">
-                {mesasLibres}
-              </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                setFiltro(
-                  "OCUPADAS"
-                )
-              }
-              className={`rounded-2xl border p-3 text-left backdrop-blur transition ${
-                filtro ===
-                "OCUPADAS"
-                  ? "border-amber-400 bg-amber-400 text-slate-950"
-                  : "border-white/10 bg-white/10 text-white"
-              }`}
-            >
-              <p className="text-[10px] font-black uppercase opacity-70">
-                Ocupadas
-              </p>
-
-              <p className="mt-1 text-2xl font-black">
-                {mesasOcupadas}
-              </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                setFiltro(
-                  "CUENTAS"
-                )
-              }
-              className={`rounded-2xl border p-3 text-left backdrop-blur transition ${
-                filtro ===
-                "CUENTAS"
-                  ? "border-amber-400 bg-amber-400 text-slate-950"
-                  : "border-white/10 bg-white/10 text-white"
-              }`}
-            >
-              <p className="text-[10px] font-black uppercase opacity-70">
-                Cuentas
-              </p>
-
-              <p className="mt-1 text-2xl font-black">
-                {
-                  cuentasSolicitadas
-                }
-              </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                setFiltro(
-                  "TODAS"
-                )
-              }
-              className={`rounded-2xl border p-3 text-left backdrop-blur transition ${
-                filtro ===
-                "TODAS"
-                  ? "border-amber-400 bg-amber-400 text-slate-950"
-                  : "border-white/10 bg-white/10 text-white"
-              }`}
-            >
-              <p className="text-[10px] font-black uppercase opacity-70">
-                Consumo
-              </p>
-
-              <p className="mt-1 truncate text-sm font-black md:text-xl">
-                {dinero(
-                  consumoAbierto
-                )}
-              </p>
-            </button>
-          </div>
+    <div className="p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-5 max-w-7xl mx-auto pb-16">
+      {/* 1. Header Compacto de Modo Mozo */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-4 sm:p-5 shadow-2xs">
+        <div>
+          <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#B8643B]">
+            Operación de Salón
+          </span>
+          <h1 className="text-xl sm:text-2xl font-black text-[#26211E] tracking-tight">
+            Modo Mozo • Mesas
+          </h1>
+          <p className="text-xs sm:text-sm font-medium text-[#6B5E55]">
+            Toca una mesa para abrir comanda, agregar platos o pedir cuenta
+          </p>
         </div>
-      </header>
 
-      <div className="mx-auto max-w-[1500px] space-y-6 p-4 md:p-7">
-        {error && (
-          <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 font-bold text-red-700">
-            {error}
-          </div>
-        )}
-
-        <section>
-          <div className="mb-3 flex items-center justify-between">
-            <div>
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-amber-600">
-                Acciones rápidas
-              </p>
-
-              <h2 className="mt-1 text-2xl font-black text-slate-950">
-                ¿Qué necesitas hacer?
-              </h2>
-            </div>
-
-            <Sparkles
-              size={27}
-              className="text-amber-500"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-            <a
-              href="#mesas"
-              className="group col-span-2 rounded-[28px] bg-gradient-to-br from-amber-400 to-orange-500 p-5 text-slate-950 shadow-lg transition active:scale-[0.98] md:col-span-1 xl:col-span-2"
-            >
-              <div className="flex items-start justify-between">
-                <div className="rounded-2xl bg-white/35 p-3">
-                  <Users
-                    size={25}
-                  />
-                </div>
-
-                <ChevronRight
-                  size={24}
-                  className="transition group-hover:translate-x-1"
-                />
-              </div>
-
-              <h3 className="mt-5 text-xl font-black">
-                Atender mesas
-              </h3>
-
-              <p className="mt-1 text-sm font-semibold text-slate-800/80">
-                Abre una mesa, toma pedidos y continúa una atención.
-              </p>
-            </a>
-
-            <Link
-              href="/dashboard/pedidos"
-              className="group rounded-[28px] bg-slate-950 p-5 text-white shadow-lg transition active:scale-[0.98]"
-            >
-              <ReceiptText
-                size={26}
-                className="text-violet-300"
-              />
-
-              <h3 className="mt-5 font-black">
-                Pedidos
-              </h3>
-
-              <p className="mt-1 text-xs text-slate-400">
-                Seguimiento general
-              </p>
-            </Link>
-
-            <Link
-              href="/dashboard/entregas"
-              className="group rounded-[28px] bg-violet-600 p-5 text-white shadow-lg transition active:scale-[0.98]"
-            >
-              <PackageCheck
-                size={26}
-              />
-
-              <h3 className="mt-5 font-black">
-                Entregas
-              </h3>
-
-              <p className="mt-1 text-xs text-violet-100">
-                Pedidos listos
-              </p>
-            </Link>
-
-            <Link
-              href="/dashboard/cocina"
-              className="group rounded-[28px] bg-orange-100 p-5 text-orange-950 shadow-sm transition active:scale-[0.98]"
-            >
-              <CookingPot
-                size={26}
-                className="text-orange-600"
-              />
-
-              <h3 className="mt-5 font-black">
-                Cocina
-              </h3>
-
-              <p className="mt-1 text-xs text-orange-700">
-                Ver preparación
-              </p>
-            </Link>
-
-            <Link
-              href="/dashboard/caja"
-              className="group rounded-[28px] bg-emerald-100 p-5 text-emerald-950 shadow-sm transition active:scale-[0.98]"
-            >
-              <CircleDollarSign
-                size={26}
-                className="text-emerald-600"
-              />
-
-              <h3 className="mt-5 font-black">
-                Caja
-              </h3>
-
-              <p className="mt-1 text-xs text-emerald-700">
-                Ver cuentas
-              </p>
-            </Link>
-          </div>
-        </section>
-
-        <section
-          id="mesas"
-          className="scroll-mt-5"
+        <button
+          type="button"
+          onClick={() => cargarMesas(false)}
+          disabled={actualizando || cargando}
+          className="flex h-10 items-center justify-center gap-2 self-start sm:self-auto rounded-xl border border-[#DEC8A5] bg-[#F4E7CF] px-4 text-xs font-black text-[#35251F] hover:bg-[#DEC8A5] active:scale-95 transition cursor-pointer disabled:opacity-50 shadow-2xs"
         >
-          <div className="mb-4 flex flex-col justify-between gap-3 md:flex-row md:items-end">
-            <div>
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">
-                Servicio en vivo
-              </p>
-
-              <h2 className="mt-1 text-2xl font-black text-slate-950">
-                Mesas del restaurante
-              </h2>
-
-              <p className="mt-1 text-sm text-slate-500">
-                Toca una mesa y atiende de inmediato.
-              </p>
-            </div>
-
-            <div className="relative md:w-80">
-              <Search
-                size={19}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-              />
-
-              <input
-                value={
-                  busqueda
-                }
-                onChange={(
-                  evento
-                ) =>
-                  setBusqueda(
-                    evento.target.value
-                  )
-                }
-                placeholder="Buscar mesa o zona..."
-                className="w-full rounded-2xl border border-slate-200 bg-white py-3.5 pl-11 pr-4 font-bold outline-none shadow-sm focus:border-amber-400 focus:ring-4 focus:ring-amber-100"
-              />
-            </div>
-          </div>
-
-          {mesasFiltradas.length ===
-          0 ? (
-            <div className="rounded-[28px] border border-dashed border-slate-300 bg-white p-12 text-center">
-              <Store
-                size={42}
-                className="mx-auto text-slate-300"
-              />
-
-              <p className="mt-3 font-black text-slate-700">
-                No encontramos mesas.
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 pb-28">
-              {mesasFiltradas.map((mesa) => {
-                const visual = estadoMesaVisual(mesa.estado);
-
-                return (
-                  <Link
-                    key={mesa.id}
-                    href={`/dashboard/mozo/mesa/${mesa.id}`}
-                    className={`group relative flex flex-col justify-between rounded-3xl border p-3.5 sm:p-4 shadow-sm pos-touch-card select-none ${visual.tarjeta}`}
-                  >
-                    {/* Header de la Mesa */}
-                    <div>
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="truncate text-[10px] font-black uppercase tracking-wider text-slate-400">
-                          {mesa.zona.nombre}
-                        </span>
-
-                        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${visual.punto}`} />
-                      </div>
-
-                      <div className="mt-1 flex items-baseline justify-between gap-2">
-                        <h3 className="text-xl sm:text-2xl font-black text-slate-900 leading-none truncate">
-                          {mesa.nombre}
-                        </h3>
-
-                        <span className={`rounded-full px-2 py-0.5 text-[9px] font-black shrink-0 ${visual.badge}`}>
-                          {visual.texto}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Contenido / Métricas de Consumo */}
-                    <div className="my-3">
-                      {mesa.atencionActual ? (
-                        <div className="space-y-1">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                            Consumo actual
-                          </p>
-                          <div className="flex items-baseline justify-between gap-1">
-                            <p className="text-base sm:text-lg font-black text-emerald-700 tabular-nums">
-                              {dinero(mesa.atencionActual.total)}
-                            </p>
-                            <span className="text-xs font-bold text-slate-500 flex items-center gap-0.5">
-                              <Users size={12} className="text-slate-400" />
-                              {mesa.atencionActual.cantidadPersonas}
-                            </span>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="space-y-1">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                            Capacidad
-                          </p>
-                          <p className="text-xs font-bold text-slate-600 flex items-center gap-1">
-                            <Users size={13} className="text-amber-500" />
-                            <span>{mesa.capacidad} personas</span>
-                          </p>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Botón de Acción Rápida */}
-                    <div
-                      className={`flex items-center justify-between rounded-2xl py-2 px-3 text-xs font-black transition ${
-                        visual.esLibre
-                          ? "bg-amber-500 text-slate-950 shadow-sm group-hover:bg-amber-400"
-                          : "bg-slate-900 text-white group-hover:bg-slate-800"
-                      }`}
-                    >
-                      <span className="truncate">{visual.accion}</span>
-                      <ChevronRight size={15} className="transition group-hover:translate-x-0.5 shrink-0" />
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          )}
-        </section>
-
-        <section className="grid gap-3 md:grid-cols-3">
-          <Link
-            href="/dashboard/productos"
-            className="flex items-center justify-between rounded-[26px] border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md"
-          >
-            <div className="flex items-center gap-4">
-              <div className="rounded-2xl bg-amber-100 p-3 text-amber-700">
-                <ShoppingBasket
-                  size={23}
-                />
-              </div>
-
-              <div>
-                <p className="font-black text-slate-950">
-                  Productos
-                </p>
-
-                <p className="text-xs text-slate-500">
-                  Consultar carta
-                </p>
-              </div>
-            </div>
-
-            <ChevronRight
-              size={20}
-              className="text-slate-400"
-            />
-          </Link>
-
-          <Link
-            href="/dashboard/comprobantes"
-            className="flex items-center justify-between rounded-[26px] border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md"
-          >
-            <div className="flex items-center gap-4">
-              <div className="rounded-2xl bg-emerald-100 p-3 text-emerald-700">
-                <WalletCards
-                  size={23}
-                />
-              </div>
-
-              <div>
-                <p className="font-black text-slate-950">
-                  Comprobantes
-                </p>
-
-                <p className="text-xs text-slate-500">
-                  Boletas y facturas
-                </p>
-              </div>
-            </div>
-
-            <ChevronRight
-              size={20}
-              className="text-slate-400"
-            />
-          </Link>
-
-          <div className="flex items-center justify-between rounded-[26px] border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center gap-4">
-              <div className="rounded-2xl bg-blue-100 p-3 text-blue-700">
-                <Clock3
-                  size={23}
-                />
-              </div>
-
-              <div>
-                <p className="font-black text-slate-950">
-                  Actualización automática
-                </p>
-
-                <p className="text-xs text-slate-500">
-                  Cada 5 segundos
-                </p>
-              </div>
-            </div>
-
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_0_5px_rgba(16,185,129,0.12)]" />
-          </div>
-        </section>
+          <RefreshCcw
+            size={15}
+            className={actualizando ? "animate-spin text-[#B8643B]" : ""}
+          />
+          <span>Actualizar</span>
+        </button>
       </div>
 
-      <PosBottomNav />
-    </main>
+      {/* 2. Filtros de Estado Táctiles */}
+      <div className="grid grid-cols-4 gap-2 sm:gap-3">
+        {[
+          { id: "TODAS", label: "Todas", total: mesas.length, badge: "text-[#5D4037]" },
+          { id: "LIBRES", label: "Libres", total: mesasLibres, badge: "text-emerald-800" },
+          { id: "OCUPADAS", label: "Ocupadas", total: mesasOcupadas, badge: "text-[#B8643B]" },
+          { id: "CUENTAS", label: "Cuentas", total: mesasConCuenta, badge: "text-sky-800" },
+        ].map((f) => {
+          const activo = filtro === f.id;
+          return (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setFiltro(f.id as any)}
+              className={`flex flex-col items-center justify-center rounded-2xl border p-2.5 sm:p-3 transition-all active:scale-95 cursor-pointer ${
+                activo
+                  ? "border-[#B8643B] bg-[#FFF8E7] text-[#26211E] shadow-2xs ring-1 ring-[#B8643B]"
+                  : "border-[#E8DAC2] bg-[#FFFDF9] text-[#746961] hover:bg-[#F4E7CF]"
+              }`}
+            >
+              <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wide">
+                {f.label}
+              </span>
+              <span className={`text-lg sm:text-2xl font-black mt-0.5 ${f.badge}`}>
+                {f.total}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 3. Buscador y Filtro por Zona */}
+      <div className="flex flex-col sm:flex-row gap-2.5">
+        <div className="relative flex-1">
+          <Search
+            size={16}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#746961] pointer-events-none"
+          />
+          <input
+            type="text"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            placeholder="Buscar por número de mesa o nombre..."
+            className="w-full rounded-xl border border-[#E8DAC2] bg-[#FFFDF9] py-2.5 pl-10 pr-4 text-xs sm:text-sm font-bold text-[#26211E] shadow-2xs outline-none placeholder:text-[#94867D] focus:border-[#B8643B] focus:ring-2 focus:ring-[#B8643B]/20 transition"
+          />
+        </div>
+
+        {zonas.length > 1 && (
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+            <button
+              type="button"
+              onClick={() => setZonaFiltro("TODAS")}
+              className={`px-3 py-2 rounded-xl text-xs font-black shrink-0 transition ${
+                zonaFiltro === "TODAS"
+                  ? "bg-[#35251F] text-[#FFF8E7]"
+                  : "bg-[#FFFDF9] border border-[#E8DAC2] text-[#5D4037] hover:bg-[#F4E7CF]"
+              }`}
+            >
+              Todas las zonas
+            </button>
+            {zonas.map((z) => (
+              <button
+                key={z}
+                type="button"
+                onClick={() => setZonaFiltro(z)}
+                className={`px-3 py-2 rounded-xl text-xs font-black shrink-0 transition ${
+                  zonaFiltro === z
+                    ? "bg-[#35251F] text-[#FFF8E7]"
+                    : "bg-[#FFFDF9] border border-[#E8DAC2] text-[#5D4037] hover:bg-[#F4E7CF]"
+                }`}
+              >
+                {z}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* 4. Grid de Mesas */}
+      {cargando ? (
+        <div className="py-20 text-center">
+          <LoaderCircle size={36} className="mx-auto animate-spin text-[#B8643B]" />
+          <p className="mt-3 text-xs font-bold text-[#746961]">Cargando estado de mesas...</p>
+        </div>
+      ) : mesasFiltradas.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-[#DEC8A5] bg-[#FFFDF9] p-12 text-center">
+          <UtensilsCrossed size={36} className="mx-auto text-[#DEC8A5]" />
+          <p className="mt-3 text-sm font-black text-[#26211E]">No se encontraron mesas</p>
+          <p className="text-xs text-[#746961] mt-1">Prueba con otro filtro o término de búsqueda</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
+          {mesasFiltradas.map((mesa) => {
+            const estaLibre = !mesa.atencionActual || mesa.estado === "LIBRE";
+            const pideCuenta =
+              mesa.atencionActual?.estado === "SOLICITO_CUENTA" ||
+              mesa.estado === "SOLICITO_CUENTA";
+            const totalConsumo = mesa.atencionActual ? Number(mesa.atencionActual.total || 0) : 0;
+
+            return (
+              <Link
+                key={mesa.id}
+                href={`/dashboard/mozo/mesa/${mesa.id}`}
+                className={`group flex flex-col justify-between rounded-2xl border p-3.5 sm:p-4 transition-all duration-150 active:scale-[0.97] shadow-2xs select-none ${
+                  pideCuenta
+                    ? "border-sky-400 bg-sky-50/70 hover:border-sky-500"
+                    : !estaLibre
+                    ? "border-[#B8643B] bg-[#FFF8E7]/90 hover:shadow-xs"
+                    : "border-[#E8DAC2] bg-[#FFFDF9] hover:border-[#B8643B]"
+                }`}
+              >
+                {/* Header de la tarjeta */}
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-[10px] font-black uppercase text-[#746961] truncate">
+                    {mesa.zona?.nombre || "Salón"}
+                  </span>
+
+                  {pideCuenta ? (
+                    <span className="rounded-md bg-sky-600 px-1.5 py-0.5 text-[9px] font-black uppercase text-white tracking-wider">
+                      Cuenta
+                    </span>
+                  ) : !estaLibre ? (
+                    <span className="rounded-md bg-[#B8643B] px-1.5 py-0.5 text-[9px] font-black uppercase text-white tracking-wider">
+                      Ocupada
+                    </span>
+                  ) : (
+                    <span className="rounded-md bg-emerald-700 px-1.5 py-0.5 text-[9px] font-black uppercase text-white tracking-wider">
+                      Libre
+                    </span>
+                  )}
+                </div>
+
+                {/* Número y Nombre de Mesa */}
+                <div className="my-3 text-center">
+                  <h3 className="text-xl sm:text-2xl font-black text-[#26211E] tracking-tight leading-none">
+                    Mesa {mesa.numero}
+                  </h3>
+                  {mesa.nombre && mesa.nombre !== `Mesa ${mesa.numero}` && (
+                    <p className="text-[11px] font-bold text-[#746961] truncate mt-1">
+                      {mesa.nombre}
+                    </p>
+                  )}
+                </div>
+
+                {/* Pie: Consumo o Capacidad */}
+                <div className="pt-2 border-t border-[#E8DAC2]/80 flex items-center justify-between text-xs">
+                  {!estaLibre ? (
+                    <>
+                      <span className="text-[10px] font-bold text-[#746961]">Consumo:</span>
+                      <span className="font-black text-[#B8643B]">
+                        {formatearMoneda(totalConsumo)}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-[10px] font-bold text-[#746961]">Capacidad:</span>
+                      <span className="font-bold text-[#26211E]">
+                        {mesa.capacidad} pers.
+                      </span>
+                    </>
+                  )}
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }

@@ -227,12 +227,12 @@ export default function EntregasPage() {
     );
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 pb-28 md:p-7 lg:pb-8">
-      <div className="mx-auto max-w-[1600px] space-y-6">
+    <div className="min-h-screen bg-[#F8F4EA] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
+      <div className="space-y-5">
         <PosPageHeader
           title="Entregas del Mozo"
           subtitle="Recoge en Cocina los pedidos listos y confirma cuando lleguen a la mesa."
-          icon={<ShoppingBag size={32} />}
+          icon={<ShoppingBag size={26} />}
           backHref="/dashboard"
           backLabel="Volver al panel"
           onRefresh={recargar}
@@ -241,69 +241,66 @@ export default function EntregasPage() {
 
         {(mensaje || error) && (
           <div
-            className={`flex items-center gap-3 rounded-2xl border px-5 py-4 font-bold ${
+            className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-xs font-bold ${
               mensaje
-                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                : "border-red-200 bg-red-50 text-red-800"
+                ? "border-emerald-300 bg-emerald-50 text-emerald-900"
+                : "border-rose-200 bg-rose-50 text-rose-900"
             }`}
           >
             {mensaje ? (
-              <CheckCircle2 size={21} />
+              <CheckCircle2 size={18} className="text-emerald-700 shrink-0" />
             ) : (
-              <AlertCircle size={21} />
+              <AlertCircle size={18} className="text-rose-700 shrink-0" />
             )}
 
-            {mensaje || error}
+            <span>{mensaje || error}</span>
           </div>
         )}
 
-        <section className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-3xl border border-emerald-200 bg-white p-5 shadow-sm">
-            <p className="text-sm font-bold text-slate-500">
-              Listos para recoger
+        <section className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-4 shadow-2xs">
+            <p className="text-[11px] sm:text-xs font-bold text-[#6B5E55]">
+              Listos en Cocina
             </p>
-
-            <p className="mt-2 text-4xl font-black text-emerald-600">
+            <p className="mt-1 text-2xl sm:text-3xl font-black text-emerald-800">
               {listos.length}
             </p>
           </div>
 
-          <div className="rounded-3xl border border-violet-200 bg-white p-5 shadow-sm">
-            <p className="text-sm font-bold text-slate-500">
-              En camino
+          <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-4 shadow-2xs">
+            <p className="text-[11px] sm:text-xs font-bold text-[#6B5E55]">
+              En camino a la mesa
             </p>
-
-            <p className="mt-2 text-4xl font-black text-violet-600">
+            <p className="mt-1 text-2xl sm:text-3xl font-black text-[#B8643B]">
               {enEntrega.length}
             </p>
           </div>
         </section>
 
         {cargando ? (
-          <div className="flex min-h-96 items-center justify-center rounded-3xl bg-white">
+          <div className="flex min-h-64 items-center justify-center rounded-2xl bg-[#FFFDF9] border border-[#E8DAC2]">
             <LoaderCircle
-              size={46}
-              className="animate-spin text-violet-500"
+              size={36}
+              className="animate-spin text-[#B8643B]"
             />
           </div>
         ) : pedidos.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-14 text-center">
+          <div className="rounded-2xl border border-dashed border-[#DEC8A5] bg-[#FFFDF9] p-12 text-center">
             <UtensilsCrossed
-              size={52}
-              className="mx-auto text-slate-400"
+              size={40}
+              className="mx-auto text-[#DEC8A5]"
             />
 
-            <h2 className="mt-4 text-2xl font-black text-slate-950">
+            <h2 className="mt-3 text-lg font-black text-[#26211E]">
               No hay pedidos para entregar
             </h2>
 
-            <p className="mt-2 text-slate-500">
-              Los pedidos marcados como listos
-              en Cocina aparecerán aquí.
+            <p className="mt-1 text-xs text-[#746961]">
+              Los pedidos marcados como listos en Cocina aparecerán aquí.
             </p>
           </div>
         ) : (
-          <section className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {pedidos.map(
               (pedido) => (
                 <PedidoEntregaCard
@@ -322,8 +319,6 @@ export default function EntregasPage() {
           </section>
         )}
       </div>
-
-      <PosBottomNav />
-    </main>
+    </div>
   );
 }

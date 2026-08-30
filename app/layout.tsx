@@ -40,7 +40,7 @@ export default function RootLayout({
       lang="es"
       className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} ${plusJakarta.variable} h-full antialiased scroll-smooth`}
     >
-      <body className="min-h-full flex flex-col bg-stone-950 text-stone-100">
+      <body className="min-h-full flex flex-col bg-[#F8F4EA] text-[#26211E]">
         {children}
         <Toaster richColors position="top-right" closeButton />
       </body>

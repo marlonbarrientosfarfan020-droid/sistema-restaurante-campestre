@@ -1,5 +1,6 @@
 "use client";
 
+import React from "react";
 import { History, Printer, ReceiptText, X } from "lucide-react";
 import { formatearMoneda } from "@/lib/formatters";
 
@@ -42,21 +43,21 @@ function obtenerBadgeEstado(estado: string) {
   switch (estado) {
     case "NUEVO":
     case "PENDIENTE_CONFIRMACION":
-      return { label: "Nuevo", bg: "bg-blue-500/20 text-blue-400 border-blue-500/30" };
+      return { label: "Nuevo", bg: "bg-sky-100 text-sky-800 border-sky-300" };
     case "RECIBIDO":
-      return { label: "Recibido", bg: "bg-sky-500/20 text-sky-400 border-sky-500/30" };
+      return { label: "Recibido", bg: "bg-sky-100 text-sky-800 border-sky-300" };
     case "PREPARANDO":
-      return { label: "En Preparación", bg: "bg-amber-500/20 text-amber-400 border-amber-500/30" };
+      return { label: "En Preparación", bg: "bg-amber-100 text-amber-900 border-amber-300" };
     case "LISTO":
-      return { label: "Listo para entrega", bg: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" };
+      return { label: "Listo", bg: "bg-emerald-100 text-emerald-900 border-emerald-300" };
     case "EN_ENTREGA":
-      return { label: "En entrega", bg: "bg-purple-500/20 text-purple-400 border-purple-500/30" };
+      return { label: "En entrega", bg: "bg-purple-100 text-purple-900 border-purple-300" };
     case "ENTREGADO":
-      return { label: "Entregado", bg: "bg-slate-700/40 text-slate-400 border-slate-700/50" };
+      return { label: "Entregado", bg: "bg-[#F4E7CF] text-[#5D4037] border-[#DEC8A5]" };
     case "ANULADO":
-      return { label: "Anulado", bg: "bg-rose-500/20 text-rose-400 border-rose-500/30" };
+      return { label: "Anulado", bg: "bg-red-100 text-red-800 border-red-300" };
     default:
-      return { label: estado, bg: "bg-slate-700/40 text-slate-300 border-slate-700" };
+      return { label: estado, bg: "bg-[#F8F4EA] text-[#5D4037] border-[#DEC8A5]" };
   }
 }
 
@@ -75,149 +76,166 @@ export function MozoPedidosHistorialModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center sm:justify-center bg-slate-950/80 backdrop-blur-md p-0 sm:p-4 animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-end sm:items-center sm:justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] sm:max-h-[85vh] w-full sm:max-w-2xl overflow-hidden rounded-t-3xl sm:rounded-3xl bg-slate-950 border border-slate-800 text-white shadow-2xl flex flex-col animate-in zoom-in-95 duration-200"
+        className="max-h-[92vh] sm:max-h-[85vh] w-full sm:max-w-2xl overflow-hidden rounded-t-3xl sm:rounded-3xl bg-[#FFFDF9] border border-[#E8DAC2] text-[#26211E] shadow-2xl flex flex-col animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 p-4 sm:p-5 bg-slate-900/80">
+        <div className="flex items-center justify-between border-b border-[#E8DAC2] p-4 sm:p-5 bg-[#F8F4EA]">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/10 text-sky-400 border border-sky-500/20">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF8E7] text-[#B8643B] border border-[#DEC8A5]">
               <History size={20} />
             </div>
             <div>
-              <p className="text-[10px] font-black uppercase tracking-wider text-amber-400">
+              <p className="text-[10px] font-black uppercase tracking-wider text-[#B8643B]">
                 {mesaNombre} • {zonaNombre}
               </p>
-              <h2 className="text-xl font-black text-white">
+              <h2 className="text-base sm:text-lg font-black text-[#26211E]">
                 Comandas Enviadas ({pedidos.length})
               </h2>
             </div>
           </div>
+
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition"
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F4E7CF] text-[#5D4037] hover:bg-[#DEC8A5] active:scale-95 transition cursor-pointer"
           >
             <X size={18} />
           </button>
         </div>
 
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3">
+        {/* Lista de Comandas */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
           {pedidos.length === 0 ? (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-8 text-center text-slate-400">
-              <ReceiptText size={40} className="mx-auto text-slate-600 mb-2" />
-              <p className="font-bold">Aún no se han enviado pedidos a cocina.</p>
-              <p className="text-xs text-slate-500 mt-1">
-                Agrega platos a la orden y presiona &quot;ENVIAR E IMPRIMIR&quot;.
-              </p>
+            <div className="py-12 text-center text-[#746961]">
+              <ReceiptText size={40} className="mx-auto text-[#DEC8A5]" />
+              <p className="mt-3 font-black text-sm text-[#26211E]">No hay comandas enviadas</p>
+              <p className="text-xs text-[#746961] mt-1">Los pedidos enviados a cocina aparecerán aquí</p>
             </div>
           ) : (
-            pedidos.map((pedido) => {
-              const badge = obtenerBadgeEstado(pedido.estado);
+            pedidos.map((ped, idx) => {
+              const badge = obtenerBadgeEstado(ped.estado);
+              const hora = new Date(ped.fechaPedido).toLocaleTimeString("es-PE", {
+                hour: "2-digit",
+                minute: "2-digit",
+              });
 
               return (
-                <article
-                  key={pedido.id}
-                  className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-sm space-y-3"
+                <div
+                  key={ped.id}
+                  className="rounded-2xl border border-[#E8DAC2] bg-[#F8F4EA] p-4 space-y-3 shadow-2xs"
                 >
-                  <div className="flex items-center justify-between gap-3 flex-wrap">
+                  {/* Fila Superior: Comanda # + Hora + Estado */}
+                  <div className="flex items-center justify-between gap-2 border-b border-[#E8DAC2] pb-2.5">
                     <div className="flex items-center gap-2">
-                      <span className="font-black text-base text-white">
-                        {pedido.numero}
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#B8643B] text-[10px] font-black text-white">
+                        #{pedidos.length - idx}
                       </span>
-                      <span
-                        className={`text-[11px] font-black px-2.5 py-0.5 rounded-full border ${badge.bg}`}
-                      >
-                        {badge.label}
+                      <span className="font-black text-xs sm:text-sm text-[#26211E]">
+                        Pedido #{ped.numero}
                       </span>
-                      {pedido.origen === "CLIENTE_QR" && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                          📱 QR
-                        </span>
-                      )}
+                      <span className="text-[11px] text-[#746961] font-bold">
+                        • {hora}
+                      </span>
                     </div>
 
-                    {/* Botones de Reimpresión Independientes */}
-                    <div className="flex items-center gap-2">
+                    <span
+                      className={`rounded-lg border px-2.5 py-0.5 text-[10px] font-black uppercase ${badge.bg}`}
+                    >
+                      {badge.label}
+                    </span>
+                  </div>
+
+                  {/* Lista de Detalles */}
+                  <div className="space-y-1.5">
+                    {ped.detalles.map((det) => (
+                      <div
+                        key={det.id}
+                        className="flex items-center justify-between text-xs py-1"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="font-black text-[#B8643B]">
+                            {det.cantidad}x
+                          </span>
+                          <span className="font-bold text-[#26211E] truncate">
+                            {det.producto.nombre}
+                          </span>
+                          {det.observacion && (
+                            <span className="text-[10px] italic text-[#746961] truncate">
+                              ({det.observacion})
+                            </span>
+                          )}
+                        </div>
+                        <span className="font-bold text-[#26211E] shrink-0">
+                          {formatearMoneda(det.subtotal)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Observación general */}
+                  {ped.observacion && (
+                    <p className="rounded-lg bg-[#FFF8E7] border border-[#DEC8A5] p-2 text-[11px] font-medium text-[#5D4037]">
+                      Nota general: {ped.observacion}
+                    </p>
+                  )}
+
+                  {/* Botones de Reimpresión */}
+                  <div className="flex items-center justify-between pt-2 border-t border-[#E8DAC2] text-xs">
+                    <span className="font-bold text-[#746961]">
+                      Subtotal:{" "}
+                      <strong className="text-[#26211E]">
+                        {formatearMoneda(ped.subtotal)}
+                      </strong>
+                    </span>
+
+                    <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         disabled={imprimiendo}
-                        onClick={() => onReimprimirCocina(pedido.id)}
-                        className="flex items-center gap-1 text-[11px] font-bold rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-400 px-2.5 py-1.5 transition active:scale-95 disabled:opacity-50"
-                        title="Reimprimir en Impresora 1 (Cocina)"
+                        onClick={() => onReimprimirCocina(ped.id)}
+                        className="flex items-center gap-1 text-[11px] font-bold rounded-lg bg-[#FFFDF9] hover:bg-[#F4E7CF] border border-[#DEC8A5] text-[#5D4037] px-2.5 py-1 transition active:scale-95 disabled:opacity-50 cursor-pointer"
+                        title="Reimprimir en impresora de Cocina"
                       >
-                        <Printer size={13} />
+                        <Printer size={12} />
                         <span>Cocina</span>
                       </button>
 
                       <button
                         type="button"
                         disabled={imprimiendo}
-                        onClick={() => onReimprimirControl(pedido.id)}
-                        className="flex items-center gap-1 text-[11px] font-bold rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-400 px-2.5 py-1.5 transition active:scale-95 disabled:opacity-50"
-                        title="Reimprimir en Impresora 2 (Caja/Control)"
+                        onClick={() => onReimprimirControl(ped.id)}
+                        className="flex items-center gap-1 text-[11px] font-bold rounded-lg bg-[#FFFDF9] hover:bg-[#F4E7CF] border border-[#DEC8A5] text-[#5D4037] px-2.5 py-1 transition active:scale-95 disabled:opacity-50 cursor-pointer"
+                        title="Reimprimir ticket de control en Recepción"
                       >
-                        <Printer size={13} />
-                        <span>Caja</span>
+                        <Printer size={12} />
+                        <span>Control</span>
                       </button>
-
-                      <span className="font-black text-emerald-400 text-sm ml-1">
-                        {formatearMoneda(pedido.subtotal)}
-                      </span>
                     </div>
                   </div>
-
-                  {/* Desglose de Platos del Pedido */}
-                  <div className="space-y-1.5 border-t border-slate-800/80 pt-2.5">
-                    {pedido.detalles.map((detalle) => (
-                      <div
-                        key={detalle.id}
-                        className="flex items-start justify-between gap-2 text-sm"
-                      >
-                        <div className="flex-1 min-w-0">
-                          <span className="font-bold text-white mr-1.5">
-                            {Number(detalle.cantidad)} ×
-                          </span>
-                          <span className="text-slate-300">
-                            {detalle.producto.nombre}
-                          </span>
-                          {detalle.observacion && (
-                            <p className="text-xs text-amber-400 font-medium mt-0.5 flex items-center gap-1">
-                              <span>↳ Obs:</span> {detalle.observacion}
-                            </p>
-                          )}
-                        </div>
-                        <span className="font-bold text-slate-400 text-xs shrink-0">
-                          {formatearMoneda(detalle.subtotal)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </article>
+                </div>
               );
             })
           )}
         </div>
 
         {/* Footer */}
-        <div className="border-t border-slate-800 p-4 pb-safe bg-slate-900/90 flex items-center justify-between gap-3">
+        <div className="border-t border-[#E8DAC2] p-4 sm:p-5 bg-[#F8F4EA] flex justify-between items-center pb-safe">
           <div>
-            <p className="text-[10px] uppercase font-bold text-slate-400">
-              Total acumulado en pedidos
-            </p>
-            <p className="text-lg font-black text-emerald-400">
+            <p className="text-[11px] font-bold text-[#746961]">Consumo Total Mesa</p>
+            <p className="text-lg font-black text-[#B8643B]">
               {formatearMoneda(totalMesa)}
             </p>
           </div>
+
           <button
             type="button"
             onClick={onClose}
-            className="rounded-2xl bg-slate-800 hover:bg-slate-700 px-5 py-2.5 text-xs font-black text-white transition active:scale-95"
+            className="rounded-xl border border-[#DEC8A5] bg-[#F4E7CF] px-5 py-2.5 text-xs sm:text-sm font-black text-[#35251F] hover:bg-[#DEC8A5] active:scale-95 transition cursor-pointer"
           >
             Cerrar
           </button>

@@ -38,7 +38,7 @@ import { toast } from "sonner";
 
 import AbrirAtencionForm from "@/components/mesas/AbrirAtencionForm";
 import AgregarPedidoForm from "@/components/pedidos/AgregarPedidoForm";
-import { PosBottomNav } from "@/components/ui/PosBottomNav";
+import { PosPageHeader } from "@/components/ui/PosPageHeader";
 
 import { useMesas } from "@/hooks/useMesas";
 import { usePedidos } from "@/hooks/usePedidos";
@@ -597,288 +597,25 @@ export default function MesasPage() {
     );
 
   return (
-    <main className="min-h-screen bg-slate-100 pb-24 lg:pb-0">
-      <div className="flex min-h-screen">
-        <aside className="hidden w-72 shrink-0 border-r border-slate-800 bg-slate-950 px-5 py-6 text-white lg:block">
-          <div className="mb-10 flex items-center gap-3">
-            <div className="rounded-2xl bg-amber-500 p-3 text-slate-950">
-              <UtensilsCrossed
-                size={26}
-              />
-            </div>
-
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
-                Restaurante Campestre
-              </p>
-
-              <h1 className="text-xl font-black">
-                Chinka Chinka
-              </h1>
-
-              <p className="mt-1 text-xs italic text-slate-400">
-                Donde te pierdes con
-                el buen sabor
-              </p>
-            </div>
-          </div>
-
-          <div className="mb-6 rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Sesión actual
-            </p>
-
-            <p className="mt-2 truncate font-black text-white">
-              {cargandoSesion
-                ? "Cargando usuario..."
-                : sesion
-                  ? `${sesion.nombres} ${sesion.apellidos}`
-                  : "Sin sesión"}
-            </p>
-
-            <p className="mt-1 text-xs font-bold text-amber-400">
-              {sesion?.rol ??
-                ""}
-            </p>
-
-            {sesion?.correo && (
-              <p className="mt-1 truncate text-xs text-slate-400">
-                {sesion.correo}
-              </p>
-            )}
-          </div>
-
-          {/* Acceso y Compartición de la Carta Pública */}
-          <div className="mb-4 flex items-center gap-1.5">
-            <Link
-              href="/carta"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 flex items-center justify-between gap-2 rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-slate-900 px-3.5 py-2.5 text-xs font-black text-amber-300 transition hover:bg-amber-500/20 hover:border-amber-400 active:scale-95 shadow-sm"
-              title="Abrir carta digital pública en nueva pestaña"
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <Globe size={16} className="text-amber-400 shrink-0" />
-                <span className="truncate">Ver Carta Pública</span>
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <span className="rounded-full bg-amber-500/20 border border-amber-500/30 px-1.5 py-0.5 text-[9px] font-black uppercase text-amber-300 tracking-wider">
-                  Web
-                </span>
-                <ExternalLink size={13} className="text-amber-400/80" />
-              </div>
-            </Link>
-
-            <button
-              type="button"
-              onClick={copiarLinkCarta}
-              className="flex h-10 w-10 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/25 hover:border-amber-400 transition active:scale-90 shadow-sm shrink-0"
-              title="Copiar enlace directo de la carta para compartir"
-              aria-label="Copiar link de la carta"
-            >
-              {copiado ? (
-                <Check size={16} className="text-emerald-400" />
-              ) : (
-                <Copy size={16} className="text-amber-400" />
-              )}
-            </button>
-          </div>
-
-          <nav className="space-y-2">
-            <Link
-              href="/dashboard"
-              className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 font-semibold text-slate-300 transition hover:bg-slate-900"
-            >
-              <LayoutDashboard
-                size={20}
-              />
-              Panel principal
-            </Link>
-
-            <Link
-              href="/dashboard/mesas"
-              className="flex w-full items-center gap-3 rounded-2xl bg-amber-500 px-4 py-3 font-bold text-slate-950"
-            >
-              <UtensilsCrossed
-                size={20}
-              />
-              Mesas y atención
-            </Link>
-
-            <Link
-              href="/dashboard/mesas/qr"
-              className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 font-semibold text-slate-300 transition hover:bg-slate-900"
-            >
-              <QrCode
-                size={20}
-              />
-              QR de mesas
-            </Link>
-
-            <Link
-              href="/dashboard/cocina"
-              className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 font-semibold text-slate-300 transition hover:bg-slate-900"
-            >
-              <ChefHat size={20} />
-              Cocina
-            </Link>
-            <Link
-  href="/dashboard/entregas"
-  className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 font-semibold text-slate-300 transition hover:bg-slate-900"
->
-  <ShoppingBag size={20} />
-  Entregas
-</Link>
-
-            <Link
-              href="/dashboard/categorias"
-              className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 font-semibold text-slate-300 transition hover:bg-slate-900"
-            >
-              <FolderTree
-                size={20}
-              />
-              Categorías
-            </Link>
-
-            <Link
-              href="/dashboard/productos"
-              className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 font-semibold text-slate-300 transition hover:bg-slate-900"
-            >
-              <ShoppingBasket
-                size={20}
-              />
-              Productos
-            </Link>
-
-            <Link
-              href="/dashboard/pedidos"
-              className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 font-semibold text-slate-300 transition hover:bg-slate-900"
-            >
-              <ReceiptText
-                size={20}
-              />
-              Pedidos
-            </Link>
-<Link
-  href="/dashboard/caja"
-  className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 font-semibold text-slate-300 transition hover:bg-slate-900"
->
-  <CircleDollarSign size={20} />
-  Caja
-</Link>
-
-            {puedeAdministrar && (
-              <>
-                <div className="my-4 border-t border-slate-800" />
-
-                <p className="px-4 pb-1 text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">
-                  Administración
-                </p>
-
-                <Link
-                  href="/dashboard/configuracion/usuarios"
-                  className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 font-semibold text-slate-300 transition hover:bg-slate-900"
-                >
-                  <UserCog size={20} />
-                  Usuarios
-                </Link>
-
-                <Link
-                  href="/dashboard/configuracion"
-                  className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 font-semibold text-slate-300 transition hover:bg-slate-900"
-                >
-                  <Settings size={20} />
-                  Configuración
-                </Link>
-              </>
-            )}
-
-            <div className="my-4 border-t border-slate-800" />
-
-            <button
-              type="button"
-              onClick={cerrarSesion}
-              disabled={cerrandoSesion}
-              className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 font-semibold text-red-300 transition hover:bg-red-950/40 disabled:opacity-50"
-            >
-              <LogOut size={20} />
-              {cerrandoSesion
-                ? "Cerrando..."
-                : "Cerrar sesión"}
-            </button>
-          </nav>
-        </aside>
-
-        <section className="min-w-0 flex-1 p-4 md:p-7">
-          <div className="mx-auto max-w-[1600px] space-y-6">
-            <header className="rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950 p-6 text-white shadow-xl md:p-8">
-              <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-                <div>
-                  <p className="text-sm font-black uppercase tracking-[0.25em] text-amber-400">
-                    Restaurante
-                    Chinka Chinka
-                  </p>
-
-                  <h2 className="mt-2 text-3xl font-black md:text-4xl">
-                    Mapa visual del
-                    restaurante
-                  </h2>
-
-                  <p className="mt-3 max-w-2xl text-slate-300">
-                    Controla mesas,
-                    atenciones, pedidos y
-                    cuentas directamente
-                    desde PostgreSQL.
-                  </p>
-                </div>
-
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  <div className="rounded-2xl bg-white/10 px-5 py-3 backdrop-blur">
-                    <p className="text-xs text-slate-300">
-                      Sucursal activa
-                    </p>
-
-                    <p className="font-black">
-                      {cargandoSucursal
-                        ? "Cargando..."
-                        : sucursal?.nombre ??
-                          "No disponible"}
-                    </p>
-                  </div>
-
-                  <Link
-                    href="/dashboard/mesas/qr"
-                    className="flex items-center justify-center gap-2 rounded-2xl bg-amber-500 px-5 py-3 font-black text-slate-950 transition hover:bg-amber-400"
-                  >
-                    <QrCode
-                      size={19}
-                    />
-                    QR de mesas
-                  </Link>
-
-                  <button
-                    type="button"
-                    onClick={recargar}
-                    disabled={
-                      cargando ||
-                      cargandoSucursal
-                    }
-                    className="flex items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3 font-black text-slate-950 transition hover:bg-slate-100 disabled:opacity-50"
-                  >
-                    <RefreshCcw
-                      size={19}
-                      className={
-                        cargando
-                          ? "animate-spin"
-                          : ""
-                      }
-                    />
-
-                    Actualizar
-                  </button>
-                </div>
-              </div>
-            </header>
+    <div className="min-h-screen bg-[#F8F4EA] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
+      <PosPageHeader
+        title="Mapa de Mesas y Salón"
+        subtitle="Controla mesas, atenciones activas, comandas y cuentas en tiempo real"
+        icon={<UtensilsCrossed size={26} />}
+        backHref="/dashboard"
+        backLabel="Volver al panel"
+        onRefresh={recargar}
+        refreshing={cargando}
+        actions={
+          <Link
+            href="/dashboard/mesas/qr"
+            className="flex h-10 items-center justify-center gap-2 rounded-xl border border-[#DEC8A5] bg-[#FFF8E7] px-3.5 text-xs font-black text-[#5D4037] hover:bg-[#F4E7CF] active:scale-95 transition shadow-2xs"
+          >
+            <QrCode size={15} />
+            <span>Códigos QR</span>
+          </Link>
+        }
+      />
 
             {mensajeVisible && (
               <div
@@ -1304,9 +1041,6 @@ export default function MesasPage() {
                 </div>
               )}
             </section>
-          </div>
-        </section>
-      </div>
 
       {mesaSeleccionada && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
@@ -1564,8 +1298,6 @@ export default function MesasPage() {
             </div>
           </div>
         )}
-
-      <PosBottomNav />
-    </main>
+    </div>
   );
 }

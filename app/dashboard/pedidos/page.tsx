@@ -690,30 +690,24 @@ export default function PedidosPage() {
    */
 
   return (
-    <main className="min-h-screen bg-slate-100 px-4 py-5 pb-28 md:px-7 md:py-7 lg:pb-8">
-
-      <div className="mx-auto max-w-[1600px] space-y-5">
-
-        {/* ===================================================
-            HEADER
-        ==================================================== */}
+    <div className="min-h-screen bg-[#F8F4EA] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
+      <div className="space-y-5">
         <PosPageHeader
           title="Centro de Pedidos"
           subtitle="Confirma pedidos y supervisa en tiempo real el avance entre Cocina, Entregas y la mesa."
-          icon={<ShoppingBasket size={32} />}
+          icon={<ShoppingBasket size={26} />}
           backHref="/dashboard"
           backLabel="Volver al panel"
           onRefresh={cargarPedidos}
           refreshing={cargando}
         >
-          <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-300">
+          <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-[#6B5E55]">
             <span className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-400" />
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
               Actualización automática
             </span>
-            <span>Cada 5 segundos</span>
             <span>•</span>
-            <span className="text-amber-300">{resumen.total} pedidos en el periodo</span>
+            <span className="text-[#B8643B] font-black">{resumen.total} pedidos en el periodo</span>
           </div>
         </PosPageHeader>
 
@@ -1611,13 +1605,9 @@ export default function PedidosPage() {
             )}
 
           </section>
-
         )}
-
       </div>
-
-      <PosBottomNav />
-    </main>
+    </div>
   );
 }
 
@@ -1634,41 +1624,25 @@ function ResumenCard({
   clases,
 }: {
   titulo: string;
-
-  valor:
-    | number
-    | string;
-
-  icono:
-    React.ReactNode;
-
+  valor: number | string;
+  icono: React.ReactNode;
   clases: string;
 }) {
   return (
-    <div
-      className={`rounded-[24px] border p-5 shadow-sm ${clases}`}
-    >
-
+    <div className={`rounded-2xl border p-4 sm:p-5 shadow-2xs ${clases}`}>
       <div className="flex items-start justify-between gap-3">
-
         <div>
-
-          <p className="text-xs font-black uppercase tracking-wide opacity-70">
+          <p className="text-xs font-black uppercase tracking-wide opacity-90">
             {titulo}
           </p>
-
-          <p className="mt-2 text-3xl font-black">
+          <p className="mt-1 text-2xl sm:text-3xl font-black">
             {valor}
           </p>
-
         </div>
-
-        <div className="rounded-2xl bg-white/60 p-3 text-current shadow-sm">
+        <div className="rounded-xl bg-white/70 p-2.5 sm:p-3 text-current shadow-2xs">
           {icono}
         </div>
-
       </div>
-
     </div>
   );
 }
@@ -1678,28 +1652,19 @@ function InfoMini({
   titulo,
   valor,
 }: {
-  icono:
-    React.ReactNode;
-
+  icono: React.ReactNode;
   titulo: string;
-
   valor: string;
 }) {
   return (
-    <div className="rounded-2xl bg-slate-50 p-3">
-
-      <div className="flex items-center gap-2 text-xs font-bold text-slate-400">
-
+    <div className="rounded-xl bg-[#F8F4EA] border border-[#E8DAC2] p-2.5 text-xs">
+      <div className="flex items-center gap-1.5 font-bold text-[#746961]">
         {icono}
-
-        {titulo}
-
+        <span>{titulo}</span>
       </div>
-
-      <p className="mt-1 truncate text-sm font-black text-slate-900">
+      <p className="mt-1 truncate font-black text-[#26211E]">
         {valor}
       </p>
-
     </div>
   );
 }
@@ -1712,47 +1677,24 @@ function BotonEstado({
   onClick,
 }: {
   texto: string;
-
-  icono:
-    React.ReactNode;
-
+  icono: React.ReactNode;
   clases: string;
-
   procesando: boolean;
-
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
-      disabled={
-        procesando
-      }
-      onClick={
-        onClick
-      }
-      className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-black transition disabled:cursor-not-allowed disabled:opacity-50 ${clases}`}
+      disabled={procesando}
+      onClick={onClick}
+      className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-black transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer shadow-2xs ${clases}`}
     >
-
       {procesando ? (
-
-        <LoaderCircle
-          size={
-            18
-          }
-          className="animate-spin"
-        />
-
+        <LoaderCircle size={18} className="animate-spin" />
       ) : (
-
         icono
-
       )}
-
-      {procesando
-        ? "Procesando..."
-        : texto}
-
+      <span>{procesando ? "Procesando..." : texto}</span>
     </button>
   );
 }

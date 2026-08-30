@@ -39,7 +39,6 @@ export function MozoProductGrid({
 }: MozoProductGridProps) {
   const [categoriaActiva, setCategoriaActiva] = useState<string>("TODOS");
 
-  // Extraer categorías únicas con conteo
   const categoriasChips = useMemo<CategoryChipItem[]>(() => {
     const mapa = new Map<string, { id: string; nombre: string; cantidad: number }>();
 
@@ -61,7 +60,6 @@ export function MozoProductGrid({
     return Array.from(mapa.values()).sort((a, b) => a.nombre.localeCompare(b.nombre, "es-PE"));
   }, [productos]);
 
-  // Filtrar productos por búsqueda y categoría
   const productosFiltrados = useMemo(() => {
     const term = busqueda.trim().toLowerCase();
 
@@ -82,28 +80,28 @@ export function MozoProductGrid({
   return (
     <div className="space-y-3">
       {/* Barra de Filtros: Buscador + Chips de Categorías */}
-      <div className="space-y-2 sticky top-[106px] z-20 bg-slate-100/95 pb-2 backdrop-blur-md pt-1">
+      <div className="space-y-2 sticky top-[98px] z-20 bg-[#F8F4EA]/95 pb-2 backdrop-blur-md pt-1">
         {/* Buscador */}
         <div className="relative">
           <Search
-            size={18}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+            size={16}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#746961] pointer-events-none"
           />
           <input
             type="text"
             value={busqueda}
             onChange={(e) => onBusquedaChange(e.target.value)}
-            placeholder="Buscar plato o bebida (ej: chicharrón, cuy, limonada)..."
+            placeholder="Buscar plato o bebida..."
             disabled={deshabilitado}
-            className="w-full rounded-2xl border border-slate-200/90 bg-white py-2.5 pl-10 pr-9 text-xs sm:text-sm font-bold text-slate-900 shadow-sm outline-none placeholder:text-slate-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 disabled:opacity-60 transition"
+            className="w-full rounded-xl border border-[#E8DAC2] bg-[#FFFDF9] py-2.5 pl-10 pr-9 text-xs sm:text-sm font-bold text-[#26211E] shadow-2xs outline-none placeholder:text-[#94867D] focus:border-[#B8643B] focus:ring-2 focus:ring-[#B8643B]/20 disabled:opacity-60 transition"
           />
           {busqueda && (
             <button
               type="button"
               onClick={() => onBusquedaChange("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full bg-[#F4E7CF] text-[#5D4037] hover:bg-[#DEC8A5]"
             >
-              <X size={15} />
+              <X size={13} />
             </button>
           )}
         </div>
@@ -113,102 +111,93 @@ export function MozoProductGrid({
           <PosCategoryChips
             categorias={categoriasChips}
             categoriaSeleccionada={categoriaActiva}
-            onSeleccionar={setCategoriaActiva}
+            onSeleccionar={(id) => setCategoriaActiva(id)}
             mostrarTodos={true}
             totalTodos={productos.length}
           />
         )}
       </div>
 
-      {/* Cuadrícula de Platos */}
+      {/* Grid de Productos: 2 columnas en celular, 3 en tablet, 4 en desktop */}
       {productosFiltrados.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center">
-          <UtensilsCrossed size={36} className="mx-auto text-slate-300 mb-2" />
-          <p className="text-sm font-black text-slate-700">No se encontraron platos</p>
-          <p className="text-xs text-slate-400 mt-1">
-            {busqueda
-              ? `No hay coincidencias para "${busqueda}"`
-              : "No hay platos disponibles en esta categoría"}
-          </p>
-          {busqueda && (
-            <button
-              type="button"
-              onClick={() => onBusquedaChange("")}
-              className="mt-3 inline-flex items-center gap-1 rounded-xl bg-amber-500/15 text-amber-700 px-3 py-1.5 text-xs font-black hover:bg-amber-500/25"
-            >
-              Limpiar búsqueda
-            </button>
-          )}
+        <div className="rounded-2xl border border-dashed border-[#DEC8A5] bg-[#FFFDF9] p-8 text-center">
+          <UtensilsCrossed size={32} className="mx-auto text-[#DEC8A5]" />
+          <p className="mt-2 text-sm font-black text-[#26211E]">No se encontraron platos</p>
+          <p className="text-xs text-[#746961] mt-1">Intenta con otro término o categoría</p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 pb-32">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5 pb-24">
           {productosFiltrados.map((producto) => {
-            const cantidadEnCarrito = cantidadesEnCarrito[producto.id] || 0;
+            const cantidad = cantidadesEnCarrito[producto.id] || 0;
 
             return (
-              <article
+              <div
                 key={producto.id}
                 onClick={() => !deshabilitado && onAgregarProducto(producto)}
-                className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-white p-2.5 shadow-sm pos-touch-card cursor-pointer select-none ${
-                  cantidadEnCarrito > 0
-                    ? "border-amber-500 ring-2 ring-amber-500/20 bg-amber-50/20"
-                    : "border-slate-200/90 hover:border-slate-300"
+                className={`group relative flex flex-col justify-between rounded-2xl border bg-[#FFFDF9] p-2.5 sm:p-3 shadow-2xs transition-all active:scale-[0.98] cursor-pointer select-none ${
+                  cantidad > 0
+                    ? "border-[#B8643B] bg-[#FFF8E7]/60 shadow-xs"
+                    : "border-[#E8DAC2] hover:border-[#B8643B]"
                 }`}
               >
-                {/* Imagen o Placeholder */}
-                <div className="relative h-24 sm:h-28 w-full overflow-hidden rounded-xl bg-slate-100 mb-2">
+                {/* Badge de cantidad si ya está en carrito */}
+                {cantidad > 0 && (
+                  <div className="absolute -top-1.5 -right-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-[#B8643B] text-[11px] font-black text-white shadow-sm ring-2 ring-[#FFFDF9]">
+                    {cantidad}
+                  </div>
+                )}
+
+                {/* Imagen del Producto */}
+                <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#F4E7CF] border border-[#E8DAC2]/60">
                   {producto.imagenUrl ? (
                     <Image
                       src={producto.imagenUrl}
                       alt={producto.nombre}
                       fill
-                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                      className="object-cover transition duration-300 group-hover:scale-105"
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                      className="object-cover transition-transform duration-200 group-hover:scale-105"
+                      loading="lazy"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-slate-300">
-                      <UtensilsCrossed size={26} />
+                    <div className="flex h-full w-full items-center justify-center text-[#DEC8A5]">
+                      <UtensilsCrossed size={28} />
                     </div>
                   )}
+                </div>
 
-                  {/* Badge de cantidad si ya fue agregado */}
-                  {cantidadEnCarrito > 0 && (
-                    <span className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-amber-500 text-[11px] font-black text-slate-950 shadow-md">
-                      {cantidadEnCarrito}
+                {/* Info: Nombre y Precio */}
+                <div className="mt-2 flex-1 flex flex-col justify-between">
+                  <div>
+                    {producto.categoria && (
+                      <span className="block text-[9px] font-black uppercase text-[#B8643B] tracking-wider truncate">
+                        {producto.categoria.nombre}
+                      </span>
+                    )}
+                    <h3 className="text-xs sm:text-sm font-black text-[#26211E] leading-snug line-clamp-2 mt-0.5">
+                      {producto.nombre}
+                    </h3>
+                  </div>
+
+                  <div className="mt-2 flex items-center justify-between pt-1 border-t border-[#E8DAC2]/60">
+                    <span className="text-xs sm:text-sm font-black text-[#B8643B]">
+                      {formatearMoneda(producto.precioVenta)}
                     </span>
-                  )}
-                </div>
 
-                {/* Nombre y Código */}
-                <div className="space-y-0.5 min-h-[38px]">
-                  <h3 className="line-clamp-2 text-xs sm:text-sm font-black text-slate-900 leading-tight">
-                    {producto.nombre}
-                  </h3>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                    {producto.codigo}
-                  </p>
+                    <button
+                      type="button"
+                      disabled={deshabilitado}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onAgregarProducto(producto);
+                      }}
+                      className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#B8643B] text-white shadow-2xs transition hover:bg-[#9E4F28] active:scale-90 disabled:opacity-50 cursor-pointer shrink-0"
+                      title="Agregar producto"
+                    >
+                      <Plus size={15} />
+                    </button>
+                  </div>
                 </div>
-
-                {/* Precio y Botón Agregar */}
-                <div className="mt-2.5 flex items-center justify-between gap-1 pt-1.5 border-t border-slate-100">
-                  <p className="font-black text-emerald-700 text-xs sm:text-sm tabular-nums">
-                    {formatearMoneda(producto.precioVenta)}
-                  </p>
-
-                  <button
-                    type="button"
-                    disabled={deshabilitado}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onAgregarProducto(producto);
-                    }}
-                    className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl bg-amber-500 text-slate-950 shadow-sm transition hover:bg-amber-400 active:scale-90 disabled:opacity-50 cursor-pointer"
-                    title="Agregar plato"
-                  >
-                    <Plus size={16} />
-                  </button>
-                </div>
-              </article>
+              </div>
             );
           })}
         </div>
