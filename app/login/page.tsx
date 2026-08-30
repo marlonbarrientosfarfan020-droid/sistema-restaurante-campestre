@@ -339,12 +339,6 @@ export default function LoginPage() {
               <h2 className="font-serif text-3xl sm:text-5xl font-black text-[#FFF9ED] tracking-tight leading-tight drop-shadow-md">
                 ¡Bienvenido a Chinka Chinka!
               </h2>
-
-              {datosLogin?.usuario && (
-                <p className="text-sm sm:text-base font-bold text-[#EBF3EE] drop-shadow-xs">
-                  Hola, {datosLogin.usuario.nombres} ({datosLogin.usuario.rol})
-                </p>
-              )}
             </div>
 
             {/* 5. "Donde te pierdes con el buen sabor" */}
