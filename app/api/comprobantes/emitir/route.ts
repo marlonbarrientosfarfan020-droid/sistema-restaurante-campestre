@@ -1,47 +1,26 @@
-import {
-  NextRequest,
-  NextResponse,
-} from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 import {
   EstadoAtencion,
   TipoComprobante,
 } from "@/app/generated/prisma/client";
 
+import { AppError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
-import {
-  fail,
-  ok,
-} from "@/lib/response";
+import { fail, ok } from "@/lib/response";
 import { exigirSesion } from "@/lib/auth-guard";
 
 export const runtime = "nodejs";
 
-type TipoPermitido =
-  | "NOTA_VENTA"
-  | "BOLETA"
-  | "FACTURA";
+type TipoPermitido = "NOTA_VENTA" | "BOLETA" | "FACTURA";
 
-function redondear(
-  valor: number
-) {
-  return (
-    Math.round(valor * 100) /
-    100
-  );
+function redondear(valor: number) {
+  return Math.round(valor * 100) / 100;
 }
 
-function seriePorTipo(
-  tipo: TipoPermitido
-) {
-  if (tipo === "FACTURA") {
-    return "F001";
-  }
-
-  if (tipo === "BOLETA") {
-    return "B001";
-  }
-
+function seriePorTipo(tipo: TipoPermitido) {
+  if (tipo === "FACTURA") return "F001";
+  if (tipo === "BOLETA") return "B001";
   return "NV01";
 }
 
@@ -56,328 +35,217 @@ function validarCliente({
   nombre: string;
   direccion: string;
 }) {
-  if (
-    tipo === "FACTURA"
-  ) {
-    if (
-      !/^\d{11}$/.test(
-        documento
-      )
-    ) {
-      throw new Error(
-        "FACTURA_RUC_INVALIDO"
-      );
+  if (tipo === "FACTURA") {
+    if (!/^\d{11}$/.test(documento)) {
+      throw new Error("FACTURA_RUC_INVALIDO");
     }
-
     if (!nombre) {
-      throw new Error(
-        "FACTURA_RAZON_SOCIAL_REQUERIDA"
-      );
+      throw new Error("FACTURA_RAZON_SOCIAL_REQUERIDA");
     }
-
     if (!direccion) {
-      throw new Error(
-        "FACTURA_DIRECCION_REQUERIDA"
-      );
+      throw new Error("FACTURA_DIRECCION_REQUERIDA");
     }
   }
 
-  if (
-    tipo === "BOLETA" &&
-    documento &&
-    !/^\d{8}$/.test(
-      documento
-    )
-  ) {
-    throw new Error(
-      "BOLETA_DNI_INVALIDO"
-    );
+  if (tipo === "BOLETA" && documento && !/^\d{8}$/.test(documento)) {
+    throw new Error("BOLETA_DNI_INVALIDO");
   }
 }
 
-export async function POST(
-  request: NextRequest
-) {
+export async function POST(request: NextRequest) {
   try {
-    await exigirSesion(request, [
+    const sesion = await exigirSesion(request, [
       "CAJERO",
       "ADMINISTRADOR",
       "SUPERADMIN",
       "GERENTE",
     ]);
 
-    const body =
-      await request.json();
+    const body = await request.json().catch(() => {
+      throw new AppError("Solicitud inválida.", 400);
+    });
 
     const atencionId =
-      typeof body.atencionId ===
-      "string"
-        ? body.atencionId.trim()
-        : "";
-
+      typeof body.atencionId === "string" ? body.atencionId.trim() : "";
     const tipoTexto =
-      typeof body.tipo ===
-      "string"
-        ? body.tipo
-            .trim()
-            .toUpperCase()
-        : "";
+      typeof body.tipo === "string" ? body.tipo.trim().toUpperCase() : "";
 
-    const tiposValidos:
-      TipoPermitido[] = [
-        "NOTA_VENTA",
-        "BOLETA",
-        "FACTURA",
-      ];
+    const tiposValidos: TipoPermitido[] = [
+      "NOTA_VENTA",
+      "BOLETA",
+      "FACTURA",
+    ];
 
     if (!atencionId) {
+      return NextResponse.json(fail("La atención es obligatoria."), {
+        status: 400,
+      });
+    }
+
+    if (!tiposValidos.includes(tipoTexto as TipoPermitido)) {
       return NextResponse.json(
-        fail(
-          "La atención es obligatoria."
-        ),
-        {
-          status: 400,
-        }
+        fail("El tipo de comprobante no es válido."),
+        { status: 400 }
       );
     }
 
-    if (
-      !tiposValidos.includes(
-        tipoTexto as TipoPermitido
-      )
-    ) {
-      return NextResponse.json(
-        fail(
-          "El tipo de comprobante no es válido."
-        ),
-        {
-          status: 400,
-        }
-      );
-    }
-
-    const tipo =
-      tipoTexto as TipoPermitido;
-
+    const tipo = tipoTexto as TipoPermitido;
     const clienteDocumento =
-      typeof body.clienteDocumento ===
-      "string"
+      typeof body.clienteDocumento === "string"
         ? body.clienteDocumento.trim()
         : "";
-
     const clienteNombre =
-      typeof body.clienteNombre ===
-      "string"
-        ? body.clienteNombre.trim()
-        : "";
-
+      typeof body.clienteNombre === "string" ? body.clienteNombre.trim() : "";
     const clienteDireccion =
-      typeof body.clienteDireccion ===
-      "string"
+      typeof body.clienteDireccion === "string"
         ? body.clienteDireccion.trim()
         : "";
 
     validarCliente({
       tipo,
-      documento:
-        clienteDocumento,
-      nombre:
-        clienteNombre,
-      direccion:
-        clienteDireccion,
+      documento: clienteDocumento,
+      nombre: clienteNombre,
+      direccion: clienteDireccion,
     });
 
-    const atencion =
-      await prisma.atencion.findUnique({
-        where: {
-          id: atencionId,
-        },
+    const tipoEnum = TipoComprobante[tipo as keyof typeof TipoComprobante];
+
+    const resultado = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "Atencion" WHERE "id" = ${atencionId} FOR UPDATE`;
+
+      const atencion = await tx.atencion.findUnique({
+        where: { id: atencionId },
         select: {
           id: true,
           codigo: true,
           estado: true,
           sucursalId: true,
           total: true,
+          pagos: {
+            select: { monto: true },
+          },
         },
       });
 
-    if (!atencion) {
-      return NextResponse.json(
-        fail(
-          "La atención no existe."
-        ),
-        {
-          status: 404,
-        }
+      if (!atencion || (sesion.rol !== "SUPERADMIN" && atencion.sucursalId !== sesion.sucursalId)) {
+        throw new Error("ATENCION_NO_EXISTE");
+      }
+
+      const pagadoTotal = redondear(
+        atencion.pagos.reduce((acc, p) => acc + Number(p.monto), 0)
       );
-    }
+      const totalAtencion = redondear(Number(atencion.total));
 
-    if (
-      atencion.estado !==
-      EstadoAtencion.PAGADA
-    ) {
-      return NextResponse.json(
-        fail(
-          "Primero debe completarse el pago antes de emitir el comprobante."
-        ),
-        {
-          status: 409,
-        }
-      );
-    }
+      if (
+        (atencion.estado !== EstadoAtencion.PAGADA &&
+          atencion.estado !== EstadoAtencion.CERRADA) ||
+        pagadoTotal < totalAtencion
+      ) {
+        throw new Error("ATENCION_NO_PAGADA");
+      }
 
-    const tipoEnum =
-      TipoComprobante[
-        tipo as keyof typeof TipoComprobante
-      ];
-
-    const existente =
-      await prisma.comprobante.findFirst({
+      const existente = await tx.comprobante.findFirst({
         where: {
           atencionId,
-          tipo:
-            tipoEnum,
+          tipo: tipoEnum,
         },
       });
 
-    if (existente) {
-      return NextResponse.json(
-        ok(
-          existente,
-          `${tipo.replace(
-            "_",
-            " "
-          )} ya había sido generado.`
-        )
-      );
-    }
+      if (existente) {
+        return { comprobante: existente, yaExistia: true };
+      }
 
-    const serie =
-      seriePorTipo(tipo);
+      await tx.$queryRaw`SELECT "id" FROM "Sucursal" WHERE "id" = ${atencion.sucursalId} FOR UPDATE`;
 
-    const ultimo =
-      await prisma.comprobante.findFirst({
+      const serie = seriePorTipo(tipo);
+      const ultimo = await tx.comprobante.findFirst({
         where: {
-          sucursalId:
-            atencion.sucursalId,
-          tipo:
-            tipoEnum,
+          sucursalId: atencion.sucursalId,
+          tipo: tipoEnum,
           serie,
         },
-        orderBy: {
-          correlativo: "desc",
-        },
-        select: {
-          correlativo: true,
-        },
+        orderBy: { correlativo: "desc" },
+        select: { correlativo: true },
       });
 
-    const correlativo =
-      (ultimo?.correlativo ??
-        0) + 1;
+      const correlativo = (ultimo?.correlativo ?? 0) + 1;
+      const numero = `${serie}-${String(correlativo).padStart(8, "0")}`;
 
-    const numero =
-      `${serie}-${String(
-        correlativo
-      ).padStart(
-        8,
-        "0"
-      )}`;
+      const baseImponible =
+        tipo === "NOTA_VENTA" ? totalAtencion : redondear(totalAtencion / 1.18);
+      const igv =
+        tipo === "NOTA_VENTA" ? 0 : redondear(totalAtencion - baseImponible);
 
-    const total =
-      redondear(
-        Number(
-          atencion.total
-        )
-      );
-
-    /*
-     * Supuesto actual del restaurante:
-     * precioVenta es precio final con IGV incluido.
-     * Para BOLETA/FACTURA separamos base e IGV 18%.
-     */
-    const baseImponible =
-      tipo === "NOTA_VENTA"
-        ? total
-        : redondear(
-            total / 1.18
-          );
-
-    const igv =
-      tipo === "NOTA_VENTA"
-        ? 0
-        : redondear(
-            total -
-              baseImponible
-          );
-
-    const comprobante =
-      await prisma.comprobante.create({
+      const comprobante = await tx.comprobante.create({
         data: {
-          sucursalId:
-            atencion.sucursalId,
-          atencionId:
-            atencion.id,
-          tipo:
-            tipoEnum,
+          sucursalId: atencion.sucursalId,
+          atencionId: atencion.id,
+          emitidoPorId: sesion.sub,
+          tipo: tipoEnum,
           serie,
           correlativo,
           numero,
-          clienteDocumento:
-            clienteDocumento ||
-            null,
+          clienteDocumento: clienteDocumento || null,
           clienteNombre:
             clienteNombre ||
-            (tipo ===
-            "NOTA_VENTA"
+            (tipo === "NOTA_VENTA"
               ? "Cliente general"
+              : tipo === "BOLETA"
+              ? "Clientes Varios"
               : null),
-          clienteDireccion:
-            clienteDireccion ||
-            null,
-          subtotal:
-            baseImponible,
+          clienteDireccion: clienteDireccion || null,
+          subtotal: baseImponible,
           igv,
-          total,
-          /*
-           * "emitido" aquí significa creado dentro del sistema.
-           * No significa aceptación de SUNAT.
-           */
+          total: totalAtencion,
           emitido: true,
         },
       });
+
+      return { comprobante, yaExistia: false };
+    });
+
+    if (resultado.yaExistia) {
+      return NextResponse.json(
+        ok(
+          resultado.comprobante,
+          `${tipo.replace("_", " ")} ya había sido generado.`
+        )
+      );
+    }
 
     const etiqueta =
       tipo === "FACTURA"
         ? "Factura"
         : tipo === "BOLETA"
-          ? "Boleta"
-          : "Nota de Venta";
+        ? "Boleta"
+        : "Nota de Venta";
 
     return NextResponse.json(
       ok(
-        comprobante,
-        `${etiqueta} ${comprobante.numero} generada correctamente.`
+        resultado.comprobante,
+        `${etiqueta} ${resultado.comprobante.numero} generada correctamente.`
       ),
-      {
-        status: 201,
-      }
+      { status: 201 }
     );
   } catch (error) {
-    console.error(
-      "Error emitiendo comprobante:",
-      error
-    );
+    if (error instanceof AppError) {
+      return NextResponse.json(fail(error.message), { status: error.status });
+    }
 
-    const codigo =
-      error instanceof Error
-        ? error.message
-        : "";
+    const codigo = error instanceof Error ? error.message : "";
 
-    const errores: Record<
-      string,
-      string
-    > = {
+    if (codigo === "ATENCION_NO_EXISTE") {
+      return NextResponse.json(fail("La atención no existe."), { status: 404 });
+    }
+
+    if (codigo === "ATENCION_NO_PAGADA") {
+      return NextResponse.json(
+        fail("Primero debe completarse el pago antes de emitir el comprobante."),
+        { status: 409 }
+      );
+    }
+
+    const errores: Record<string, string> = {
       FACTURA_RUC_INVALIDO:
         "Para la factura ingresa un RUC válido de 11 dígitos.",
       FACTURA_RAZON_SOCIAL_REQUERIDA:
@@ -389,30 +257,20 @@ export async function POST(
     };
 
     if (errores[codigo]) {
-      return NextResponse.json(
-        fail(
-          errores[codigo]
-        ),
-        {
-          status: 400,
-        }
-      );
+      return NextResponse.json(fail(errores[codigo]), { status: 400 });
     }
+
+    console.error("Error emitiendo comprobante:", error);
 
     return NextResponse.json(
       fail(
-        process.env.NODE_ENV ===
-          "development"
+        process.env.NODE_ENV === "development"
           ? `Error emitiendo comprobante: ${
-              error instanceof Error
-                ? error.message
-                : "Error desconocido"
+              error instanceof Error ? error.message : "Error desconocido"
             }`
           : "No se pudo generar el comprobante."
       ),
-      {
-        status: 500,
-      }
+      { status: 500 }
     );
   }
 }

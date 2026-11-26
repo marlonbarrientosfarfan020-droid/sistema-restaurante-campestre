@@ -1,7 +1,7 @@
 import "dotenv/config";
 
-import { hash } from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { hashPassword } from "../lib/password";
 import {
   PrismaClient,
   RolUsuario,
@@ -24,24 +24,26 @@ const prisma = new PrismaClient({
 });
 
 async function main() {
-  console.log("🌱 Iniciando datos de Chinka Chinka...");
+  console.log("🌱 Iniciando datos de SmartFast...");
 
   const empresa = await prisma.empresa.upsert({
     where: {
       ruc: "20600000001",
     },
     update: {
-      nombre: "Restaurante Chinka Chinka",
+      nombre: "SmartFast",
       direccion: "Perú",
       telefono: "999999999",
-      correo: "administracion@chinkachinka.pe",
+      correo: "contacto@smartfast.pe",
+      logoUrl: "/img/logo-smartfast.jpg",
     },
     create: {
-      nombre: "Restaurante Chinka Chinka",
+      nombre: "SmartFast",
       ruc: "20600000001",
       direccion: "Perú",
       telefono: "999999999",
-      correo: "administracion@chinkachinka.pe",
+      correo: "contacto@smartfast.pe",
+      logoUrl: "/img/logo-smartfast.jpg",
     },
   });
 
@@ -54,20 +56,17 @@ async function main() {
     },
     update: {
       nombre: "Sucursal Principal",
-      direccion: "Restaurante Campestre Chinka Chinka",
+      direccion: "Av. Principal 120 · Local SmartFast",
     },
     create: {
       empresaId: empresa.id,
       nombre: "Sucursal Principal",
       codigo: "PRINCIPAL",
-      direccion: "Restaurante Campestre Chinka Chinka",
+      direccion: "Av. Principal 120 · Local SmartFast",
     },
   });
 
-  const passwordHash = await hash(
-    "Admin123*",
-    12
-  );
+  const passwordHash = hashPassword("Admin123*");
 
   await prisma.usuario.upsert({
     where: {

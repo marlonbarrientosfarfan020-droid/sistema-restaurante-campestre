@@ -1,42 +1,46 @@
 @import "tailwindcss";
 
 :root {
-  --background: #F5F3EF;
-  --foreground: #1C1917;
-  
-  /* Paleta Campestre Peruana Chinka Chinka */
-  --campestre-bg: #F5F3EF;          /* Piedra caliza / Blanco hueso suave */
-  --campestre-surface: #FFFFFF;     /* Blanco puro para tarjetas nítidas */
-  --campestre-surface-subtle: #FAF8F5;
-  --campestre-border: #E2DDD5;      /* Piedra pulida */
-  --campestre-border-subtle: #EDE8E1;
-  --campestre-forest: #1E382B;      /* Verde Bosque Andino */
-  --campestre-forest-hover: #15281E;
-  --campestre-forest-light: #EBF3EE;
-  --campestre-terracota: #B8532F;   /* Terracota Adobe */
-  --campestre-terracota-hover: #9C4222;
-  --campestre-terracota-light: #FDF2EE;
-  --campestre-gold: #D69E2E;        /* Dorado Sol Inca */
-  --campestre-gold-hover: #B7821E;
-  --campestre-gold-light: #FEF8E7;
-  --campestre-wood: #2B1D16;        /* Madera Nogal */
-  --campestre-wood-light: #4A352B;
-  --campestre-text: #1C1917;        /* Texto principal carbón andino */
-  --campestre-muted: #665E55;       /* Texto secundario cálido */
+  --background: #F4F7FB;
+  --foreground: #0F172A;
+
+  /* Sistema de Diseño SmartFast — Comida rápida e inteligente */
+  --sf-bg: #F4F7FB;
+  --sf-surface: #FFFFFF;
+  --sf-surface-subtle: #F8FAFC;
+  --sf-border: #E2E8F0;
+  --sf-border-strong: #CBD5E1;
+
+  --sf-navy: #0F2744;
+  --sf-navy-deep: #0A1A30;
+  --sf-navy-hover: #17365D;
+  --sf-navy-light: #EBF1F8;
+
+  --sf-orange: #F97316;
+  --sf-orange-hover: #EA580C;
+  --sf-orange-light: #FFF3EB;
+  --sf-orange-border: #FED7AA;
+
+  --sf-text: #0F172A;
+  --sf-muted: #64748B;
+  --sf-success: #10B981;
+  --sf-danger: #EF4444;
+  --sf-warning: #F59E0B;
+  --sf-info: #0EA5E9;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans), var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-  --font-serif: var(--font-playfair), Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-serif: var(--font-sans), var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: #F5F3EF;
-  color: #1C1917;
+  background-color: #F4F7FB;
+  color: #0F172A;
 }
 
 body {
@@ -52,7 +56,7 @@ input, select, textarea {
 }
 
 ::selection {
-  background-color: #1E382B;
+  background-color: #F97316;
   color: #FFFFFF;
 }
 
@@ -74,75 +78,99 @@ input, select, textarea {
   bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Tarjetas y microinteracciones táctiles */
+/* Tarjetas y microinteracciones SmartFast */
 .pos-touch-card {
-  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1), border-color 140ms ease;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 150ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 
 .pos-touch-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 25px -5px rgba(30, 56, 43, 0.08), 0 8px 10px -6px rgba(30, 56, 43, 0.04);
+  box-shadow: 0 12px 28px -8px rgba(15, 39, 68, 0.12),
+    0 4px 10px -4px rgba(15, 39, 68, 0.06);
 }
 
 .pos-touch-card:active {
-  transform: scale(0.98);
+  transform: scale(0.985);
 }
 
-/* Botones principales Campestre */
-.btn-campestre-primary {
-  background-color: #1E382B;
+/* Botones principales SmartFast */
+.sf-btn-primary {
+  background-color: #0F2744;
   color: #FFFFFF;
   font-weight: 800;
   transition: all 140ms ease;
   -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 4px 14px 0 rgba(30, 56, 43, 0.25);
+  box-shadow: 0 4px 14px 0 rgba(15, 39, 68, 0.22);
 }
 
-.btn-campestre-primary:hover {
-  background-color: #15281E;
-  box-shadow: 0 6px 20px 0 rgba(30, 56, 43, 0.35);
+.sf-btn-primary:hover {
+  background-color: #17365D;
+  box-shadow: 0 6px 20px 0 rgba(15, 39, 68, 0.3);
   transform: translateY(-1px);
 }
 
-.btn-campestre-primary:active {
+.sf-btn-primary:active {
   transform: scale(0.97);
-  box-shadow: 0 2px 8px 0 rgba(30, 56, 43, 0.2);
 }
 
-.btn-campestre-terracota {
-  background-color: #B8532F;
+.sf-btn-accent {
+  background-color: #F97316;
   color: #FFFFFF;
   font-weight: 800;
   transition: all 140ms ease;
   -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 4px 14px 0 rgba(184, 83, 47, 0.25);
+  box-shadow: 0 4px 14px 0 rgba(249, 115, 22, 0.28);
 }
 
-.btn-campestre-terracota:hover {
-  background-color: #9C4222;
+.sf-btn-accent:hover {
+  background-color: #EA580C;
+  box-shadow: 0 6px 20px 0 rgba(249, 115, 22, 0.36);
   transform: translateY(-1px);
 }
 
-.btn-campestre-secondary {
+.sf-btn-accent:active {
+  transform: scale(0.97);
+}
+
+.sf-btn-secondary {
   background-color: #FFFFFF;
-  color: #1E382B;
+  color: #0F2744;
   font-weight: 700;
-  border: 1px solid #E2DDD5;
+  border: 1px solid #CBD5E1;
   transition: all 140ms ease;
 }
 
-.btn-campestre-secondary:hover {
-  background-color: #FAF8F5;
-  border-color: #1E382B;
+.sf-btn-secondary:hover {
+  background-color: #F8FAFC;
+  border-color: #0F2744;
 }
 
-.btn-campestre-secondary:active {
+.sf-btn-secondary:active {
   transform: scale(0.97);
 }
 
-/* Patrón textil andino geométrico sutil */
+/* Inputs estándar SmartFast */
+.sf-input {
+  width: 100%;
+  border-radius: 0.875rem;
+  border: 1px solid #CBD5E1;
+  background-color: #FFFFFF;
+  color: #0F172A;
+  outline: none;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.sf-input:focus {
+  border-color: #F97316;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.14);
+}
+
+/* Línea tecnológica SmartFast */
+.sf-brand-stripe,
 .peruvian-pattern-line {
-  background-image: linear-gradient(90deg, #1E382B 0%, #D69E2E 25%, #B8532F 50%, #D69E2E 75%, #1E382B 100%);
+  background-image: linear-gradient(90deg, #0F2744 0%, #17365D 35%, #F97316 65%, #FB923C 85%, #0F2744 100%);
   height: 3px;
 }

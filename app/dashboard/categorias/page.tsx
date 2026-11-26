@@ -233,20 +233,20 @@ export default function CategoriasPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F4EA] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
+    <div className="min-h-screen bg-[#F4F7FB] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
       <div className="space-y-5">
         <PosPageHeader
           title="Categorías del Menú"
-          subtitle="Organiza las categorías que agrupan platos, bebidas, postres y promociones de la carta."
-          icon={<FolderTree size={26} />}
+          subtitle="Organiza las categorías que agrupan platos, bebidas, combos y promociones de la carta SmartFast."
+          icon={<FolderTree size={24} />}
           backHref="/dashboard"
           backLabel="Volver al panel"
           onRefresh={recargar}
           refreshing={cargando}
           actions={
-            <div className="rounded-xl bg-[#FFF8E7] border border-[#DEC8A5] px-3.5 py-1.5 text-right">
-              <p className="text-[9px] text-[#746961] font-bold uppercase">Sucursal</p>
-              <p className="text-xs font-black text-[#B8643B] truncate max-w-[140px]">
+            <div className="rounded-xl bg-[#FFF7ED] border border-[#FED7AA] px-3.5 py-1.5 text-right">
+              <p className="text-[9px] text-slate-500 font-bold uppercase">Sucursal</p>
+              <p className="text-xs font-black text-[#C2410C] truncate max-w-[140px]">
                 {cargandoSucursal ? "..." : sucursal?.nombre ?? "Principal"}
               </p>
             </div>
@@ -282,36 +282,36 @@ export default function CategoriasPage() {
         )}
 
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-          <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-4 shadow-2xs">
+          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[11px] sm:text-xs font-bold text-[#6B5E55]">
+                <p className="text-[11px] sm:text-xs font-bold text-slate-500">
                   Total de categorías
                 </p>
-                <p className="mt-1 text-2xl sm:text-3xl font-black text-[#26211E]">
+                <p className="mt-1 text-2xl sm:text-3xl font-black text-[#0F2744]">
                   {categorias.length}
                 </p>
               </div>
-              <div className="rounded-xl bg-[#F4E7CF] p-2.5 text-[#5D4037]">
+              <div className="rounded-xl bg-[#0F2744] p-2.5 text-[#F97316]">
                 <Tags size={20} />
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-4 shadow-2xs">
-            <p className="text-[11px] sm:text-xs font-bold text-[#6B5E55]">
+          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs">
+            <p className="text-[11px] sm:text-xs font-bold text-slate-500">
               Categorías activas
             </p>
-            <p className="mt-1 text-2xl sm:text-3xl font-black text-emerald-800">
+            <p className="mt-1 text-2xl sm:text-3xl font-black text-emerald-700">
               {totalActivas}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-4 shadow-2xs">
-            <p className="text-[11px] sm:text-xs font-bold text-[#6B5E55]">
+          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs">
+            <p className="text-[11px] sm:text-xs font-bold text-slate-500">
               Resultados mostrados
             </p>
-            <p className="mt-1 text-2xl sm:text-3xl font-black text-[#B8643B]">
+            <p className="mt-1 text-2xl sm:text-3xl font-black text-[#F97316]">
               {categoriasFiltradas.length}
             </p>
           </div>
@@ -326,11 +326,11 @@ export default function CategoriasPage() {
         />
 
         {cargando || cargandoSucursal ? (
-          <div className="flex min-h-80 items-center justify-center rounded-3xl border border-slate-200 bg-white">
+          <div className="flex min-h-80 items-center justify-center rounded-2xl border border-slate-200 bg-white">
             <div className="text-center">
               <LoaderCircle
                 size={42}
-                className="mx-auto animate-spin text-amber-500"
+                className="mx-auto animate-spin text-[#F97316]"
               />
 
               <p className="mt-4 font-bold text-slate-600">

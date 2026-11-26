@@ -165,8 +165,8 @@ export class PrinterService {
     // 1. Construir comandos ESC/POS
     const escpos = new EscPosBuilder(paperWidth);
     escpos
-      .centerText("RESTAURANTE CHINKA CHINKA", { bold: true, size: "double-height" })
-      .centerText("Donde te pierdes con el buen sabor", { size: "normal" })
+      .centerText("SMARTFAST", { bold: true, size: "double-height" })
+      .centerText("Comida rápida e inteligente", { size: "normal" })
       .line("=")
       .centerText("TICKET DE PRUEBA ESC/POS", { bold: true, invert: true })
       .line()
@@ -197,8 +197,8 @@ export class PrinterService {
 
     // 2. Construir HTML Fallback
     const htmlContenido = `
-      <div class="text-center font-bold text-lg">RESTAURANTE CHINKA CHINKA</div>
-      <div class="text-center text-xs">Donde te pierdes con el buen sabor</div>
+      <div class="text-center font-bold text-lg">SMARTFAST</div>
+      <div class="text-center text-xs">Comida rápida e inteligente</div>
       <div class="divider-double"></div>
       <div class="text-center font-bold badge">TICKET DE PRUEBA</div>
       <div class="divider"></div>
@@ -213,7 +213,7 @@ export class PrinterService {
       <div class="divider"></div>
       <div class="row font-bold"><span>ESTADO:</span><span>CONEXIÓN EXITOSA</span></div>
       <div class="divider-double"></div>
-      <div class="text-center font-bold text-xs">SISTEMA CHINKA CHINKA POS</div>
+      <div class="text-center font-bold text-xs">SISTEMA SMARTFAST POS</div>
     `;
     const ticketHtml = this.envolverHtmlTicket(htmlContenido, paperWidth, "Ticket de Prueba");
 
@@ -649,7 +649,7 @@ export class PrinterService {
     const paperWidth = (config.paperWidth as PaperWidth) || "80mm";
 
     const empresa = atencion.sucursal?.empresa;
-    const empresaNombre = empresa?.nombre || "RESTAURANTE CHINKA CHINKA";
+    const empresaNombre = empresa?.nombre || "SMARTFAST";
     const empresaRuc = empresa?.ruc ? `RUC: ${empresa.ruc}` : "";
     const empresaDir = empresa?.direccion || "";
     const mesaNombre = atencion.mesa.nombre;
@@ -701,7 +701,7 @@ export class PrinterService {
     const escpos = new EscPosBuilder(paperWidth);
     escpos
       .centerText(empresaNombre, { bold: true, size: "double-height" })
-      .centerText("Donde te pierdes con el buen sabor", { size: "normal" });
+      .centerText("Comida rápida e inteligente", { size: "normal" });
 
     if (empresaRuc) escpos.centerText(empresaRuc);
     if (empresaDir) escpos.centerText(empresaDir);
@@ -763,7 +763,7 @@ export class PrinterService {
 
     const htmlContenido = `
       <div class="text-center font-bold text-lg">${empresaNombre}</div>
-      <div class="text-center text-xs">Donde te pierdes con el buen sabor</div>
+      <div class="text-center text-xs">Comida rápida e inteligente</div>
       ${empresaRuc ? `<div class="text-center text-xs">${empresaRuc}</div>` : ""}
       ${empresaDir ? `<div class="text-center text-xs">${empresaDir}</div>` : ""}
       <div class="divider-double"></div>
@@ -870,7 +870,7 @@ export class PrinterService {
     const paperWidth = (config.paperWidth as PaperWidth) || "80mm";
 
     const empresa = comprobante.sucursal?.empresa;
-    const empresaNombre = empresa?.nombre || "RESTAURANTE CHINKA CHINKA";
+    const empresaNombre = empresa?.nombre || "SMARTFAST";
     const empresaRuc = empresa?.ruc ? `RUC: ${empresa.ruc}` : "";
     const empresaDir = empresa?.direccion || "";
     const tipoTexto =
@@ -928,7 +928,7 @@ export class PrinterService {
     const escpos = new EscPosBuilder(paperWidth);
     escpos
       .centerText(empresaNombre, { bold: true, size: "double-height" })
-      .centerText("Donde te pierdes con el buen sabor");
+      .centerText("Comida rápida e inteligente");
 
     if (empresaRuc) escpos.centerText(empresaRuc);
     if (empresaDir) escpos.centerText(empresaDir);
@@ -1025,7 +1025,7 @@ export class PrinterService {
 
     const htmlContenido = `
       <div class="text-center font-bold text-lg">${empresaNombre}</div>
-      <div class="text-center text-xs">Donde te pierdes con el buen sabor</div>
+      <div class="text-center text-xs">Comida rápida e inteligente</div>
       ${empresaRuc ? `<div class="text-center text-xs">${empresaRuc}</div>` : ""}
       ${empresaDir ? `<div class="text-center text-xs">${empresaDir}</div>` : ""}
       <div class="divider-double"></div>
@@ -1110,7 +1110,7 @@ export class PrinterService {
     const config = await printerRepository.obtenerPorTarget("RECEPTION");
     const paperWidth = (config.paperWidth as PaperWidth) || "80mm";
 
-    let empresaNombre = "RESTAURANTE CHINKA CHINKA";
+    let empresaNombre = "SMARTFAST";
     let empresaRuc = "";
     let empresaDir = "";
 
@@ -1131,7 +1131,7 @@ export class PrinterService {
     const escpos = new EscPosBuilder(paperWidth);
     escpos
       .centerText(empresaNombre, { bold: true, size: "double-height" })
-      .centerText("Donde te pierdes con el buen sabor");
+      .centerText("Comida rápida e inteligente");
 
     if (empresaRuc) escpos.centerText(empresaRuc);
     if (empresaDir) escpos.centerText(empresaDir);

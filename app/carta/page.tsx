@@ -11,18 +11,19 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export const metadata: Metadata = {
-  title: "Carta Digital Gastronómica | Restaurante Campestre Chinka Chinka",
+  title: "Carta Digital | SmartFast — Comida rápida e inteligente",
   description:
-    "Descubre nuestra alta cocina campestre peruana, platos tradicionales a la leña, pescados, parrillas y bebidas típicas. Donde te pierdes con el buen sabor.",
+    "Explora nuestra carta digital SmartFast. Platos preparados al momento, combos y bebidas con pedidos inteligentes vía QR.",
   openGraph: {
-    title: "Carta Digital Gourmet | Restaurante Campestre Chinka Chinka",
-    description: "Donde te pierdes con el buen sabor. Explora nuestra carta gastronómica y reserva tu mesa.",
+    title: "Carta Digital | SmartFast",
+    description:
+      "Comida rápida e inteligente. Explora el menú digital y ordena sin esperas desde tu mesa.",
     images: [
       {
-        url: "/img/hero-campestre.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Restaurante Campestre Chinka Chinka",
+        url: "/img/logo-smartfast.jpg",
+        width: 1024,
+        height: 1024,
+        alt: "SmartFast — Comida rápida e inteligente",
       },
     ],
   },
@@ -32,33 +33,27 @@ export default async function CartaPublicaPage() {
   const data = await getPublicMenu();
 
   return (
-    <div className="min-h-screen bg-stone-950 text-stone-100 selection:bg-amber-500 selection:text-stone-950">
-      {/* Barra de Navegación Fija con Enlaces Ancla y Acciones */}
+    <div className="min-h-screen bg-[#0A1A30] text-slate-100 selection:bg-[#F97316] selection:text-white">
       <NavbarCampestre
         empresaNombre={data.empresa.nombre}
         telefono={data.empresa.telefono || undefined}
       />
 
-      {/* Hero Header de Lujo */}
       <HeroLuxury />
 
-      {/* 3 Destacados de Experiencia Campestre */}
       <ExperienceHighlights />
 
-      {/* Carta Digital Gastronómica Interactiva (Filtros, Búsqueda, Grid 1 a 4 cols y Modal) */}
       <PublicMenuContainer
         categorias={data.categorias}
         productos={data.productos}
       />
 
-      {/* Horarios, Ubicación y Reservas */}
       <LocationAndHours
         direccion={data.empresa.direccion || undefined}
         telefono={data.empresa.telefono || undefined}
         correo={data.empresa.correo || undefined}
       />
 
-      {/* Pie de Página con Enlace Discreto para Staff */}
       <FooterLuxury
         empresaNombre={data.empresa.nombre}
         direccion={data.empresa.direccion || undefined}

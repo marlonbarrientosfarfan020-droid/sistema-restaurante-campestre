@@ -1,89 +1,81 @@
 "use client";
 
-import { Flame, Trees, HeartHandshake, Sparkles, ChefHat, Compass } from "lucide-react";
+import { ChefHat, CreditCard, QrCode, Zap } from "lucide-react";
 
 export function ExperienceHighlights() {
   const highlights = [
     {
-      icon: Flame,
-      title: "Sazón Tradicional Campestre",
+      step: "PASO 01",
+      icon: QrCode,
+      title: "Escanea el QR de tu mesa",
       description:
-        "Fuego de leña, hierbas aromáticas de nuestros valles y recetas ancestrales peruanas elaboradas por maestros cocineros con ingredientes frescos y selectos.",
-      accent: "from-amber-500/20 to-orange-500/10",
-      border: "border-amber-500/30 hover:border-amber-400",
-      iconColor: "text-amber-400",
+        "Accede al menú digital SmartFast desde tu celular sin descargar apps. Tu mesa queda identificada automáticamente.",
+      iconColor: "text-[#F97316]",
     },
     {
-      icon: Trees,
-      title: "Ambiente Natural & Familiar",
+      step: "PASO 02",
+      icon: ChefHat,
+      title: "Cocina conectada en vivo",
       description:
-        "Respira aire puro rodeado de áreas verdes, jardines campestres y vistas panorámicas. El refugio perfecto para desconectar de la ciudad y celebrar en familia.",
-      accent: "from-emerald-500/20 to-teal-500/10",
-      border: "border-emerald-500/30 hover:border-emerald-400",
+        "Tu orden llega directo al monitor de cocina y al equipo de salón con tus indicaciones especiales para cero errores.",
+      iconColor: "text-sky-400",
+    },
+    {
+      step: "PASO 03",
+      icon: CreditCard,
+      title: "Entrega ágil y pago flexible",
+      description:
+        "Recibe tus platos rápido en tu mesa y solicita tu cuenta al instante pagando con Yape, Plin, Tarjeta o Efectivo.",
       iconColor: "text-emerald-400",
-    },
-    {
-      icon: HeartHandshake,
-      title: "Atención de Primera & Tecnología",
-      description:
-        "Hospitalidad cálida desde tu llegada, servicio rápido y pedidos digitales vía QR en cada mesa para que disfrutes de tu estadía sin preocupaciones.",
-      accent: "from-amber-500/20 to-yellow-500/10",
-      border: "border-amber-500/30 hover:border-amber-400",
-      iconColor: "text-amber-400",
     },
   ];
 
   return (
     <section
       id="experiencia"
-      className="relative bg-stone-950 py-20 px-4 sm:px-6 lg:px-8 border-t border-b border-stone-900 overflow-hidden"
+      className="relative bg-[#0F2744] py-20 px-4 sm:px-6 lg:px-8 border-t border-b border-white/10 overflow-hidden"
     >
-      {/* Fondo ambiental */}
-      <div className="absolute inset-0 bg-radial-at-t from-stone-900/40 via-stone-950 to-stone-950 pointer-events-none" />
-
       <div className="relative mx-auto max-w-7xl">
-        {/* Encabezado de Sección */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-stone-900/60 px-4 py-1.5 text-xs font-bold text-amber-400 uppercase tracking-widest mb-4">
-            <ChefHat size={14} />
-            <span>NUESTRA FILOSOFÍA</span>
+        <div className="text-center max-w-3xl mx-auto mb-14">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#F97316]/30 bg-[#0A1A30] px-4 py-1.5 text-xs font-bold text-[#FDBA74] uppercase tracking-widest mb-4">
+            <Zap size={14} className="text-[#F97316]" />
+            <span>ASÍ FUNCIONA SMARTFAST</span>
           </div>
 
-          <h2 className="font-serif text-3xl sm:text-5xl font-black text-white tracking-tight">
-            Una experiencia campestre diseñada para{" "}
-            <span className="text-amber-400 italic">cautivar tus sentidos</span>
+          <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
+            Experiencia diseñada para{" "}
+            <span className="text-[#F97316]">cero esperas</span>
           </h2>
 
-          <p className="mt-4 text-stone-400 text-base sm:text-lg leading-relaxed">
-            En Restaurante Campestre Chinka Chinka unimos el amor por la tierra, la pasión culinaria y la hospitalidad peruana para brindarte momentos inolvidables.
+          <p className="mt-4 text-slate-300 text-base sm:text-lg leading-relaxed">
+            Comida rápida e inteligente: tecnología práctica para que disfrutes más tiempo compartiendo y menos tiempo esperando.
           </p>
         </div>
 
-        {/* 3 Tarjetas de Experiencia */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-          {highlights.map((item, index) => {
+          {highlights.map((item) => {
             const Icon = item.icon;
             return (
               <div
-                key={index}
-                className={`relative rounded-3xl border ${item.border} bg-stone-900/60 bg-gradient-to-br ${item.accent} p-8 backdrop-blur-md shadow-xl transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl group`}
+                key={item.step}
+                className="relative rounded-3xl border border-white/10 bg-[#0A1A30]/80 p-8 backdrop-blur-md shadow-xl transition-all duration-300 hover:-translate-y-1.5 hover:border-[#F97316]/50 group"
               >
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-stone-950/80 border border-stone-800 shadow-inner mb-6 group-hover:scale-110 transition-transform duration-300">
-                  <Icon size={28} className={item.iconColor} />
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F2744] border border-white/10 shadow-inner group-hover:scale-105 transition-transform">
+                    <Icon size={28} className={item.iconColor} />
+                  </div>
+                  <span className="font-mono text-xs font-black text-[#FDBA74] bg-[#F97316]/15 border border-[#F97316]/30 px-3 py-1 rounded-full">
+                    {item.step}
+                  </span>
                 </div>
 
-                <h3 className="font-serif text-xl sm:text-2xl font-black text-white mb-3 group-hover:text-amber-300 transition">
+                <h3 className="text-xl sm:text-2xl font-black text-white mb-3 group-hover:text-[#FDBA74] transition">
                   {item.title}
                 </h3>
 
-                <p className="text-sm sm:text-base text-stone-300 leading-relaxed font-light">
+                <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
                   {item.description}
                 </p>
-
-                <div className="mt-6 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400/80 group-hover:text-amber-300 transition">
-                  <Sparkles size={13} />
-                  <span>Calidad Chinka Chinka</span>
-                </div>
               </div>
             );
           })}

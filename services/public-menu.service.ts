@@ -133,26 +133,26 @@ export async function getPublicMenu(): Promise<PublicMenuData> {
 
     return {
       empresa: {
-        nombre: sucursal?.empresa?.nombre || "Restaurante Campestre Chinka Chinka",
+        nombre: sucursal?.empresa?.nombre || "SmartFast",
         ruc: sucursal?.empresa?.ruc || "20600000001",
-        direccion: sucursal?.direccion || "Valle Campestre Chinka Chinka, Perú",
+        direccion: sucursal?.direccion || "Av. Principal 120 · Local SmartFast",
         telefono: sucursal?.empresa?.telefono || "+51 987 654 321",
-        correo: sucursal?.empresa?.correo || "contacto@chinkachinka.pe",
-        logoUrl: sucursal?.empresa?.logoUrl || "/img/logo-chinka.png",
+        correo: sucursal?.empresa?.correo || "contacto@smartfast.pe",
+        logoUrl: sucursal?.empresa?.logoUrl || "/img/logo-smartfast.jpg",
       },
       categorias,
       productos,
     };
   } catch (error) {
-    console.error("Error cargando carta pública de Chinka Chinka:", error);
+    console.error("Error cargando carta pública de SmartFast:", error);
     return {
       empresa: {
-        nombre: "Restaurante Campestre Chinka Chinka",
+        nombre: "SmartFast",
         ruc: "20600000001",
-        direccion: "Valle Campestre Chinka Chinka, Perú",
+        direccion: "Av. Principal 120 · Local SmartFast",
         telefono: "+51 987 654 321",
-        correo: "contacto@chinkachinka.pe",
-        logoUrl: "/img/logo-chinka.png",
+        correo: "contacto@smartfast.pe",
+        logoUrl: "/img/logo-smartfast.jpg",
       },
       categorias: [],
       productos: [],
@@ -198,9 +198,9 @@ async function sembrarPlatosIniciales(
     },
     {
       codigo: "PROD-003",
-      nombre: "Parrilla Campestre Chinka Chinka (2 Personas)",
+      nombre: "Combo Parrillero SmartFast (2 Personas)",
       descripcion:
-        "Cortes selectos de bife de chorizo, anticuchos de corazón a la brasa, chorizo artesanal, chinchulines crocantes, papas doradas y ensalada campestre con vinagreta de la casa.",
+        "Cortes selectos a la parrilla, anticuchos de corazón a la brasa, chorizo artesanal, papas doradas y ensalada fresca con vinagreta de la casa.",
       precioVenta: 89.0,
       costo: 42.0,
       tiempoPreparacion: 25,

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { AppError } from "@/lib/errors";
 import { fail, ok } from "@/lib/response";
 import { comprobanteService } from "@/services/comprobante.service";
 import { exigirSesion } from "@/lib/auth-guard";
@@ -30,6 +31,9 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(ok(cliente, "Cliente encontrado con éxito."));
   } catch (error) {
+    if (error instanceof AppError) {
+      return NextResponse.json(fail(error.message), { status: error.status });
+    }
     const detalle = error instanceof Error ? error.message : "Error al buscar cliente";
     return NextResponse.json(fail(detalle), { status: 500 });
   }

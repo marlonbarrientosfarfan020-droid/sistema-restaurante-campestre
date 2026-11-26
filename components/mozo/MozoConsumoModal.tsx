@@ -42,24 +42,24 @@ export function MozoConsumoModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center sm:justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-end sm:items-center sm:justify-center bg-[#0A1A30]/70 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] sm:max-h-[85vh] w-full sm:max-w-2xl overflow-hidden rounded-t-3xl sm:rounded-3xl bg-[#FFFDF9] border border-[#E8DAC2] text-[#26211E] shadow-2xl flex flex-col animate-in zoom-in-95 duration-150"
+        className="max-h-[90vh] sm:max-h-[85vh] w-full sm:max-w-2xl overflow-hidden rounded-t-3xl sm:rounded-3xl bg-white border border-slate-200 text-[#0F2744] shadow-2xl flex flex-col animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#E8DAC2] p-4 sm:p-5 bg-[#F8F4EA]">
+        <div className="flex items-center justify-between border-b border-slate-200 p-4 sm:p-5 bg-[#0F2744] text-white">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF8E7] text-[#B8643B] border border-[#DEC8A5] shrink-0">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F97316] text-white shrink-0">
               <ReceiptText size={20} />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-wider text-[#B8643B] truncate">
-                {mesaNombre} {atencionCodigo ? `• Atención ${atencionCodigo}` : ""}
+              <p className="text-[10px] font-black uppercase tracking-wider text-[#FDBA74] truncate">
+                {mesaNombre} {atencionCodigo ? `· Atención ${atencionCodigo}` : ""}
               </p>
-              <h2 className="text-base sm:text-lg font-black text-[#26211E] truncate">
+              <h2 className="text-base sm:text-lg font-black text-white truncate">
                 Consumo Acumulado / Pre-cuenta
               </h2>
             </div>
@@ -68,42 +68,42 @@ export function MozoConsumoModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F4E7CF] text-[#5D4037] hover:bg-[#DEC8A5] active:scale-95 transition cursor-pointer shrink-0"
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-slate-200 hover:bg-white/20 active:scale-95 transition cursor-pointer shrink-0"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Lista de Platos Acumulados */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-[#F4F7FB]">
           {items.length === 0 ? (
-            <div className="py-12 text-center text-[#746961]">
-              <ReceiptText size={40} className="mx-auto text-[#DEC8A5]" />
-              <p className="mt-3 font-black text-sm text-[#26211E]">Aún no hay consumo registrado</p>
-              <p className="text-xs text-[#746961] mt-1">Los platos confirmados se consolidarán aquí</p>
+            <div className="py-12 text-center text-slate-500">
+              <ReceiptText size={40} className="mx-auto text-slate-300" />
+              <p className="mt-3 font-black text-sm text-[#0F2744]">Aún no hay consumo registrado</p>
+              <p className="text-xs text-slate-500 mt-1">Los platos confirmados se consolidarán aquí</p>
             </div>
           ) : (
             <div className="space-y-2">
               {items.map((item) => (
                 <div
                   key={item.productoId}
-                  className="flex items-start justify-between gap-3 rounded-xl border border-[#E8DAC2] bg-[#F8F4EA] p-3 text-xs"
+                  className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 text-xs shadow-2xs"
                 >
                   <div className="flex items-start gap-3 min-w-0">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#B8643B] text-[11px] font-black text-white">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#0F2744] text-[11px] font-black text-white">
                       {item.cantidad}
                     </span>
                     <div className="min-w-0">
-                      <p className="font-black text-[#26211E] text-xs sm:text-sm truncate">
+                      <p className="font-black text-[#0F2744] text-xs sm:text-sm truncate">
                         {item.nombre}
                       </p>
-                      <p className="text-[11px] font-bold text-[#746961] mt-0.5">
+                      <p className="text-[11px] font-bold text-slate-500 mt-0.5">
                         P. Unit: {formatearMoneda(item.precioUnitario)}
                       </p>
                       {item.observaciones.length > 0 && (
                         <div className="mt-1 space-y-0.5">
                           {item.observaciones.map((obs, i) => (
-                            <p key={i} className="text-[10px] italic text-[#B8643B] font-medium">
+                            <p key={i} className="text-[10px] italic text-[#C2410C] font-semibold">
                               • {obs}
                             </p>
                           ))}
@@ -112,7 +112,7 @@ export function MozoConsumoModal({
                     </div>
                   </div>
 
-                  <span className="font-black text-[#26211E] text-xs sm:text-sm shrink-0">
+                  <span className="font-black text-[#0F2744] text-xs sm:text-sm shrink-0">
                     {formatearMoneda(item.subtotal)}
                   </span>
                 </div>
@@ -122,21 +122,21 @@ export function MozoConsumoModal({
         </div>
 
         {/* Footer con Totales y Botón Imprimir Precuenta */}
-        <div className="border-t border-[#E8DAC2] p-4 sm:p-5 bg-[#F8F4EA] space-y-3 pb-safe">
+        <div className="border-t border-slate-200 p-4 sm:p-5 bg-white space-y-3 pb-safe">
           <div className="space-y-1 text-xs">
-            <div className="flex justify-between text-[#746961] font-bold">
+            <div className="flex justify-between text-slate-500 font-bold">
               <span>Subtotal:</span>
               <span>{formatearMoneda(subtotal)}</span>
             </div>
             {Number(descuento) > 0 && (
-              <div className="flex justify-between text-emerald-800 font-bold">
+              <div className="flex justify-between text-emerald-700 font-bold">
                 <span>Descuento aplicado:</span>
                 <span>-{formatearMoneda(descuento)}</span>
               </div>
             )}
-            <div className="flex justify-between text-sm sm:text-base font-black text-[#26211E] pt-1 border-t border-[#E8DAC2]">
+            <div className="flex justify-between text-sm sm:text-base font-black text-[#0F2744] pt-2 border-t border-slate-200">
               <span>Total Consumo:</span>
-              <span className="text-[#B8643B]">{formatearMoneda(total)}</span>
+              <span className="text-[#F97316]">{formatearMoneda(total)}</span>
             </div>
           </div>
 
@@ -144,7 +144,7 @@ export function MozoConsumoModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-xl border border-[#DEC8A5] bg-[#F4E7CF] py-3 text-xs sm:text-sm font-black text-[#35251F] hover:bg-[#DEC8A5] active:scale-95 transition cursor-pointer"
+              className="flex-1 rounded-xl border border-slate-200 bg-[#F8FAFC] py-3 text-xs sm:text-sm font-extrabold text-[#0F2744] hover:bg-slate-100 active:scale-95 transition cursor-pointer"
             >
               Cerrar
             </button>
@@ -154,7 +154,7 @@ export function MozoConsumoModal({
                 type="button"
                 disabled={imprimiendo}
                 onClick={onImprimirPrecuenta}
-                className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-[#B8643B] hover:bg-[#9E4F28] py-3 text-xs sm:text-sm font-black text-white shadow-md shadow-[#B8643B]/20 transition active:scale-95 disabled:opacity-50 cursor-pointer"
+                className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-[#F97316] hover:bg-[#EA580C] py-3 text-xs sm:text-sm font-black text-white shadow-md shadow-[#F97316]/25 transition active:scale-95 disabled:opacity-50 cursor-pointer"
               >
                 {imprimiendo ? (
                   <LoaderCircle size={16} className="animate-spin text-white" />

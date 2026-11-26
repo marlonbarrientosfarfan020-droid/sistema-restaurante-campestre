@@ -55,33 +55,33 @@ function PedidoEntregaCard({
 
   return (
     <article
-      className={`overflow-hidden rounded-3xl border-2 bg-white shadow-sm ${
+      className={`overflow-hidden rounded-2xl border-2 bg-white shadow-2xs ${
         enEntrega
-          ? "border-violet-300"
+          ? "border-[#F97316]"
           : "border-emerald-300"
       }`}
     >
       <header
         className={`p-5 ${
           enEntrega
-            ? "bg-violet-50"
+            ? "bg-[#FFF7ED]"
             : "bg-emerald-50"
         }`}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">
-              {pedido.numero}
+            <p className="text-xs font-black font-mono uppercase tracking-[0.18em] text-slate-500">
+              #{pedido.numero}
             </p>
 
-            <h2 className="mt-1 text-3xl font-black text-slate-950">
+            <h2 className="mt-1 text-2xl sm:text-3xl font-black text-[#0F2744]">
               {
                 pedido.atencion
                   .mesa.nombre
               }
             </h2>
 
-            <p className="mt-1 text-sm font-bold text-slate-500">
+            <p className="mt-1 text-xs sm:text-sm font-bold text-slate-500">
               Atención{" "}
               {
                 pedido.atencion
@@ -93,7 +93,7 @@ function PedidoEntregaCard({
           <span
             className={`rounded-full px-3 py-1.5 text-xs font-black text-white ${
               enEntrega
-                ? "bg-violet-600"
+                ? "bg-[#F97316]"
                 : "bg-emerald-600"
             }`}
           >
@@ -103,8 +103,8 @@ function PedidoEntregaCard({
           </span>
         </div>
 
-        <div className="mt-4 flex items-center gap-2 rounded-2xl bg-white/80 px-4 py-3 font-bold text-slate-700">
-          <Clock3 size={18} />
+        <div className="mt-4 flex items-center gap-2 rounded-xl bg-white/90 border border-slate-200/70 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-[#0F2744]">
+          <Clock3 size={16} className="text-[#F97316]" />
           Hace{" "}
           {minutosDesde(
             pedido.fechaPedido
@@ -118,17 +118,17 @@ function PedidoEntregaCard({
           (detalle) => (
             <div
               key={detalle.id}
-              className="rounded-2xl border border-slate-200 bg-slate-50 p-4"
+              className="rounded-xl border border-slate-200 bg-[#F4F7FB] p-3.5"
             >
               <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 font-black text-amber-700">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0F2744] font-black text-white">
                   {Number(
                     detalle.cantidad
                   )}
                 </div>
 
                 <div>
-                  <p className="font-black text-slate-950">
+                  <p className="font-extrabold text-[#0F2744]">
                     {
                       detalle.producto
                         .nombre
@@ -136,7 +136,7 @@ function PedidoEntregaCard({
                   </p>
 
                   {detalle.observacion && (
-                    <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm font-bold text-amber-800">
+                    <p className="mt-1.5 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] px-2.5 py-1.5 text-xs font-bold text-[#C2410C]">
                       {
                         detalle.observacion
                       }
@@ -149,12 +149,12 @@ function PedidoEntregaCard({
         )}
 
         {pedido.observacion && (
-          <div className="rounded-2xl border border-orange-200 bg-orange-50 p-4">
-            <p className="text-xs font-black uppercase text-orange-700">
+          <div className="rounded-xl border border-[#FED7AA] bg-[#FFF7ED] p-3.5">
+            <p className="text-[11px] font-black uppercase text-[#C2410C]">
               Observación general
             </p>
 
-            <p className="mt-2 font-bold text-orange-800">
+            <p className="mt-1 text-xs font-bold text-[#9A3412]">
               {pedido.observacion}
             </p>
           </div>
@@ -171,10 +171,10 @@ function PedidoEntregaCard({
             )
           }
           disabled={procesando}
-          className={`mt-2 flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-4 font-black text-white transition disabled:opacity-50 ${
+          className={`mt-2 flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-extrabold text-white transition disabled:opacity-50 cursor-pointer ${
             enEntrega
               ? "bg-emerald-600 hover:bg-emerald-500"
-              : "bg-violet-600 hover:bg-violet-500"
+              : "bg-[#0F2744] hover:bg-[#17365D]"
           }`}
         >
           {procesando ? (
@@ -227,12 +227,12 @@ export default function EntregasPage() {
     );
 
   return (
-    <div className="min-h-screen bg-[#F8F4EA] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
+    <div className="min-h-screen bg-[#F4F7FB] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
       <div className="space-y-5">
         <PosPageHeader
           title="Entregas del Mozo"
           subtitle="Recoge en Cocina los pedidos listos y confirma cuando lleguen a la mesa."
-          icon={<ShoppingBag size={26} />}
+          icon={<ShoppingBag size={24} />}
           backHref="/dashboard"
           backLabel="Volver al panel"
           onRefresh={recargar}
@@ -258,44 +258,44 @@ export default function EntregasPage() {
         )}
 
         <section className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-          <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-4 shadow-2xs">
-            <p className="text-[11px] sm:text-xs font-bold text-[#6B5E55]">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+            <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
               Listos en Cocina
             </p>
-            <p className="mt-1 text-2xl sm:text-3xl font-black text-emerald-800">
+            <p className="mt-1 text-2xl sm:text-3xl font-black text-emerald-700">
               {listos.length}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-4 shadow-2xs">
-            <p className="text-[11px] sm:text-xs font-bold text-[#6B5E55]">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+            <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
               En camino a la mesa
             </p>
-            <p className="mt-1 text-2xl sm:text-3xl font-black text-[#B8643B]">
+            <p className="mt-1 text-2xl sm:text-3xl font-black text-[#F97316]">
               {enEntrega.length}
             </p>
           </div>
         </section>
 
         {cargando ? (
-          <div className="flex min-h-64 items-center justify-center rounded-2xl bg-[#FFFDF9] border border-[#E8DAC2]">
+          <div className="flex min-h-64 items-center justify-center rounded-2xl bg-white border border-slate-200">
             <LoaderCircle
               size={36}
-              className="animate-spin text-[#B8643B]"
+              className="animate-spin text-[#F97316]"
             />
           </div>
         ) : pedidos.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#DEC8A5] bg-[#FFFDF9] p-12 text-center">
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
             <UtensilsCrossed
               size={40}
-              className="mx-auto text-[#DEC8A5]"
+              className="mx-auto text-slate-300"
             />
 
-            <h2 className="mt-3 text-lg font-black text-[#26211E]">
+            <h2 className="mt-3 text-lg font-black text-[#0F2744]">
               No hay pedidos para entregar
             </h2>
 
-            <p className="mt-1 text-xs text-[#746961]">
+            <p className="mt-1 text-xs text-slate-500">
               Los pedidos marcados como listos en Cocina aparecerán aquí.
             </p>
           </div>

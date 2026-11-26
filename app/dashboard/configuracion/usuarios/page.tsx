@@ -847,12 +847,12 @@ export default function UsuariosPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F4EA] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
+    <div className="min-h-screen bg-[#F4F7FB] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
       <div className="space-y-5">
         <PosPageHeader
           title="Usuarios y Roles"
-          subtitle="Administra al personal del restaurante, sus accesos, contraseñas y roles de operación."
-          icon={<Users size={26} />}
+          subtitle="Administra al personal de SmartFast, sus accesos, contraseñas y roles de operación."
+          icon={<Users size={24} />}
           backHref="/dashboard/configuracion"
           backLabel="Volver a configuración"
           onRefresh={cargarUsuarios}
@@ -861,7 +861,7 @@ export default function UsuariosPage() {
             <button
               type="button"
               onClick={abrirCrear}
-              className="flex items-center gap-2 rounded-xl border border-[#DEC8A5] bg-[#FFF8E7] px-3.5 py-2 text-xs font-black text-[#5D4037] hover:bg-[#F4E7CF] active:scale-95 transition shadow-2xs cursor-pointer"
+              className="flex items-center gap-2 rounded-xl bg-[#F97316] px-4 py-2 text-xs font-extrabold text-white shadow-sm shadow-[#F97316]/25 hover:bg-[#EA580C] active:scale-95 transition cursor-pointer"
             >
               <Plus size={15} />
               <span>Crear usuario</span>
@@ -875,7 +875,7 @@ export default function UsuariosPage() {
             className={`flex items-start justify-between gap-4 rounded-2xl border px-5 py-4 ${
               mensaje
                 ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                : "border-red-200 bg-red-50 text-red-800"
+                : "border-rose-200 bg-rose-50 text-rose-800"
             }`}
           >
             <p className="font-bold">
@@ -895,12 +895,12 @@ export default function UsuariosPage() {
         )}
 
         <section className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
             <p className="text-sm font-bold text-slate-500">
               Total
             </p>
 
-            <p className="mt-2 text-3xl font-black">
+            <p className="mt-2 text-3xl font-black text-[#0F2744]">
               {usuarios.length}
             </p>
           </div>

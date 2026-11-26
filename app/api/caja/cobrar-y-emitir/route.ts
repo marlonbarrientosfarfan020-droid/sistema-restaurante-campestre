@@ -26,20 +26,33 @@ function manejarError(error: unknown) {
 
 export async function POST(request: NextRequest) {
   try {
-    await exigirSesion(request, [
+    const sesion = await exigirSesion(request, [
       "CAJERO",
       "ADMINISTRADOR",
       "SUPERADMIN",
       "GERENTE",
     ]);
 
-    const body = await request.json().catch(() => ({}));
+    const body = await request.json().catch(() => {
+      throw new AppError("Solicitud inválida.", 400);
+    });
+
+    const headerKey = request.headers.get("x-idempotency-key")?.trim();
+    const bodyKey =
+      typeof body.idempotencyKey === "string"
+        ? body.idempotencyKey.trim()
+        : undefined;
 
     const resultado = await cajaService.cobrarYEmitir({
       atencionId: typeof body.atencionId === "string" ? body.atencionId : "",
+      sucursalId: sesion.sucursalId,
+      usuarioId: sesion.sub,
+      idempotencyKey: headerKey || bodyKey,
       metodo: typeof body.metodo === "string" ? body.metodo : "",
       montoRecibido:
-        body.montoRecibido !== undefined && body.montoRecibido !== null && body.montoRecibido !== ""
+        body.montoRecibido !== undefined &&
+          body.montoRecibido !== null &&
+          body.montoRecibido !== ""
           ? Number(body.montoRecibido)
           : undefined,
       tipoComprobante:
@@ -47,11 +60,15 @@ export async function POST(request: NextRequest) {
           ? (body.tipoComprobante as "BOLETA" | "FACTURA" | "NOTA_VENTA")
           : "BOLETA",
       clienteDocumento:
-        typeof body.clienteDocumento === "string" ? body.clienteDocumento : undefined,
+        typeof body.clienteDocumento === "string"
+          ? body.clienteDocumento
+          : undefined,
       clienteNombre:
         typeof body.clienteNombre === "string" ? body.clienteNombre : undefined,
       clienteDireccion:
-        typeof body.clienteDireccion === "string" ? body.clienteDireccion : undefined,
+        typeof body.clienteDireccion === "string"
+          ? body.clienteDireccion
+          : undefined,
       referencia:
         typeof body.referencia === "string" ? body.referencia : undefined,
       observacion:

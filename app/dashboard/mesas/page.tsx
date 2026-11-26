@@ -597,11 +597,11 @@ export default function MesasPage() {
     );
 
   return (
-    <div className="min-h-screen bg-[#F8F4EA] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
+    <div className="min-h-screen bg-[#F4F7FB] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
       <PosPageHeader
         title="Mapa de Mesas y Salón"
         subtitle="Controla mesas, atenciones activas, comandas y cuentas en tiempo real"
-        icon={<UtensilsCrossed size={26} />}
+        icon={<UtensilsCrossed size={24} />}
         backHref="/dashboard"
         backLabel="Volver al panel"
         onRefresh={recargar}
@@ -609,7 +609,7 @@ export default function MesasPage() {
         actions={
           <Link
             href="/dashboard/mesas/qr"
-            className="flex h-10 items-center justify-center gap-2 rounded-xl border border-[#DEC8A5] bg-[#FFF8E7] px-3.5 text-xs font-black text-[#5D4037] hover:bg-[#F4E7CF] active:scale-95 transition shadow-2xs"
+            className="flex h-10 items-center justify-center gap-2 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-3.5 text-xs font-extrabold text-[#C2410C] hover:bg-[#FFEDD5] active:scale-95 transition shadow-2xs"
           >
             <QrCode size={15} />
             <span>Códigos QR</span>
@@ -784,7 +784,7 @@ export default function MesasPage() {
                   <div className="text-center">
                     <LoaderCircle
                       size={44}
-                      className="mx-auto animate-spin text-amber-500"
+                      className="mx-auto animate-spin text-[#F97316]"
                     />
 
                     <p className="mt-4 font-bold text-slate-600">
@@ -1018,7 +1018,7 @@ export default function MesasPage() {
                                     mesa
                                   );
                                 }}
-                                className="flex items-center justify-center rounded-xl bg-slate-950 px-3 py-3 text-sm font-black text-white transition hover:bg-slate-800"
+                                className="flex items-center justify-center rounded-xl bg-[#0F2744] px-3 py-3 text-sm font-extrabold text-white transition hover:bg-[#17365D] cursor-pointer"
                               >
                                 Gestionar
                               </button>
@@ -1026,7 +1026,7 @@ export default function MesasPage() {
 
                             <Link
                               href="/dashboard/mesas/qr"
-                              className="flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-3 py-3 text-sm font-black text-slate-950 transition hover:bg-amber-400"
+                              className="flex items-center justify-center gap-2 rounded-xl bg-[#F97316] px-3 py-3 text-sm font-extrabold text-white transition hover:bg-[#EA580C]"
                             >
                               <QrCode
                                 size={17}
@@ -1043,21 +1043,21 @@ export default function MesasPage() {
             </section>
 
       {mesaSeleccionada && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
-          <div className="max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white shadow-2xl">
-            <header className="sticky top-0 z-20 flex items-start justify-between border-b border-slate-200 bg-white px-6 py-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A1A30]/75 p-4 backdrop-blur-sm">
+          <div className="max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white shadow-2xl border border-slate-200">
+            <header className="sticky top-0 z-20 flex items-start justify-between border-b border-slate-200 bg-[#0F2744] text-white px-6 py-5">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.22em] text-amber-600">
+                <p className="text-xs font-black uppercase tracking-[0.22em] text-[#FDBA74]">
                   Control de mesa
                 </p>
 
-                <h2 className="mt-1 text-3xl font-black text-slate-950">
+                <h2 className="mt-1 text-3xl font-black text-white">
                   {
                     mesaSeleccionada.nombre
                   }
                 </h2>
 
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-slate-300">
                   {
                     mesaSeleccionada
                       .zona.nombre
@@ -1074,7 +1074,7 @@ export default function MesasPage() {
                   procesando ||
                   enviandoPedido
                 }
-                className="rounded-xl bg-slate-100 p-3 text-slate-600 transition hover:bg-slate-200 disabled:opacity-50"
+                className="rounded-xl bg-white/10 p-3 text-slate-200 transition hover:bg-white/20 disabled:opacity-50 cursor-pointer"
               >
                 <X size={22} />
               </button>
@@ -1096,12 +1096,12 @@ export default function MesasPage() {
                 />
               ) : (
                 <div className="space-y-5">
-                  <div className="rounded-3xl border border-amber-200 bg-amber-50 p-5">
-                    <p className="text-sm font-bold text-amber-700">
+                  <div className="rounded-2xl border border-[#FED7AA] bg-[#FFF7ED] p-5">
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#C2410C]">
                       Atención abierta
                     </p>
 
-                    <h3 className="mt-1 break-all text-2xl font-black text-slate-950">
+                    <h3 className="mt-1 break-all text-2xl font-black text-[#0F2744]">
                       {
                         mesaSeleccionada
                           .atencionActual
@@ -1205,7 +1205,7 @@ export default function MesasPage() {
                         !mesaSeleccionada
                           .atencionActual
                       }
-                      className="flex items-center justify-center gap-2 rounded-2xl bg-amber-500 px-5 py-4 font-black text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex items-center justify-center gap-2 rounded-xl bg-[#F97316] px-5 py-4 font-extrabold text-white shadow-md shadow-[#F97316]/25 transition hover:bg-[#EA580C] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                     >
                       <ShoppingBasket
                         size={20}
@@ -1217,7 +1217,7 @@ export default function MesasPage() {
                      href={`/dashboard/ticket/${encodeURIComponent(
   mesaSeleccionada.atencionActual?.id ?? ""
 )}`}
-                      className="flex items-center justify-center gap-2 rounded-2xl bg-slate-950 px-5 py-4 font-black text-white transition hover:bg-slate-800"
+                      className="flex items-center justify-center gap-2 rounded-xl bg-[#0F2744] px-5 py-4 font-extrabold text-white transition hover:bg-[#17365D]"
                     >
                       <ReceiptText
                         size={20}
@@ -1235,21 +1235,21 @@ export default function MesasPage() {
       {mostrarAgregarPedido &&
         mesaSeleccionada
           ?.atencionActual && (
-          <div className="fixed inset-0 z-[60] overflow-y-auto bg-slate-950/85 p-3 backdrop-blur-sm md:p-6">
-            <div className="mx-auto min-h-full w-full max-w-[1500px] overflow-hidden rounded-3xl bg-slate-100 shadow-2xl">
-              <header className="sticky top-0 z-30 flex items-start justify-between gap-4 border-b border-slate-200 bg-white px-5 py-5 md:px-7">
+          <div className="fixed inset-0 z-[60] overflow-y-auto bg-[#0A1A30]/85 p-3 backdrop-blur-sm md:p-6">
+            <div className="mx-auto min-h-full w-full max-w-[1500px] overflow-hidden rounded-3xl bg-[#F4F7FB] shadow-2xl">
+              <header className="sticky top-0 z-30 flex items-start justify-between gap-4 border-b border-slate-200 bg-[#0F2744] text-white px-5 py-5 md:px-7">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.22em] text-amber-600">
+                  <p className="text-xs font-black uppercase tracking-[0.22em] text-[#FDBA74]">
                     Nuevo pedido
                   </p>
 
-                  <h2 className="mt-1 text-2xl font-black text-slate-950 md:text-3xl">
+                  <h2 className="mt-1 text-2xl font-black text-white md:text-3xl">
                     {
                       mesaSeleccionada.nombre
                     }
                   </h2>
 
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1 text-sm text-slate-300">
                     Atención:{" "}
                     {
                       mesaSeleccionada
@@ -1273,7 +1273,7 @@ export default function MesasPage() {
                   disabled={
                     enviandoPedido
                   }
-                  className="rounded-xl bg-slate-100 p-3 text-slate-600 transition hover:bg-slate-200 disabled:opacity-50"
+                  className="rounded-xl bg-white/10 p-3 text-slate-200 transition hover:bg-white/20 disabled:opacity-50 cursor-pointer"
                 >
                   <X size={22} />
                 </button>

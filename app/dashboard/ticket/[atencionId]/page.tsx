@@ -484,20 +484,20 @@ export default function TicketPage() {
       "CERRADA";
 
   return (
-    <div className="min-h-screen bg-[#F8F4EA] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16 print:bg-white print:p-0">
+    <div className="min-h-screen bg-[#F4F7FB] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16 print:bg-white print:p-0">
       <div className="space-y-5">
-        <header className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-4 sm:p-5 shadow-2xs print:hidden">
+        <header className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xs print:hidden">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#B8643B]">
-                Restaurante Chinka Chinka
+              <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#F97316]">
+                SmartFast · Comanda & Cuenta
               </span>
-              <h1 className="mt-0.5 flex items-center gap-2.5 text-xl sm:text-2xl font-black text-[#26211E] tracking-tight">
-                <ReceiptText size={26} className="text-[#5D4037]" />
+              <h1 className="mt-0.5 flex items-center gap-2.5 text-xl sm:text-2xl font-black text-[#0F2744] tracking-tight">
+                <ReceiptText size={24} className="text-[#F97316]" />
                 <span>Ticket de Consumo Acumulado</span>
               </h1>
-              <p className="text-xs sm:text-sm font-medium text-[#6B5E55] mt-0.5">
-                Mesa {ticket.atencion.mesa.nombre} ({ticket.atencion.mesa.zona.nombre}) • Atención #{ticket.atencion.codigo}
+              <p className="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">
+                Mesa {ticket.atencion.mesa.nombre} ({ticket.atencion.mesa.zona.nombre}) · Atención #{ticket.atencion.codigo}
               </p>
             </div>
 
@@ -505,7 +505,7 @@ export default function TicketPage() {
               <button
                 type="button"
                 onClick={handleVolver}
-                className="flex h-10 items-center gap-1.5 rounded-xl border border-[#DEC8A5] bg-[#FFF8E7] px-3.5 text-xs font-black text-[#5D4037] hover:bg-[#F4E7CF] active:scale-95 transition shadow-2xs cursor-pointer"
+                className="flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 text-xs font-extrabold text-[#0F2744] hover:bg-slate-100 active:scale-95 transition shadow-2xs cursor-pointer"
               >
                 <ArrowLeft size={15} />
                 <span>Volver a la mesa</span>
@@ -514,7 +514,7 @@ export default function TicketPage() {
               <button
                 type="button"
                 onClick={cargarTicket}
-                className="flex h-10 items-center gap-1.5 rounded-xl border border-[#DEC8A5] bg-[#F4E7CF] px-3.5 text-xs font-black text-[#35251F] hover:bg-[#DEC8A5] active:scale-95 transition shadow-2xs cursor-pointer"
+                className="flex h-10 items-center gap-1.5 rounded-xl bg-[#0F2744] px-3.5 text-xs font-extrabold text-white hover:bg-[#17365D] active:scale-95 transition shadow-2xs cursor-pointer"
               >
                 <RefreshCcw size={15} />
                 <span>Actualizar</span>
@@ -616,22 +616,20 @@ export default function TicketPage() {
           </div>
         </section>
 
-        <section className="print-ticket overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm print:border-0 print:shadow-none">
+        <section className="print-ticket overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs print:border-0 print:shadow-none">
           <div className="border-b border-slate-200 p-6 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500 print:hidden">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0F2744] text-[#F97316] shadow-sm print:hidden">
               <UtensilsCrossed
                 size={30}
               />
             </div>
 
-            <h2 className="mt-3 text-2xl font-black text-slate-950">
-              Restaurante
-              Chinka Chinka
+            <h2 className="mt-3 text-2xl font-black text-[#0F2744]">
+              SmartFast
             </h2>
 
-            <p className="text-sm italic text-slate-500">
-              Donde te pierdes con
-              el buen sabor
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#F97316] mt-0.5">
+              Comida rápida e inteligente
             </p>
 
             <div className="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-slate-600">

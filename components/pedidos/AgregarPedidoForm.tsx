@@ -305,7 +305,7 @@ export default function AgregarPedidoForm({
         <div className="text-center">
           <LoaderCircle
             size={42}
-            className="mx-auto animate-spin text-amber-500"
+            className="mx-auto animate-spin text-[#F97316]"
           />
 
           <p className="mt-4 font-bold text-slate-600">
@@ -334,7 +334,7 @@ export default function AgregarPedidoForm({
                 )
               }
               placeholder="Buscar plato o bebida..."
-              className="w-full rounded-2xl border border-slate-300 py-3.5 pl-11 pr-4 outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-100"
+              className="w-full rounded-xl border border-slate-200 bg-white py-3.5 pl-11 pr-4 font-medium text-[#0F2744] outline-none focus:border-[#0F2744] focus:ring-2 focus:ring-[#0F2744]/10"
             />
           </div>
 
@@ -345,7 +345,7 @@ export default function AgregarPedidoForm({
                 evento.target.value
               )
             }
-            className="rounded-2xl border border-slate-300 bg-white px-4 py-3.5 font-bold text-slate-700 outline-none focus:border-amber-500"
+            className="rounded-xl border border-slate-200 bg-white px-4 py-3.5 font-bold text-[#0F2744] outline-none focus:border-[#0F2744]"
           >
             <option value="">
               Todas las categorías
@@ -363,19 +363,19 @@ export default function AgregarPedidoForm({
         </div>
 
         {error && (
-          <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 font-bold text-red-700">
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 font-bold text-rose-700">
             {error}
           </div>
         )}
 
         {productosFiltrados.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center">
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
             <ChefHat
               size={42}
-              className="mx-auto text-slate-400"
+              className="mx-auto text-slate-300"
             />
 
-            <p className="mt-3 font-black text-slate-700">
+            <p className="mt-3 font-black text-[#0F2744]">
               No existen productos disponibles.
             </p>
           </div>
@@ -397,9 +397,13 @@ export default function AgregarPedidoForm({
                     onClick={() =>
                       agregarProducto(producto)
                     }
-                    className="overflow-hidden rounded-3xl border border-slate-200 bg-white text-left shadow-sm transition hover:-translate-y-1 hover:border-amber-400 hover:shadow-lg"
+                    className={`overflow-hidden rounded-2xl border bg-white text-left shadow-2xs transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer ${
+                      agregado
+                        ? "border-[#F97316] ring-1 ring-[#F97316]/30"
+                        : "border-slate-200 hover:border-[#F97316]"
+                    }`}
                   >
-                    <div className="relative h-36 bg-slate-100">
+                    <div className="relative h-36 bg-[#F4F7FB]">
                       {producto.imagenUrl ? (
                         <img
                           src={
@@ -409,7 +413,7 @@ export default function AgregarPedidoForm({
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-full items-center justify-center text-slate-400">
+                        <div className="flex h-full items-center justify-center text-slate-300">
                           <ImageIcon
                             size={38}
                           />
@@ -417,34 +421,34 @@ export default function AgregarPedidoForm({
                       )}
 
                       {agregado && (
-                        <span className="absolute right-3 top-3 rounded-full bg-emerald-500 p-2 text-white">
-                          <Check size={16} />
+                        <span className="absolute right-3 top-3 rounded-full bg-emerald-600 p-1.5 text-white shadow-sm">
+                          <Check size={15} />
                         </span>
                       )}
                     </div>
 
                     <div className="p-4">
-                      <p className="text-xs font-black uppercase text-amber-600">
+                      <p className="text-[11px] font-black uppercase tracking-wider text-[#F97316]">
                         {
                           producto.categoria
                             .nombre
                         }
                       </p>
 
-                      <h3 className="mt-1 font-black text-slate-950">
+                      <h3 className="mt-1 font-extrabold text-[#0F2744]">
                         {producto.nombre}
                       </h3>
 
                       <div className="mt-3 flex items-center justify-between">
-                        <span className="text-xl font-black text-slate-950">
+                        <span className="text-xl font-black text-[#0F2744]">
                           S/{" "}
                           {Number(
                             producto.precioVenta
                           ).toFixed(2)}
                         </span>
 
-                        <span className="rounded-xl bg-amber-500 p-2 text-slate-950">
-                          <Plus size={18} />
+                        <span className="rounded-xl bg-[#F97316] p-2 text-white shadow-xs">
+                          <Plus size={17} />
                         </span>
                       </div>
                     </div>
@@ -456,14 +460,14 @@ export default function AgregarPedidoForm({
         )}
       </section>
 
-      <aside className="h-fit rounded-3xl border border-slate-200 bg-white p-5 shadow-sm xl:sticky xl:top-24">
+      <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:sticky xl:top-24">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-bold text-slate-500">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Pedido actual
             </p>
 
-            <h3 className="text-2xl font-black text-slate-950">
+            <h3 className="text-2xl font-black text-[#0F2744]">
               {cantidadItems} producto
               {cantidadItems === 1
                 ? ""
@@ -471,31 +475,31 @@ export default function AgregarPedidoForm({
             </h3>
           </div>
 
-          <div className="rounded-2xl bg-amber-500 p-3 text-slate-950">
-            <ShoppingCart size={24} />
+          <div className="rounded-xl bg-[#0F2744] p-3 text-[#F97316]">
+            <ShoppingCart size={22} />
           </div>
         </div>
 
         {carrito.length === 0 ? (
-          <div className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-7 text-center">
-            <p className="font-bold text-slate-500">
+          <div className="mt-5 rounded-xl border border-dashed border-slate-300 bg-[#F4F7FB] p-7 text-center">
+            <p className="font-bold text-slate-500 text-sm">
               Selecciona platos o bebidas.
             </p>
           </div>
         ) : (
-          <div className="mt-5 max-h-[430px] space-y-4 overflow-y-auto pr-1">
+          <div className="mt-5 max-h-[430px] space-y-3 overflow-y-auto pr-1">
             {carrito.map((item) => (
               <article
                 key={item.producto.id}
-                className="rounded-2xl bg-slate-50 p-4"
+                className="rounded-xl border border-slate-200/80 bg-[#F4F7FB] p-3.5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="font-black text-slate-900">
+                    <p className="font-extrabold text-[#0F2744] text-sm">
                       {item.producto.nombre}
                     </p>
 
-                    <p className="text-sm font-bold text-amber-700">
+                    <p className="text-xs font-bold text-[#F97316]">
                       S/{" "}
                       {Number(
                         item.producto
@@ -511,9 +515,9 @@ export default function AgregarPedidoForm({
                         item.producto.id
                       )
                     }
-                    className="rounded-xl bg-red-50 p-2 text-red-600 hover:bg-red-100"
+                    className="rounded-lg bg-rose-50 p-2 text-rose-600 hover:bg-rose-100 cursor-pointer"
                   >
-                    <Trash2 size={17} />
+                    <Trash2 size={16} />
                   </button>
                 </div>
 
@@ -526,12 +530,12 @@ export default function AgregarPedidoForm({
                         item.cantidad - 1
                       )
                     }
-                    className="rounded-xl border border-slate-300 bg-white p-2"
+                    className="rounded-lg border border-slate-200 bg-white p-1.5 text-[#0F2744] hover:bg-slate-50 cursor-pointer"
                   >
-                    <Minus size={17} />
+                    <Minus size={16} />
                   </button>
 
-                  <span className="min-w-8 text-center text-lg font-black">
+                  <span className="min-w-8 text-center text-base font-black text-[#0F2744]">
                     {item.cantidad}
                   </span>
 
@@ -543,12 +547,12 @@ export default function AgregarPedidoForm({
                         item.cantidad + 1
                       )
                     }
-                    className="rounded-xl bg-amber-500 p-2 text-slate-950"
+                    className="rounded-lg bg-[#0F2744] p-1.5 text-white hover:bg-[#17365D] cursor-pointer"
                   >
-                    <Plus size={17} />
+                    <Plus size={16} />
                   </button>
 
-                  <span className="ml-auto font-black text-slate-950">
+                  <span className="ml-auto font-black text-[#0F2744]">
                     S/{" "}
                     {(
                       Number(
@@ -569,7 +573,7 @@ export default function AgregarPedidoForm({
                   }
                   placeholder="Observación: sin cebolla..."
                   maxLength={150}
-                  className="mt-3 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-amber-500"
+                  className="mt-3 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-[#0F2744] outline-none focus:border-[#0F2744]"
                 />
               </article>
             ))}
@@ -586,15 +590,15 @@ export default function AgregarPedidoForm({
           placeholder="Observación general del pedido..."
           rows={3}
           maxLength={300}
-          className="mt-5 w-full resize-none rounded-2xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-amber-500"
+          className="mt-4 w-full resize-none rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F2744] outline-none focus:border-[#0F2744] focus:bg-white"
         />
 
-        <div className="mt-5 flex items-center justify-between border-t border-slate-200 pt-5">
-          <span className="text-lg font-bold text-slate-600">
+        <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-4">
+          <span className="text-base font-bold text-slate-600">
             Total
           </span>
 
-          <span className="text-3xl font-black text-slate-950">
+          <span className="text-3xl font-black text-[#0F2744]">
             S/ {total.toFixed(2)}
           </span>
         </div>
@@ -606,7 +610,7 @@ export default function AgregarPedidoForm({
             enviando ||
             carrito.length === 0
           }
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 py-4 font-black text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#F97316] px-5 py-3.5 font-black text-white shadow-md shadow-[#F97316]/25 transition hover:bg-[#EA580C] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
         >
           {enviando ? (
             <>

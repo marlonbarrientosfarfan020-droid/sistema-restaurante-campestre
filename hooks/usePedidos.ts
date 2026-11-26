@@ -115,7 +115,11 @@ export function usePedidos() {
 
       setMensaje(resultado.message);
 
-      await cargarPedidos(datos.atencionId);
+      const idAtencionFinal =
+        datos.atencionId ?? resultado.data?.atencion?.id;
+      if (idAtencionFinal) {
+        await cargarPedidos(idAtencionFinal);
+      }
 
       return resultado.data ?? null;
     } catch (errorDesconocido) {

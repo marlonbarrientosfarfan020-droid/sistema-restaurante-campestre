@@ -4,27 +4,21 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  ChefHat,
-  CircleDollarSign,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   Check,
-  FolderTree,
-  Globe,
-  LayoutDashboard,
-  LogOut,
-  QrCode,
-  ReceiptText,
-  Settings,
-  ShoppingBag,
-  ShoppingBasket,
-  SlidersHorizontal,
-  UserCog,
-  Users,
-  UtensilsCrossed,
-  ChevronLeft,
   ExternalLink,
+  Globe,
+  LogOut,
 } from "lucide-react";
 import { toast } from "sonner";
+import { SmartFastLogo } from "@/components/brand/SmartFastLogo";
+import {
+  getVisibleNavSections,
+  isNavItemActive,
+  type NavItem,
+} from "@/lib/navigation";
 
 export interface UserSessionData {
   sub?: string;
@@ -55,258 +49,129 @@ export function DesktopSidebar({
   const pathname = usePathname();
   const [copiado, setCopiado] = useState(false);
 
-  const puedeAdministrar =
-    sesion?.rol === "ADMINISTRADOR" ||
-    sesion?.rol === "SUPERADMIN" ||
-    sesion?.rol === "GERENTE";
+  const sections = getVisibleNavSections(sesion?.rol);
 
   const copiarLinkCarta = async () => {
     try {
       const url = `${window.location.origin}/carta`;
       await navigator.clipboard.writeText(url);
       setCopiado(true);
-      toast.success("Enlace de la carta pública copiado");
+      toast.success("Enlace de la carta digital copiado");
       setTimeout(() => setCopiado(false), 2500);
     } catch {
       toast.error("No se pudo copiar el enlace");
     }
   };
 
-  const navItemsOperacion = [
-    {
-      label: "Modo Mozo",
-      href: "/dashboard/mozo",
-      icon: Users,
-      isActive: pathname === "/dashboard/mozo" || pathname.startsWith("/dashboard/mozo/"),
-    },
-    {
-      label: "Mesas y Salón",
-      href: "/dashboard/mesas",
-      icon: UtensilsCrossed,
-      isActive: pathname === "/dashboard/mesas",
-    },
-    {
-      label: "Centro de Pedidos",
-      href: "/dashboard/pedidos",
-      icon: ReceiptText,
-      isActive: pathname === "/dashboard/pedidos",
-    },
-    {
-      label: "Cocina",
-      href: "/dashboard/cocina",
-      icon: ChefHat,
-      isActive: pathname === "/dashboard/cocina",
-    },
-    {
-      label: "Entregas",
-      href: "/dashboard/entregas",
-      icon: ShoppingBag,
-      isActive: pathname === "/dashboard/entregas",
-    },
-    {
-      label: "Caja y Cobros",
-      href: "/dashboard/caja",
-      icon: CircleDollarSign,
-      isActive: pathname === "/dashboard/caja",
-    },
-  ];
-
-  const navItemsGestion = [
-    {
-      label: "Productos",
-      href: "/dashboard/productos",
-      icon: ShoppingBasket,
-      isActive: pathname === "/dashboard/productos",
-    },
-    {
-      label: "Categorías",
-      href: "/dashboard/categorias",
-      icon: FolderTree,
-      isActive: pathname === "/dashboard/categorias",
-    },
-    {
-      label: "Comprobantes",
-      href: "/dashboard/comprobantes",
-      icon: ReceiptText,
-      isActive: pathname === "/dashboard/comprobantes",
-    },
-  ];
-
-  const navItemsAdmin = [
-    {
-      label: "Usuarios y Roles",
-      href: "/dashboard/configuracion/usuarios",
-      icon: UserCog,
-      isActive: pathname === "/dashboard/configuracion/usuarios",
-    },
-    {
-      label: "Administrar Mesas",
-      href: "/dashboard/mesas/administrar",
-      icon: SlidersHorizontal,
-      isActive: pathname === "/dashboard/mesas/administrar",
-    },
-    {
-      label: "Códigos QR Mesas",
-      href: "/dashboard/mesas/qr",
-      icon: QrCode,
-      isActive: pathname === "/dashboard/mesas/qr",
-    },
-    {
-      label: "Configuración",
-      href: "/dashboard/configuracion",
-      icon: Settings,
-      isActive: pathname === "/dashboard/configuracion" || pathname.startsWith("/dashboard/configuracion/impresoras"),
-    },
-  ];
-
-  const renderNavLink = (item: {
-    label: string;
-    href: string;
-    icon: React.ComponentType<{ size?: number; className?: string }>;
-    isActive: boolean;
-  }) => {
+  const renderNavLink = (item: NavItem) => {
     const Icon = item.icon;
+    const active = isNavItemActive(pathname, item);
     return (
       <Link
         key={item.href}
         href={item.href}
         title={colapsado ? item.label : undefined}
-        className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-150 ${
+        className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all duration-150 ${
           colapsado ? "justify-center px-2" : ""
         } ${
-          item.isActive
-            ? "bg-[#284D3B] text-[#FFFFFF] shadow-sm font-bold"
-            : "text-[#E2DDD5] hover:bg-[#284D3B]/60 hover:text-[#FFFFFF]"
+          active
+            ? "bg-[#17365D] text-white shadow-sm font-bold"
+            : "text-slate-300 hover:bg-[#17365D]/60 hover:text-white"
         }`}
       >
-        {item.isActive && (
-          <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-[#D69E2E]" />
+        {active && (
+          <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-[#F97316]" />
         )}
         <Icon
-          size={19}
+          size={18}
           className={`shrink-0 transition-colors ${
-            item.isActive ? "text-[#D69E2E]" : "text-[#B0A79E] group-hover:text-[#FFFFFF]"
+            active ? "text-[#F97316]" : "text-slate-400 group-hover:text-white"
           }`}
         />
-        {!colapsado && <span className="truncate">{item.label}</span>}
+        {!colapsado && (
+          <div className="flex flex-1 items-center justify-between gap-2 min-w-0">
+            <span className="truncate">{item.label}</span>
+            {item.badgeText && (
+              <span
+                className={`rounded-md px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${
+                  active
+                    ? "bg-[#F97316] text-white"
+                    : "bg-[#1E4473] text-[#FDBA74]"
+                }`}
+              >
+                {item.badgeText}
+              </span>
+            )}
+          </div>
+        )}
       </Link>
     );
   };
 
   return (
     <aside
-      className={`hidden lg:flex flex-col shrink-0 border-r border-[#2A4D3B] bg-[#1E382B] text-[#FFFFFF] transition-all duration-200 select-none ${
+      className={`hidden lg:flex flex-col shrink-0 border-r border-[#17365D] bg-[#0F2744] text-white transition-all duration-200 select-none ${
         colapsado ? "w-20" : "w-64"
       }`}
       style={{ minHeight: "100vh" }}
     >
-      {/* Cabecera con Logo Oficial */}
-      <div className="flex items-center justify-between border-b border-[#2A4D3B] px-4 py-4">
-        {!colapsado ? (
-          <Link href="/dashboard" className="flex items-center gap-3 min-w-0">
-            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFFFFF] p-1 shadow-md">
-              <img
-                src="/img/logo-chinka.png"
-                alt="Logo Chinka Chinka"
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-wider text-[#D69E2E]">
-                Restaurante Campestre
-              </p>
-              <h1 className="font-serif text-base font-black text-[#FFF9ED] truncate leading-tight">
-                Chinka Chinka
-              </h1>
-            </div>
-          </Link>
-        ) : (
-          <Link href="/dashboard" className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFFFFF] p-1 shadow-md">
-            <img
-              src="/img/logo-chinka.png"
-              alt="Logo Chinka Chinka"
-              className="w-full h-full object-contain"
-            />
-          </Link>
-        )}
+      {/* Cabecera con Logo SmartFast */}
+      <div className="flex items-center justify-between border-b border-[#17365D] px-4 py-4">
+        <Link href="/dashboard" className="min-w-0">
+          <SmartFastLogo
+            size="sm"
+            tone="dark"
+            showWordmark={!colapsado}
+            showSlogan={!colapsado}
+          />
+        </Link>
 
-        {onToggleColapso && !colapsado && (
+        {onToggleColapso && (
           <button
             type="button"
             onClick={onToggleColapso}
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#E2DDD5] hover:bg-[#284D3B] hover:text-[#FFFFFF] transition"
-            title="Colapsar menú"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-300 hover:bg-[#17365D] hover:text-white transition cursor-pointer"
+            title={colapsado ? "Expandir menú" : "Colapsar menú"}
+            aria-label={colapsado ? "Expandir menú" : "Colapsar menú"}
           >
-            <ChevronLeft size={16} />
+            {colapsado ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
           </button>
         )}
       </div>
 
       {/* Navegación con Scroll */}
       <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5 scrollbar-none">
-        {/* Inicio */}
-        <div className="space-y-1">
-          {renderNavLink({
-            label: "Inicio",
-            href: "/dashboard",
-            icon: LayoutDashboard,
-            isActive: pathname === "/dashboard",
-          })}
-        </div>
-
-        {/* Sección: OPERACIÓN DIARIA */}
-        <div className="space-y-1">
-          {!colapsado && (
-            <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-[#D69E2E]">
-              Operación
-            </p>
-          )}
-          {navItemsOperacion.map(renderNavLink)}
-        </div>
-
-        {/* Sección: GESTIÓN */}
-        <div className="space-y-1">
-          {!colapsado && (
-            <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-[#D69E2E]">
-              Gestión
-            </p>
-          )}
-          {navItemsGestion.map(renderNavLink)}
-        </div>
-
-        {/* Sección: ADMINISTRACIÓN (Solo roles autorizados) */}
-        {puedeAdministrar && (
-          <div className="space-y-1">
-            {!colapsado && (
-              <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-[#D69E2E]">
-                Administración
+        {sections.map((section) => (
+          <div key={section.id} className="space-y-1">
+            {!colapsado && section.id !== "resumen" && (
+              <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.18em] text-[#FDBA74]/90">
+                {section.title}
               </p>
             )}
-            {navItemsAdmin.map(renderNavLink)}
+            {section.items.map(renderNavLink)}
           </div>
-        )}
+        ))}
       </div>
 
-      {/* Pie del Sidebar: Enlace a Carta Pública y Usuario */}
-      <div className="border-t border-[#2A4D3B] p-3 space-y-2">
-        {/* Acceso Rápido a Carta Pública */}
+      {/* Pie del Sidebar: Carta Digital + Usuario */}
+      <div className="border-t border-[#17365D] p-3 space-y-2.5">
         {!colapsado ? (
-          <div className="flex items-center justify-between rounded-xl bg-[#284D3B]/70 p-2.5 text-xs text-[#E2DDD5] border border-[#2A4D3B]">
+          <div className="flex items-center justify-between rounded-xl bg-[#17365D]/75 p-2.5 text-xs text-slate-200 border border-[#244A7A]">
             <Link
               href="/carta"
               target="_blank"
-              className="flex items-center gap-2 hover:text-[#D69E2E] transition min-w-0 truncate font-semibold"
-              title="Abrir carta pública en nueva pestaña"
+              className="flex items-center gap-2 hover:text-[#FDBA74] transition min-w-0 truncate font-bold"
+              title="Abrir carta digital SmartFast en nueva pestaña"
             >
-              <Globe size={15} className="text-[#D69E2E] shrink-0" />
-              <span className="truncate">Carta Pública</span>
+              <Globe size={15} className="text-[#F97316] shrink-0" />
+              <span className="truncate">Carta Digital</span>
               <ExternalLink size={12} className="opacity-70 shrink-0" />
             </Link>
             <button
               type="button"
               onClick={copiarLinkCarta}
-              className="ml-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#1E382B] text-[#E2DDD5] hover:bg-[#D69E2E] hover:text-[#1C1917] transition cursor-pointer"
-              title="Copiar enlace"
+              className="ml-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#0F2744] text-slate-200 hover:bg-[#F97316] hover:text-white transition cursor-pointer"
+              title="Copiar enlace de la carta digital"
             >
               {copiado ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
             </button>
@@ -315,25 +180,24 @@ export function DesktopSidebar({
           <Link
             href="/carta"
             target="_blank"
-            className="flex h-10 w-full items-center justify-center rounded-xl bg-[#284D3B] text-[#D69E2E] hover:text-white transition"
-            title="Carta Pública"
+            className="flex h-10 w-full items-center justify-center rounded-xl bg-[#17365D] text-[#F97316] hover:text-white transition"
+            title="Carta Digital"
           >
             <Globe size={18} />
           </Link>
         )}
 
-        {/* Tarjeta de Usuario & Cerrar Sesión */}
-        <div className="flex items-center justify-between rounded-xl bg-[#15281E] p-2.5">
+        <div className="flex items-center justify-between rounded-xl bg-[#0A1A30] p-2.5 border border-[#17365D]">
           {!colapsado ? (
             <div className="min-w-0 flex-1 pr-2">
-              <p className="truncate text-xs font-black text-[#FFF9ED]">
+              <p className="truncate text-xs font-extrabold text-white">
                 {cargandoSesion
                   ? "Cargando..."
                   : sesion?.nombres
                   ? `${sesion.nombres} ${sesion.apellidos || ""}`
                   : "Usuario"}
               </p>
-              <p className="text-[10px] font-bold text-[#D69E2E] uppercase">
+              <p className="text-[10px] font-bold text-[#F97316] uppercase tracking-wider">
                 {sesion?.rol || "PERSONAL"}
               </p>
             </div>
@@ -343,7 +207,7 @@ export function DesktopSidebar({
             type="button"
             onClick={onCerrarSesion}
             disabled={cerrandoSesion}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#E2DDD5] hover:bg-rose-900/80 hover:text-white transition cursor-pointer disabled:opacity-50"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-300 hover:bg-rose-600/80 hover:text-white transition cursor-pointer disabled:opacity-50"
             title="Cerrar sesión"
           >
             <LogOut size={16} />

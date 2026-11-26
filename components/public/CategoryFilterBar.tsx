@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { Search, X, UtensilsCrossed, Sparkles } from "lucide-react";
+import { Search, X, UtensilsCrossed, Zap } from "lucide-react";
 import type { PublicCategory } from "@/services/public-menu.service";
 
 interface CategoryFilterBarProps {
@@ -24,40 +24,38 @@ export function CategoryFilterBar({
   const scrollRef = useRef<HTMLDivElement>(null);
 
   return (
-    <div className="sticky top-[68px] z-30 bg-stone-950/90 backdrop-blur-xl border-b border-stone-800/80 shadow-2xl py-4 transition-all duration-300">
+    <div className="sticky top-[68px] z-30 bg-[#0A1A30]/95 backdrop-blur-xl border-b border-white/10 shadow-2xl py-4 transition-all duration-300">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-4">
-        {/* Fila Superior: Buscador y Contador */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400">
-              <UtensilsCrossed size={16} />
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F97316]/15 border border-[#F97316]/30 text-[#F97316]">
+              <UtensilsCrossed size={17} />
             </div>
             <div>
-              <h3 className="font-serif text-lg font-black text-white">Nuestra Carta Digital</h3>
-              <p className="text-xs text-stone-400">
-                {totalPlatos} {totalPlatos === 1 ? "plato disponible" : "platos y bebidas disponibles"}
+              <h3 className="text-lg font-black text-white">Carta Digital SmartFast</h3>
+              <p className="text-xs text-slate-400">
+                {totalPlatos} {totalPlatos === 1 ? "producto disponible" : "productos y bebidas disponibles"}
               </p>
             </div>
           </div>
 
-          {/* Input de Búsqueda en Tiempo Real */}
           <div className="relative w-full sm:w-80">
             <Search
               size={17}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
             />
             <input
               type="text"
               value={busqueda}
               onChange={(e) => onBusquedaChange(e.target.value)}
-              placeholder="Buscar por plato, ingrediente..."
-              className="w-full rounded-2xl border border-stone-800 bg-stone-900/90 pl-10 pr-9 py-2.5 text-xs sm:text-sm text-stone-100 placeholder-stone-500 outline-none transition focus:border-amber-500 focus:ring-1 focus:ring-amber-500/50"
+              placeholder="Buscar plato, combo o bebida..."
+              className="w-full rounded-2xl border border-white/15 bg-[#0F2744] pl-10 pr-9 py-2.5 text-xs sm:text-sm text-white placeholder-slate-400 outline-none transition focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/30"
             />
             {busqueda && (
               <button
                 type="button"
                 onClick={() => onBusquedaChange("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-white p-1"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1"
                 aria-label="Limpiar búsqueda"
               >
                 <X size={15} />
@@ -66,35 +64,32 @@ export function CategoryFilterBar({
           </div>
         </div>
 
-        {/* Fila Inferior: Píldoras de Categorías con Scroll Horizontal */}
         <div
           ref={scrollRef}
           className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none scroll-smooth"
         >
-          {/* Botón "Todos" */}
           <button
             type="button"
             onClick={() => onSelectCategoria("TODOS")}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black whitespace-nowrap transition-all duration-200 active:scale-95 shrink-0 ${
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black whitespace-nowrap transition-all duration-200 active:scale-95 shrink-0 cursor-pointer ${
               categoriaSeleccionada === "TODOS"
-                ? "bg-gradient-to-r from-amber-500 to-amber-600 text-stone-950 shadow-lg shadow-amber-500/25 border border-amber-400"
-                : "bg-stone-900/80 border border-stone-800 text-stone-300 hover:border-amber-500/40 hover:text-white"
+                ? "bg-[#F97316] text-white shadow-lg shadow-[#F97316]/25"
+                : "bg-[#0F2744] border border-white/10 text-slate-300 hover:border-[#F97316]/50 hover:text-white"
             }`}
           >
-            <Sparkles size={14} className={categoriaSeleccionada === "TODOS" ? "text-stone-950" : "text-amber-400"} />
-            <span>Todos los Platos</span>
+            <Zap size={14} />
+            <span>Todos</span>
             <span
               className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                 categoriaSeleccionada === "TODOS"
-                  ? "bg-stone-950/20 text-stone-950"
-                  : "bg-stone-800 text-stone-400"
+                  ? "bg-white/20 text-white"
+                  : "bg-white/10 text-slate-300"
               }`}
             >
               {totalPlatos}
             </span>
           </button>
 
-          {/* Categorías dinámicas desde Prisma */}
           {categorias.map((cat) => {
             const activo = categoriaSeleccionada === cat.id;
             return (
@@ -102,19 +97,17 @@ export function CategoryFilterBar({
                 key={cat.id}
                 type="button"
                 onClick={() => onSelectCategoria(cat.id)}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 active:scale-95 shrink-0 ${
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 active:scale-95 shrink-0 cursor-pointer ${
                   activo
-                    ? "bg-gradient-to-r from-amber-500 to-amber-600 text-stone-950 font-black shadow-lg shadow-amber-500/25 border border-amber-400"
-                    : "bg-stone-900/80 border border-stone-800 text-stone-300 hover:border-amber-500/40 hover:text-white"
+                    ? "bg-[#F97316] text-white font-black shadow-lg shadow-[#F97316]/25"
+                    : "bg-[#0F2744] border border-white/10 text-slate-300 hover:border-[#F97316]/50 hover:text-white"
                 }`}
               >
                 <span>{cat.nombre}</span>
                 {cat.totalProductos > 0 && (
                   <span
                     className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                      activo
-                        ? "bg-stone-950/20 text-stone-950"
-                        : "bg-stone-800 text-stone-400"
+                      activo ? "bg-white/20 text-white" : "bg-white/10 text-slate-300"
                     }`}
                   >
                     {cat.totalProductos}

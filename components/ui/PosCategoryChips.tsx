@@ -40,18 +40,21 @@ export function PosCategoryChips({
             onClick={() => onSeleccionar("TODOS")}
             className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-black transition active:scale-95 cursor-pointer select-none ${
               categoriaSeleccionada === "TODOS"
-                ? "bg-[#B8643B] text-white shadow-xs"
-                : "bg-[#FFFDF9] text-[#5D4037] border border-[#E8DAC2] hover:bg-[#F4E7CF]"
+                ? "bg-[#0F2744] text-white shadow-xs"
+                : "bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#EBF1F8] hover:text-[#0F2744]"
             }`}
           >
-            <Utensils size={13} className={categoriaSeleccionada === "TODOS" ? "text-white" : "text-[#B8643B]"} />
+            <Utensils
+              size={13}
+              className={categoriaSeleccionada === "TODOS" ? "text-[#F97316]" : "text-[#F97316]"}
+            />
             <span>Todos</span>
             {typeof totalTodos === "number" && (
               <span
                 className={`ml-1 rounded-full px-1.5 py-0.2 text-[10px] font-black ${
                   categoriaSeleccionada === "TODOS"
                     ? "bg-white/20 text-white"
-                    : "bg-[#F4E7CF] text-[#5D4037]"
+                    : "bg-[#EBF1F8] text-[#0F2744]"
                 }`}
               >
                 {totalTodos}
@@ -70,8 +73,8 @@ export function PosCategoryChips({
               onClick={() => onSeleccionar(cat.id)}
               className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-black transition active:scale-95 cursor-pointer select-none ${
                 activo
-                  ? "bg-[#B8643B] text-white shadow-xs"
-                  : "bg-[#FFFDF9] text-[#5D4037] border border-[#E8DAC2] hover:bg-[#F4E7CF]"
+                  ? "bg-[#F97316] text-white shadow-xs"
+                  : "bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#EBF1F8] hover:text-[#0F2744]"
               }`}
             >
               {cat.icono}
@@ -80,8 +83,8 @@ export function PosCategoryChips({
                 <span
                   className={`ml-1 rounded-full px-1.5 py-0.2 text-[10px] font-black ${
                     activo
-                      ? "bg-white/20 text-white"
-                      : "bg-[#F4E7CF] text-[#5D4037]"
+                      ? "bg-white/25 text-white"
+                      : "bg-[#F1F5F9] text-[#475569]"
                   }`}
                 >
                   {cat.cantidad}

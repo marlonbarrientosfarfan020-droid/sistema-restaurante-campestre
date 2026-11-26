@@ -33,10 +33,18 @@ function manejarError(error: unknown) {
   );
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const { searchParams } = new URL(request.url);
+    const sucursalQuery = searchParams.get("sucursalId")?.trim() || undefined;
+    const sesion = await exigirSesion(request).catch(() => null);
+    const sucursalId =
+      sesion && sesion.rol !== "SUPERADMIN"
+        ? sesion.sucursalId
+        : sucursalQuery || sesion?.sucursalId;
+
     const productos =
-      await productoService.listar();
+      await productoService.listar(sucursalId);
 
     return NextResponse.json(
       ok(

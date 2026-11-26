@@ -397,20 +397,20 @@ export default function ProductosPage() {
   const esMensajeExito = Boolean(mensaje);
 
   return (
-    <div className="min-h-screen bg-[#F8F4EA] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
+    <div className="min-h-screen bg-[#F4F7FB] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
       <div className="space-y-5">
         <PosPageHeader
           title="Catálogo de Productos"
-          subtitle="Registra y administra todo lo que vende el restaurante: platos, bebidas, postres y control de stock."
-          icon={<ShoppingBasket size={26} />}
+          subtitle="Registra y administra todo lo que vende SmartFast: platos, combos, bebidas y stock."
+          icon={<ShoppingBasket size={24} />}
           backHref="/dashboard"
           backLabel="Volver al panel"
           onRefresh={recargar}
           refreshing={cargando}
           actions={
-            <div className="rounded-xl bg-[#FFF8E7] border border-[#DEC8A5] px-3.5 py-1.5 text-right">
-              <p className="text-[9px] text-[#746961] font-bold uppercase">Sucursal</p>
-              <p className="text-xs font-black text-[#B8643B] truncate max-w-[140px]">
+            <div className="rounded-xl bg-[#FFF7ED] border border-[#FED7AA] px-3.5 py-1.5 text-right">
+              <p className="text-[9px] text-slate-500 font-bold uppercase">Sucursal</p>
+              <p className="text-xs font-black text-[#C2410C] truncate max-w-[140px]">
                 {cargandoDatos ? "..." : sucursal?.nombre ?? "Principal"}
               </p>
             </div>
@@ -449,89 +449,89 @@ export default function ProductosPage() {
         )}
 
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-4 shadow-2xs">
+          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[11px] sm:text-xs font-bold text-[#6B5E55]">
+                <p className="text-[11px] sm:text-xs font-bold text-slate-500">
                   Productos activos
                 </p>
-                <p className="mt-1 text-2xl sm:text-3xl font-black text-[#26211E]">
+                <p className="mt-1 text-2xl sm:text-3xl font-black text-[#0F2744]">
                   {productosActivos.length}
                 </p>
               </div>
-              <div className="rounded-xl bg-[#F4E7CF] p-2.5 text-[#5D4037]">
+              <div className="rounded-xl bg-[#0F2744] p-2.5 text-white">
                 <ChefHat size={20} />
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-4 shadow-2xs">
+          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[11px] sm:text-xs font-bold text-[#6B5E55]">
+                <p className="text-[11px] sm:text-xs font-bold text-slate-500">
                   Disponibles
                 </p>
-                <p className="mt-1 text-2xl sm:text-3xl font-black text-emerald-800">
+                <p className="mt-1 text-2xl sm:text-3xl font-black text-emerald-700">
                   {productosDisponibles.length}
                 </p>
               </div>
-              <div className="rounded-xl bg-emerald-100 p-2.5 text-emerald-800">
+              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5 text-emerald-700">
                 <PackageCheck size={20} />
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-4 shadow-2xs">
+          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[11px] sm:text-xs font-bold text-[#6B5E55]">
+                <p className="text-[11px] sm:text-xs font-bold text-slate-500">
                   Agotados
                 </p>
-                <p className="mt-1 text-2xl sm:text-3xl font-black text-[#B8643B]">
+                <p className="mt-1 text-2xl sm:text-3xl font-black text-[#F97316]">
                   {productosAgotados.length}
                 </p>
               </div>
-              <div className="rounded-xl bg-[#FDEEE7] p-2.5 text-[#B8643B]">
+              <div className="rounded-xl bg-[#FFF7ED] border border-[#FED7AA] p-2.5 text-[#F97316]">
                 <PackageX size={20} />
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-4 shadow-2xs">
+          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[11px] sm:text-xs font-bold text-[#6B5E55]">
+                <p className="text-[11px] sm:text-xs font-bold text-slate-500">
                   Precio promedio
                 </p>
-                <p className="mt-1 text-xl sm:text-2xl font-black text-[#26211E]">
+                <p className="mt-1 text-xl sm:text-2xl font-black text-[#0F2744]">
                   S/ {precioPromedio.toFixed(2)}
                 </p>
               </div>
-              <div className="rounded-xl bg-[#FFF8E7] border border-[#DEC8A5] p-2.5 text-[#B8643B]">
+              <div className="rounded-xl bg-[#F4F7FB] border border-slate-200 p-2.5 text-[#0F2744]">
                 <CircleDollarSign size={20} />
               </div>
             </div>
           </div>
         </section>
 
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs md:p-6">
           <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-center">
             <div className="max-w-2xl">
-              <div className="flex items-center gap-2 text-amber-700">
-                <Sparkles size={20} />
+              <div className="flex items-center gap-2 text-[#F97316]">
+                <Sparkles size={19} />
 
                 <p className="text-xs font-black uppercase tracking-[0.2em]">
-                  Catálogo comercial
+                  SmartFast · Catálogo comercial
                 </p>
               </div>
 
-              <h2 className="mt-2 text-2xl font-black text-slate-950">
+              <h2 className="mt-2 text-2xl font-black text-[#0F2744]">
                 Organiza lo que vendes por categorías
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-slate-500">
-                Primero crea categorías como Platos de fondo, Entradas,
-                Gaseosas, Bebidas y Postres. Luego registra aquí cada producto
+                Primero crea categorías como Hamburguesas, Combos, Pollos,
+                Bebidas y Postres. Luego registra aquí cada producto
                 con precio, imagen, tiempo de preparación y disponibilidad.
               </p>
             </div>
@@ -539,7 +539,7 @@ export default function ProductosPage() {
             <button
               type="button"
               onClick={abrirNuevoProducto}
-              className="flex items-center justify-center gap-2 rounded-2xl bg-amber-500 px-6 py-4 font-black text-slate-950 transition hover:bg-amber-400"
+              className="flex items-center justify-center gap-2 rounded-xl bg-[#F97316] px-6 py-3.5 font-black text-white shadow-md shadow-[#F97316]/25 transition hover:bg-[#EA580C] cursor-pointer"
             >
               <ShoppingBasket size={20} />
               Registrar plato o bebida
@@ -550,10 +550,10 @@ export default function ProductosPage() {
             <button
               type="button"
               onClick={() => setCategoriaFiltro("")}
-              className={`rounded-full px-4 py-2 text-sm font-black transition ${
+              className={`rounded-full px-4 py-2 text-sm font-extrabold transition cursor-pointer ${
                 !categoriaFiltro
-                  ? "bg-slate-950 text-white"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  ? "bg-[#0F2744] text-white"
+                  : "bg-[#F4F7FB] text-slate-600 hover:bg-slate-200"
               }`}
             >
               Todos ({productosActivos.length})
@@ -569,11 +569,11 @@ export default function ProductosPage() {
                       categoria.id
                     )
                   }
-                  className={`rounded-full px-4 py-2 text-sm font-black transition ${
+                  className={`rounded-full px-4 py-2 text-sm font-extrabold transition cursor-pointer ${
                     categoriaFiltro ===
                     categoria.id
-                      ? "bg-amber-500 text-slate-950"
-                      : "bg-amber-50 text-amber-800 hover:bg-amber-100"
+                      ? "bg-[#F97316] text-white shadow-xs"
+                      : "bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] hover:bg-[#FFEDD5]"
                   }`}
                 >
                   {categoria.nombre} (

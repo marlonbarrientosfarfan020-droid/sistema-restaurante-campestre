@@ -2,8 +2,8 @@ import React from "react";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 
 export const metadata = {
-  title: "Dashboard | Restaurante Chinka Chinka",
-  description: "Sistema POS y Panel de Gestión Campestre",
+  title: "Panel SmartFast | Comida rápida e inteligente",
+  description: "Sistema inteligente de autoservicio QR, cocina KDS, pedidos y POS.",
 };
 
 export default function DashboardLayout({

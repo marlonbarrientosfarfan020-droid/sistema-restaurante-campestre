@@ -5,10 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
-  UtensilsCrossed,
-  Users,
-  ReceiptText,
   Menu,
+  ReceiptText,
+  Users,
+  UtensilsCrossed,
 } from "lucide-react";
 
 interface PosBottomNavProps {
@@ -18,7 +18,6 @@ interface PosBottomNavProps {
 export function PosBottomNav({ onAbrirDrawer }: PosBottomNavProps) {
   const pathname = usePathname();
 
-  // No renderizar en la carta pública ni en el login
   if (pathname === "/login" || pathname === "/carta" || pathname.startsWith("/menu/")) {
     return null;
   }
@@ -38,7 +37,7 @@ export function PosBottomNav({ onAbrirDrawer }: PosBottomNavProps) {
       isExternal: true,
     },
     {
-      label: "Salón",
+      label: "Mozo",
       href: "/dashboard/mozo",
       icon: Users,
       isActive: pathname.startsWith("/dashboard/mozo"),
@@ -52,7 +51,7 @@ export function PosBottomNav({ onAbrirDrawer }: PosBottomNavProps) {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 lg:hidden border-t border-[#E2DDD5] bg-[#FFFFFF]/95 backdrop-blur-md px-2 py-1 shadow-lg pb-safe">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 lg:hidden border-t border-[#E2E8F0] bg-white/95 backdrop-blur-md px-2 py-1 shadow-lg pb-safe">
       <div className="flex items-center justify-around max-w-md mx-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -63,13 +62,13 @@ export function PosBottomNav({ onAbrirDrawer }: PosBottomNavProps) {
               target={item.isExternal ? "_blank" : undefined}
               className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all duration-150 active:scale-95 ${
                 item.isActive
-                  ? "text-[#1E382B] font-black"
-                  : "text-[#665E55] hover:text-[#1E382B]"
+                  ? "text-[#0F2744] font-black"
+                  : "text-[#64748B] hover:text-[#0F2744]"
               }`}
             >
               <div
                 className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
-                  item.isActive ? "bg-[#EBF3EE] text-[#1E382B]" : ""
+                  item.isActive ? "bg-[#FFF3EB] text-[#F97316]" : ""
                 }`}
               >
                 <Icon size={18} />
@@ -81,12 +80,11 @@ export function PosBottomNav({ onAbrirDrawer }: PosBottomNavProps) {
           );
         })}
 
-        {/* Botón Menú / Más para abrir el Drawer */}
         {onAbrirDrawer && (
           <button
             type="button"
             onClick={onAbrirDrawer}
-            className="flex flex-col items-center justify-center py-1 px-3 rounded-xl text-[#665E55] hover:text-[#1E382B] active:scale-95 transition cursor-pointer"
+            className="flex flex-col items-center justify-center py-1 px-3 rounded-xl text-[#64748B] hover:text-[#0F2744] active:scale-95 transition cursor-pointer"
           >
             <div className="flex h-7 w-7 items-center justify-center rounded-lg">
               <Menu size={18} />

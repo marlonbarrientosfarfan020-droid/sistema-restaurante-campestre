@@ -34,7 +34,7 @@ function minutosDesde(
     Math.floor(
       (Date.now() -
         new Date(fecha).getTime()) /
-        60000
+      60000
     )
   );
 }
@@ -116,7 +116,7 @@ function reproducirAlertaPedido() {
         oscilador.frequency.setValueAtTime(
           frecuencia,
           ahora +
-            indice * 0.16
+          indice * 0.16
         );
 
         oscilador.connect(
@@ -125,13 +125,13 @@ function reproducirAlertaPedido() {
 
         oscilador.start(
           ahora +
-            indice * 0.16
+          indice * 0.16
         );
 
         oscilador.stop(
           ahora +
-            indice * 0.16 +
-            0.22
+          indice * 0.16 +
+          0.22
         );
       }
     );
@@ -188,6 +188,9 @@ export default function PedidosMozoPage() {
 
   useEffect(() => {
     const guardado =
+      window.localStorage.getItem(
+        "smartfast_mozo_sonido"
+      ) ??
       window.localStorage.getItem(
         "chinka_mozo_sonido"
       );
@@ -267,7 +270,7 @@ export default function PedidosMozoPage() {
       }
 
       document.title =
-        `(${idsNuevos.length}) Nuevo pedido QR · Chinka Chinka`;
+        `(${idsNuevos.length}) Nuevo pedido QR · SmartFast`;
     }
 
     idsConocidosRef.current =
@@ -284,7 +287,7 @@ export default function PedidosMozoPage() {
       0
     ) {
       document.title =
-        "Pedidos QR · Chinka Chinka";
+        "Pedidos QR · SmartFast";
     }
   }, [
     nuevosIds,
@@ -299,7 +302,7 @@ export default function PedidosMozoPage() {
     );
 
     window.localStorage.setItem(
-      "chinka_mozo_sonido",
+      "smartfast_mozo_sonido",
       nuevoEstado
         ? "1"
         : "0"
@@ -339,34 +342,34 @@ export default function PedidosMozoPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 md:p-7">
+    <main className="min-h-screen bg-[#F4F7FB] p-4 md:p-7 pb-20">
       <div className="mx-auto max-w-[1500px] space-y-6">
-        <header className="rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 p-6 text-white shadow-xl md:p-8">
+        <header className="rounded-3xl bg-gradient-to-r from-[#0A1A30] via-[#0F2744] to-[#17365D] p-6 text-white shadow-xl border border-white/10 md:p-8">
           <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
             <div>
-              <p className="text-sm font-black uppercase tracking-[0.25em] text-blue-300">
-                Restaurante Chinka Chinka
+              <p className="text-xs font-black uppercase tracking-[0.22em] text-[#FDBA74]">
+                SmartFast · Autoservicio QR en Salón
               </p>
 
-              <h1 className="mt-2 flex items-center gap-3 text-3xl font-black md:text-4xl">
-                <BellRing
-                  size={38}
-                />
+              <h1 className="mt-2 flex items-center gap-3 text-2xl sm:text-3xl font-black md:text-4xl tracking-tight">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F97316] text-white shadow-md">
+                  <BellRing size={24} />
+                </span>
                 Pedidos QR
               </h1>
 
-              <p className="mt-3 text-slate-300">
-                Pedidos enviados por los clientes pendientes de confirmación.
+              <p className="mt-2.5 text-sm text-slate-300">
+                Órdenes enviadas desde la carta QR de cada mesa pendientes de validación.
               </p>
             </div>
 
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-2.5">
               <Link
                 href="/dashboard/mozo"
-                className="flex items-center gap-2 rounded-2xl bg-white/10 px-5 py-3 font-black text-white transition hover:bg-white/20 active:scale-95"
+                className="flex items-center gap-2 rounded-xl bg-white/10 border border-white/15 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white transition hover:bg-white/20 active:scale-95"
               >
                 <ArrowLeft
-                  size={19}
+                  size={17}
                 />
                 Mis Mesas
               </Link>
@@ -376,11 +379,10 @@ export default function PedidosMozoPage() {
                 onClick={
                   alternarSonido
                 }
-                className={`flex items-center gap-2 rounded-2xl px-5 py-3 font-black transition ${
-                  sonidoActivo
-                    ? "bg-emerald-500 text-white hover:bg-emerald-400"
-                    : "bg-white/10 text-white hover:bg-white/20"
-                }`}
+                className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-extrabold transition cursor-pointer ${sonidoActivo
+                  ? "bg-[#F97316] text-white hover:bg-[#EA580C] shadow-md shadow-[#F97316]/25"
+                  : "bg-white/10 border border-white/15 text-white hover:bg-white/20"
+                  }`}
                 title={
                   sonidoActivo
                     ? "Desactivar sonido"
@@ -389,11 +391,11 @@ export default function PedidosMozoPage() {
               >
                 {sonidoActivo ? (
                   <Volume2
-                    size={19}
+                    size={17}
                   />
                 ) : (
                   <VolumeX
-                    size={19}
+                    size={17}
                   />
                 )}
 
@@ -407,10 +409,10 @@ export default function PedidosMozoPage() {
                 onClick={
                   recargar
                 }
-                className="flex items-center gap-2 rounded-2xl bg-white px-5 py-3 font-black text-slate-950"
+                className="flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs sm:text-sm font-extrabold text-[#0F2744] hover:bg-slate-100 transition cursor-pointer"
               >
                 <RefreshCcw
-                  size={19}
+                  size={17}
                 />
                 Actualizar
               </button>
@@ -419,20 +421,20 @@ export default function PedidosMozoPage() {
         </header>
 
         {avisoNuevo && (
-          <section className="flex flex-col justify-between gap-4 rounded-3xl border-2 border-blue-300 bg-blue-50 px-5 py-4 shadow-sm sm:flex-row sm:items-center">
+          <section className="flex flex-col justify-between gap-4 rounded-2xl border-2 border-[#F97316]/50 bg-[#FFF7ED] px-5 py-4 shadow-sm sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">
-              <div className="rounded-2xl bg-blue-600 p-3 text-white">
+              <div className="rounded-xl bg-[#F97316] p-3 text-white shadow-sm">
                 <BellRing
-                  size={23}
+                  size={22}
                 />
               </div>
 
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-blue-600">
-                  Pedido nuevo
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-[#C2410C]">
+                  Nuevo pedido QR
                 </p>
 
-                <p className="mt-1 text-lg font-black text-slate-950">
+                <p className="mt-1 text-lg font-black text-[#0F2744]">
                   {avisoNuevo}
                 </p>
               </div>
@@ -446,9 +448,9 @@ export default function PedidosMozoPage() {
                   new Set()
                 );
                 document.title =
-                  "Pedidos QR · Chinka Chinka";
+                  "Pedidos QR · SmartFast";
               }}
-              className="rounded-2xl bg-white px-4 py-2.5 text-sm font-black text-blue-700 shadow-sm"
+              className="rounded-xl bg-white border border-[#FED7AA] px-4 py-2.5 text-xs sm:text-sm font-extrabold text-[#C2410C] shadow-2xs hover:bg-[#FFF7ED] cursor-pointer"
             >
               Marcar como visto
             </button>
@@ -457,11 +459,10 @@ export default function PedidosMozoPage() {
 
         {(mensaje || error) && (
           <div
-            className={`flex items-center gap-3 rounded-2xl border px-5 py-4 font-bold ${
-              mensaje
-                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                : "border-red-200 bg-red-50 text-red-800"
-            }`}
+            className={`flex items-center gap-3 rounded-2xl border px-5 py-4 font-bold ${mensaje
+              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+              : "border-red-200 bg-red-50 text-red-800"
+              }`}
           >
             {mensaje ? (
               <CheckCircle2
@@ -477,20 +478,20 @@ export default function PedidosMozoPage() {
           </div>
         )}
 
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-bold text-slate-500">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
                 Pendientes de confirmar
               </p>
 
               <div className="mt-1 flex items-center gap-3">
-                <p className="text-4xl font-black text-slate-950">
+                <p className="text-4xl font-black text-[#0F2744]">
                   {pedidos.length}
                 </p>
 
                 {nuevosIds.size > 0 && (
-                  <span className="animate-pulse rounded-full bg-red-600 px-3 py-1 text-xs font-black text-white">
+                  <span className="animate-pulse rounded-full bg-[#F97316] px-3 py-1 text-xs font-black text-white">
                     {nuevosIds.size} nuevo
                     {nuevosIds.size === 1
                       ? ""
@@ -500,33 +501,33 @@ export default function PedidosMozoPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl bg-blue-100 p-4 text-blue-700">
+            <div className="rounded-2xl bg-[#FFF7ED] border border-[#FED7AA] p-4 text-[#F97316]">
               <Smartphone
-                size={30}
+                size={28}
               />
             </div>
           </div>
         </section>
 
         {cargando ? (
-          <div className="flex min-h-96 items-center justify-center rounded-3xl bg-white">
+          <div className="flex min-h-96 items-center justify-center rounded-2xl border border-slate-200 bg-white">
             <LoaderCircle
-              size={45}
-              className="animate-spin text-blue-600"
+              size={42}
+              className="animate-spin text-[#F97316]"
             />
           </div>
         ) : pedidos.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-14 text-center">
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-14 text-center">
             <CheckCircle2
-              size={55}
+              size={52}
               className="mx-auto text-emerald-500"
             />
 
-            <h2 className="mt-4 text-2xl font-black text-slate-950">
+            <h2 className="mt-4 text-2xl font-black text-[#0F2744]">
               Todo atendido
             </h2>
 
-            <p className="mt-2 text-slate-500">
+            <p className="mt-2 text-sm text-slate-500">
               No hay pedidos QR pendientes de confirmación.
             </p>
           </div>
@@ -538,29 +539,28 @@ export default function PedidosMozoPage() {
                   key={
                     pedido.id
                   }
-                  className={`overflow-hidden rounded-3xl border-2 bg-white shadow-sm transition ${
-                    nuevosIds.has(
-                      pedido.id
-                    )
-                      ? "border-red-400 ring-4 ring-red-100"
-                      : "border-blue-200"
-                  }`}
+                  className={`overflow-hidden rounded-2xl border-2 bg-white shadow-sm transition ${nuevosIds.has(
+                    pedido.id
+                  )
+                    ? "border-[#F97316] ring-4 ring-[#F97316]/15"
+                    : "border-slate-200"
+                    }`}
                 >
-                  <header className="bg-blue-50 p-5">
+                  <header className="bg-[#0F2744] p-5 text-white">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-xs font-black uppercase tracking-[0.2em] text-blue-600">
+                        <p className="text-[11px] font-black uppercase tracking-[0.18em] text-[#FDBA74]">
                           Pedido QR
                         </p>
 
-                        <h2 className="mt-1 text-3xl font-black text-slate-950">
+                        <h2 className="mt-1 text-2xl sm:text-3xl font-black text-white">
                           {
                             pedido.atencion
                               .mesa.nombre
                           }
                         </h2>
 
-                        <p className="mt-1 font-bold text-slate-500">
+                        <p className="mt-1 font-bold text-xs text-slate-300 font-mono">
                           {pedido.numero}
                           {" · "}
                           {
@@ -570,14 +570,23 @@ export default function PedidosMozoPage() {
                         </p>
                       </div>
 
-                      <span className="rounded-full bg-blue-600 px-3 py-1.5 text-xs font-black text-white">
-                        NUEVO QR
+                      <span
+                        className={`rounded-full px-3 py-1 text-[11px] font-black text-white ${
+                          pedido.estado === "LISTO" || pedido.estado === "EN_ENTREGA"
+                            ? "bg-emerald-500"
+                            : pedido.estado === "PREPARANDO"
+                            ? "bg-amber-500"
+                            : "bg-[#F97316]"
+                        }`}
+                      >
+                        {pedido.estado.replaceAll("_", " ")}
                       </span>
                     </div>
 
-                    <div className="mt-4 flex items-center gap-2 text-sm font-bold text-slate-600">
+                    <div className="mt-4 flex items-center gap-2 text-xs font-bold text-slate-300">
                       <Clock3
-                        size={17}
+                        size={15}
+                        className="text-[#FDBA74]"
                       />
 
                       Hace{" "}
@@ -595,10 +604,10 @@ export default function PedidosMozoPage() {
                           key={
                             detalle.id
                           }
-                          className="flex justify-between gap-4 rounded-2xl bg-slate-50 p-4"
+                          className="flex justify-between gap-4 rounded-xl bg-[#F4F7FB] border border-slate-200/70 p-3.5"
                         >
                           <div>
-                            <p className="font-black text-slate-950">
+                            <p className="font-extrabold text-[#0F2744] text-sm">
                               {
                                 detalle.cantidad
                               }
@@ -610,7 +619,7 @@ export default function PedidosMozoPage() {
                             </p>
 
                             {detalle.observacion && (
-                              <p className="mt-1 text-xs font-bold text-amber-700">
+                              <p className="mt-1 text-xs font-bold text-[#C2410C]">
                                 {
                                   detalle.observacion
                                 }
@@ -618,7 +627,7 @@ export default function PedidosMozoPage() {
                             )}
                           </div>
 
-                          <p className="font-black">
+                          <p className="font-black text-[#0F2744] text-sm">
                             S/{" "}
                             {Number(detalle.subtotal).toFixed(
                               2
@@ -628,13 +637,13 @@ export default function PedidosMozoPage() {
                       )
                     )}
 
-                    <div className="rounded-2xl bg-slate-950 p-4 text-white">
-                      <div className="flex justify-between">
-                        <span className="font-bold text-slate-400">
+                    <div className="rounded-xl bg-[#0A1A30] p-4 text-white">
+                      <div className="flex justify-between items-center">
+                        <span className="text-xs font-bold text-slate-300">
                           Total pedido
                         </span>
 
-                        <span className="text-2xl font-black">
+                        <span className="text-2xl font-black text-[#FDBA74]">
                           S/{" "}
                           {Number(pedido.subtotal).toFixed(
                             2
@@ -642,12 +651,12 @@ export default function PedidosMozoPage() {
                         </span>
                       </div>
 
-                      <div className="mt-3 flex justify-between border-t border-white/10 pt-3 text-sm">
+                      <div className="mt-3 flex justify-between border-t border-white/10 pt-3 text-xs">
                         <span className="text-slate-400">
                           Pago previsto
                         </span>
 
-                        <span className="font-black">
+                        <span className="font-extrabold text-white">
                           {formatearPago(
                             pedido.atencion
                               .metodoPagoPrevisto
@@ -656,47 +665,55 @@ export default function PedidosMozoPage() {
                       </div>
                     </div>
 
-                    <Link
-                      href={`/dashboard/ticket/${pedido.atencion.id}`}
-                      className="flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-300 px-5 py-3 font-black text-slate-700"
-                    >
-                      <ReceiptText
-                        size={19}
-                      />
-                      Ver cuenta
-                    </Link>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Link
+                        href={`/dashboard/mozo/mesa/${pedido.atencion.mesa.id}`}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-xs sm:text-sm font-extrabold text-[#0F2744] hover:bg-slate-100 transition"
+                      >
+                        Ir a Mesa
+                      </Link>
+                      <Link
+                        href={`/dashboard/ticket/${pedido.atencion.id}`}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-xs sm:text-sm font-extrabold text-[#0F2744] hover:bg-slate-100 transition"
+                      >
+                        <ReceiptText size={16} />
+                        Ver cuenta
+                      </Link>
+                    </div>
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        confirmarPedidoConAviso(
-                          pedido.id
-                        )
-                      }
-                      disabled={
-                        procesandoId ===
-                        pedido.id
-                      }
-                      className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 py-4 font-black text-white transition hover:bg-emerald-500 disabled:opacity-50"
-                    >
-                      {procesandoId ===
-                      pedido.id ? (
-                        <>
-                          <LoaderCircle
-                            size={20}
-                            className="animate-spin"
-                          />
-                          Confirmando...
-                        </>
-                      ) : (
-                        <>
-                          <CheckCircle2
-                            size={20}
-                          />
-                          CONFIRMAR PEDIDO
-                        </>
-                      )}
-                    </button>
+                    {pedido.estado === "PENDIENTE_CONFIRMACION" ||
+                    pedido.estado === "LISTO" ||
+                    pedido.estado === "EN_ENTREGA" ? (
+                      <button
+                        type="button"
+                        onClick={() => confirmarPedidoConAviso(pedido.id)}
+                        disabled={procesandoId === pedido.id}
+                        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 py-4 font-black text-white transition hover:bg-emerald-500 disabled:opacity-50 cursor-pointer"
+                      >
+                        {procesandoId === pedido.id ? (
+                          <>
+                            <LoaderCircle size={20} className="animate-spin" />
+                            Procesando...
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle2 size={20} />
+                            {pedido.estado === "PENDIENTE_CONFIRMACION"
+                              ? "CONFIRMAR PEDIDO"
+                              : "ENTREGAR EN MESA"}
+                          </>
+                        )}
+                      </button>
+                    ) : (
+                      <div className="flex w-full items-center justify-center gap-2 rounded-2xl border border-sky-200 bg-sky-50 px-5 py-3.5 text-xs sm:text-sm font-black text-sky-800">
+                        <Clock3 size={18} />
+                        <span>
+                          {pedido.estado === "PREPARANDO"
+                            ? "Preparándose en Cocina"
+                            : "En cola de Cocina (Recibido)"}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </article>
               )

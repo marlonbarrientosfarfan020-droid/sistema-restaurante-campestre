@@ -17,6 +17,7 @@ type ApiResponse<T> = {
 };
 
 type EstadoCocina =
+  | "RECIBIDO"
   | "PREPARANDO"
   | "LISTO";
 

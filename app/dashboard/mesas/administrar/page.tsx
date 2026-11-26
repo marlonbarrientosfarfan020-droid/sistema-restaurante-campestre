@@ -437,13 +437,13 @@ export default function AdministrarMesasPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F4EA] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
+    <div className="min-h-screen bg-[#F4F7FB] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
       <div className="space-y-5">
         {/* ENCABEZADO */}
         <PosPageHeader
           title="Administración de Mesas"
           subtitle="Crea, modifica y organiza las mesas, zonas y capacidades del restaurante."
-          icon={<UtensilsCrossed size={26} />}
+          icon={<UtensilsCrossed size={24} />}
           backHref="/dashboard/mesas"
           backLabel="Volver a mesas"
           onRefresh={cargarMesas}
@@ -452,7 +452,7 @@ export default function AdministrarMesasPage() {
             <button
               type="button"
               onClick={abrirCrear}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-amber-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-sm transition hover:bg-amber-400 active:scale-95 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#F97316] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm shadow-[#F97316]/25 transition hover:bg-[#EA580C] active:scale-95 cursor-pointer"
             >
               <Plus size={16} />
               <span>Nueva mesa</span>
@@ -463,16 +463,16 @@ export default function AdministrarMesasPage() {
         {/* ESTADÍSTICAS */}
         <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
             <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
               Total mesas
             </p>
-            <p className="mt-2 text-3xl font-black text-slate-950">
+            <p className="mt-2 text-3xl font-black text-[#0F2744]">
               {totalMesas}
             </p>
           </div>
 
-          <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-4 shadow-sm">
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 shadow-2xs">
             <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">
               Activas
             </p>
@@ -481,20 +481,20 @@ export default function AdministrarMesasPage() {
             </p>
           </div>
 
-          <div className="rounded-3xl border border-blue-200 bg-blue-50 p-4 shadow-sm">
-            <p className="text-xs font-bold uppercase tracking-wide text-blue-700">
+          <div className="rounded-2xl border border-sky-200 bg-sky-50/80 p-4 shadow-2xs">
+            <p className="text-xs font-bold uppercase tracking-wide text-sky-700">
               Libres
             </p>
-            <p className="mt-2 text-3xl font-black text-blue-700">
+            <p className="mt-2 text-3xl font-black text-sky-700">
               {mesasLibres}
             </p>
           </div>
 
-          <div className="rounded-3xl border border-orange-200 bg-orange-50 p-4 shadow-sm">
-            <p className="text-xs font-bold uppercase tracking-wide text-orange-700">
+          <div className="rounded-2xl border border-[#FED7AA] bg-[#FFF7ED] p-4 shadow-2xs">
+            <p className="text-xs font-bold uppercase tracking-wide text-[#C2410C]">
               Ocupadas
             </p>
-            <p className="mt-2 text-3xl font-black text-orange-700">
+            <p className="mt-2 text-3xl font-black text-[#C2410C]">
               {mesasOcupadas}
             </p>
           </div>
@@ -502,7 +502,7 @@ export default function AdministrarMesasPage() {
         </section>
 
         {/* FILTROS */}
-        <section className="mt-5 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+        <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
           <div className="grid gap-3 lg:grid-cols-[1fr_240px_auto]">
 
             <div className="relative">
@@ -519,7 +519,7 @@ export default function AdministrarMesasPage() {
                   )
                 }
                 placeholder="Buscar mesa..."
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm font-semibold outline-none transition focus:border-amber-400 focus:bg-white"
+                className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-3 pl-11 pr-4 text-sm font-semibold text-[#0F2744] outline-none transition focus:border-[#0F2744] focus:bg-white"
               />
             </div>
 
@@ -530,7 +530,7 @@ export default function AdministrarMesasPage() {
                   event.target.value
                 )
               }
-              className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold outline-none focus:border-amber-400"
+              className="rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-sm font-bold text-[#0F2744] outline-none focus:border-[#0F2744]"
             >
               <option value="TODAS">
                 Todas las zonas
@@ -551,10 +551,10 @@ export default function AdministrarMesasPage() {
             <button
               type="button"
               onClick={cargarMesas}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-950 px-5 py-3 font-bold text-white transition hover:bg-slate-800"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F2744] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#17365D] cursor-pointer"
             >
               <RefreshCw
-                size={18}
+                size={17}
               />
               Actualizar
             </button>
@@ -564,23 +564,23 @@ export default function AdministrarMesasPage() {
 
         {/* MENSAJE */}
         {mensaje && (
-          <div className="mt-4 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-bold text-blue-700">
+          <div className="mt-4 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-bold text-sky-800">
             {mensaje}
           </div>
         )}
 
         {/* ERROR */}
         {error && (
-          <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">
+          <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700">
             {error}
           </div>
         )}
 
         {/* CARGANDO */}
         {cargando ? (
-          <section className="mt-5 rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+          <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-2xs">
             <RefreshCw
-              className="mx-auto animate-spin text-amber-500"
+              className="mx-auto animate-spin text-[#F97316]"
               size={32}
             />
 
@@ -589,13 +589,13 @@ export default function AdministrarMesasPage() {
             </p>
           </section>
         ) : mesasFiltradas.length === 0 ? (
-          <section className="mt-5 rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
+          <section className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
             <UtensilsCrossed
               className="mx-auto text-slate-300"
               size={42}
             />
 
-            <h2 className="mt-4 text-xl font-black text-slate-900">
+            <h2 className="mt-4 text-xl font-black text-[#0F2744]">
               No encontramos mesas
             </h2>
 
@@ -611,10 +611,10 @@ export default function AdministrarMesasPage() {
               (mesa) => (
                 <article
                   key={mesa.id}
-                  className={`overflow-hidden rounded-3xl border bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg ${
+                  className={`overflow-hidden rounded-2xl border bg-white shadow-2xs transition hover:-translate-y-0.5 hover:shadow-md ${
                     mesa.activa
                       ? "border-slate-200"
-                      : "border-red-200 opacity-70"
+                      : "border-rose-200 opacity-75"
                   }`}
                 >
 
@@ -624,7 +624,7 @@ export default function AdministrarMesasPage() {
 
                       <div className="flex items-center gap-3">
 
-                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-950 text-xl font-black text-white">
+                        <div className="flex h-13 w-13 items-center justify-center rounded-xl bg-[#0F2744] text-xl font-black text-white shadow-xs">
                           {String(
                             mesa.numero
                           ).padStart(
@@ -634,11 +634,11 @@ export default function AdministrarMesasPage() {
                         </div>
 
                         <div>
-                          <h2 className="font-black text-slate-950">
+                          <h2 className="font-black text-[#0F2744]">
                             {mesa.nombre}
                           </h2>
 
-                          <p className="mt-1 text-xs font-semibold text-slate-500">
+                          <p className="mt-0.5 text-xs font-semibold text-slate-500">
                             {mesa.zona.nombre}
                           </p>
                         </div>
@@ -646,10 +646,10 @@ export default function AdministrarMesasPage() {
                       </div>
 
                       <span
-                        className={`rounded-full border px-2.5 py-1 text-[11px] font-black ${
+                        className={`rounded-full border px-2.5 py-1 text-[10px] font-black ${
                           mesa.activa
                             ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                            : "border-red-200 bg-red-50 text-red-700"
+                            : "border-rose-200 bg-rose-50 text-rose-700"
                         }`}
                       >
                         {mesa.activa
@@ -661,10 +661,10 @@ export default function AdministrarMesasPage() {
 
                     <div className="mt-5 grid grid-cols-2 gap-3">
 
-                      <div className="rounded-2xl bg-slate-50 p-3">
+                      <div className="rounded-xl bg-[#F4F7FB] border border-slate-100 p-3">
                         <div className="flex items-center gap-2 text-slate-500">
                           <Users
-                            size={17}
+                            size={16}
                           />
 
                           <span className="text-xs font-bold">
@@ -672,20 +672,20 @@ export default function AdministrarMesasPage() {
                           </span>
                         </div>
 
-                        <p className="mt-1 text-lg font-black text-slate-950">
+                        <p className="mt-1 text-base font-black text-[#0F2744]">
                           {mesa.capacidad}
                           {" "}
                           personas
                         </p>
                       </div>
 
-                      <div className="rounded-2xl bg-slate-50 p-3">
+                      <div className="rounded-xl bg-[#F4F7FB] border border-slate-100 p-3">
                         <p className="text-xs font-bold text-slate-500">
                           Estado
                         </p>
 
                         <span
-                          className={`mt-2 inline-flex rounded-full border px-2 py-1 text-[10px] font-black ${claseEstado(
+                          className={`mt-2 inline-flex rounded-full border px-2 py-0.5 text-[10px] font-black ${claseEstado(
                             mesa.estado
                           )}`}
                         >
@@ -698,12 +698,12 @@ export default function AdministrarMesasPage() {
 
                     </div>
 
-                    <div className="mt-3 rounded-2xl border border-slate-100 bg-slate-50 px-3 py-2">
+                    <div className="mt-3 rounded-xl border border-slate-100 bg-[#F8FAFC] px-3 py-2">
                       <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
                         Código QR
                       </p>
 
-                      <p className="mt-1 truncate text-xs font-bold text-slate-600">
+                      <p className="mt-1 truncate text-xs font-bold font-mono text-slate-600">
                         {mesa.qrCode}
                       </p>
                     </div>
@@ -717,7 +717,7 @@ export default function AdministrarMesasPage() {
                             mesa
                           )
                         }
-                        className="inline-flex items-center justify-center gap-1 rounded-xl bg-slate-100 px-3 py-2.5 text-xs font-black text-slate-700 transition hover:bg-slate-200"
+                        className="inline-flex items-center justify-center gap-1 rounded-xl bg-slate-100 px-3 py-2.5 text-xs font-extrabold text-[#0F2744] transition hover:bg-slate-200 cursor-pointer"
                       >
                         <Edit3
                           size={15}
@@ -732,7 +732,7 @@ export default function AdministrarMesasPage() {
                             mesa
                           )
                         }
-                        className="inline-flex items-center justify-center gap-1 rounded-xl bg-blue-50 px-3 py-2.5 text-xs font-black text-blue-700 transition hover:bg-blue-100"
+                        className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#FFF7ED] border border-[#FED7AA] px-3 py-2.5 text-xs font-extrabold text-[#C2410C] transition hover:bg-[#FFEDD5] cursor-pointer"
                       >
                         <QrCode
                           size={15}
@@ -747,9 +747,9 @@ export default function AdministrarMesasPage() {
                             mesa
                           )
                         }
-                        className={`inline-flex items-center justify-center gap-1 rounded-xl px-3 py-2.5 text-xs font-black transition ${
+                        className={`inline-flex items-center justify-center gap-1 rounded-xl px-3 py-2.5 text-xs font-extrabold transition cursor-pointer ${
                           mesa.activa
-                            ? "bg-red-50 text-red-700 hover:bg-red-100"
+                            ? "bg-rose-50 text-rose-700 hover:bg-rose-100"
                             : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
                         }`}
                       >
@@ -776,20 +776,20 @@ export default function AdministrarMesasPage() {
 
       {/* MODAL */}
       {modalAbierto && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-5">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#0A1A30]/70 p-0 backdrop-blur-sm sm:items-center sm:p-5">
 
-          <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:max-w-xl sm:rounded-3xl">
+          <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-white shadow-2xl border border-slate-200 sm:max-w-xl sm:rounded-3xl">
 
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-5 py-4">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-[#0F2744] text-white px-5 py-4">
 
               <div>
-                <p className="text-xs font-black uppercase tracking-wider text-amber-500">
+                <p className="text-xs font-black uppercase tracking-wider text-[#FDBA74]">
                   {editando
                     ? "Editar mesa"
                     : "Nueva mesa"}
                 </p>
 
-                <h2 className="text-xl font-black text-slate-950">
+                <h2 className="text-xl font-black text-white">
                   {editando
                     ? editando.nombre
                     : "Crear mesa"}
@@ -801,7 +801,7 @@ export default function AdministrarMesasPage() {
                 onClick={
                   cerrarModal
                 }
-                className="rounded-xl bg-slate-100 p-2 text-slate-600 hover:bg-slate-200"
+                className="rounded-xl bg-white/10 p-2 text-slate-200 hover:bg-white/20 cursor-pointer"
               >
                 <X size={20} />
               </button>
@@ -981,7 +981,7 @@ export default function AdministrarMesasPage() {
                   disabled={
                     guardando
                   }
-                  className="rounded-2xl bg-slate-100 px-5 py-3 font-black text-slate-700 hover:bg-slate-200 disabled:opacity-50"
+                  className="rounded-xl border border-slate-200 bg-[#F8FAFC] px-5 py-3 font-extrabold text-[#0F2744] hover:bg-slate-100 disabled:opacity-50 cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -991,7 +991,7 @@ export default function AdministrarMesasPage() {
                   disabled={
                     guardando
                   }
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-amber-500 px-6 py-3 font-black text-slate-950 hover:bg-amber-400 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#F97316] px-6 py-3 font-black text-white shadow-md shadow-[#F97316]/25 hover:bg-[#EA580C] disabled:opacity-50 cursor-pointer"
                 >
                   {guardando ? (
                     <>

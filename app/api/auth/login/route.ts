@@ -16,33 +16,56 @@ import {
 
 export const runtime = "nodejs";
 
+const JSON_HEADERS = {
+  "Cache-Control": "no-store",
+  "Content-Type": "application/json; charset=utf-8",
+};
+
+function jsonError(message: string, status: number) {
+  return NextResponse.json(
+    {
+      success: false,
+      message,
+    },
+    {
+      status,
+      headers: JSON_HEADERS,
+    }
+  );
+}
+
 export async function POST(
   request: NextRequest
 ) {
   try {
-    const body = await request.json();
+    let body: Record<string, unknown>;
+    try {
+      body = (await request.json()) as Record<string, unknown>;
+    } catch {
+      return jsonError(
+        "Solicitud inválida. Envía los datos en formato JSON.",
+        400
+      );
+    }
 
-    const identificador =
-      typeof body.identificador === "string"
-        ? body.identificador.trim().toLowerCase()
-        : "";
+    const rawIdentificador =
+      typeof body?.identificador === "string"
+        ? body.identificador
+        : typeof body?.correo === "string"
+          ? body.correo
+          : typeof body?.email === "string"
+            ? body.email
+            : "";
+
+    const identificador = rawIdentificador.trim().toLowerCase();
 
     const password =
-      typeof body.password === "string"
+      typeof body?.password === "string"
         ? body.password
         : "";
 
     if (!identificador || !password) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            "Ingresa tu correo y contraseña.",
-        },
-        {
-          status: 400,
-        }
-      );
+      return jsonError("Ingresa tu correo o usuario y contraseña.", 400);
     }
 
     const usuario =
@@ -76,15 +99,9 @@ export async function POST(
       });
 
     if (!usuario || !usuario.activo) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            "Credenciales incorrectas o usuario inactivo.",
-        },
-        {
-          status: 401,
-        }
+      return jsonError(
+        "Credenciales incorrectas o usuario inactivo.",
+        401
       );
     }
 
@@ -94,19 +111,10 @@ export async function POST(
     );
 
     if (!verificacion.valido) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            "Credenciales incorrectas.",
-        },
-        {
-          status: 401,
-        }
-      );
+      return jsonError("Credenciales incorrectas.", 401);
     }
 
-    // Migra automáticamente contraseñas antiguas en texto plano.
+    // Migra automáticamente contraseñas antiguas en texto plano sin exponerlas.
     if (verificacion.legado) {
       await prisma.usuario.update({
         where: {
@@ -131,33 +139,42 @@ export async function POST(
     const redirectTo =
       rutaInicialPorRol(usuario.rol);
 
-    const response = NextResponse.json({
-      success: true,
-      message: "Bienvenido a Chinka Chinka.",
-      data: {
-        usuario: {
-          id: usuario.id,
-          nombres: usuario.nombres,
-          apellidos: usuario.apellidos,
-          correo: usuario.correo,
-          rol: usuario.rol,
-          sucursalId: usuario.sucursalId,
-          sucursal:
-            usuario.sucursal.nombre,
-          empresa:
-            usuario.sucursal.empresa.nombre,
+    const proto =
+      request.headers.get("x-forwarded-proto") ??
+      request.nextUrl.protocol.replace(":", "");
+    const isHttps = proto === "https";
+
+    const response = NextResponse.json(
+      {
+        success: true,
+        message: "Bienvenido a SmartFast.",
+        data: {
+          usuario: {
+            id: usuario.id,
+            nombres: usuario.nombres,
+            apellidos: usuario.apellidos,
+            correo: usuario.correo,
+            rol: usuario.rol,
+            sucursalId: usuario.sucursalId,
+            sucursal:
+              usuario.sucursal.nombre,
+            empresa:
+              usuario.sucursal.empresa.nombre,
+          },
+          redirectTo,
         },
-        redirectTo,
       },
-    });
+      {
+        status: 200,
+        headers: JSON_HEADERS,
+      }
+    );
 
     response.cookies.set({
       name: SESSION_COOKIE,
       value: token,
       httpOnly: true,
-      secure:
-        process.env.NODE_ENV ===
-        "production",
+      secure: isHttps,
       sameSite: "lax",
       path: "/",
       maxAge: 60 * 60 * 12,
@@ -165,17 +182,15 @@ export async function POST(
 
     return response;
   } catch (error) {
-    console.error("Error login:", error);
+    console.error("Error login:", error instanceof Error ? error.message : "Error desconocido");
 
-    return NextResponse.json(
-      {
-        success: false,
-        message:
-          "No se pudo iniciar sesión.",
-      },
-      {
-        status: 500,
-      }
+    return jsonError(
+      "No se pudo completar la autenticación en el servidor. Verifica la conexión con la base de datos.",
+      500
     );
   }
+}
+
+export async function GET() {
+  return jsonError("Método no permitido. Utiliza POST /api/auth/login.", 405);
 }

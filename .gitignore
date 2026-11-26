@@ -20,18 +20,38 @@
 # production
 /build
 
-# misc
+# misc & keys
 .DS_Store
 *.pem
+*.key
+*.p12
+*.pfx
 
-# debug
+# debug & logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+*.log
+
+# temp & PostgreSQL backups (keep prisma/migrations/*.sql)
+*.tmp
+*.temp
+*.swp
+*.dump
+*.bak
+*.pgdump
+/*.sql
+/backups/
 
 # env files (can opt-in for committing if needed)
+.env
+.env.local
+.env.production
 .env*
+
+# local user uploads
+/public/uploads/
 
 # vercel
 .vercel
@@ -41,8 +61,6 @@ yarn-error.log*
 next-env.d.ts
 
 /app/generated/prisma
-
-.vercel
 
 # AI editor files
 .agents/

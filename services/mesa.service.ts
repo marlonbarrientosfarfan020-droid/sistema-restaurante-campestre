@@ -182,6 +182,16 @@ export class MesaService {
         );
       }
 
+      if (
+        error instanceof Error &&
+        error.message === "MESA_EN_LIMPIEZA"
+      ) {
+        throw new AppError(
+          "La mesa se encuentra temporalmente en limpieza.",
+          409
+        );
+      }
+
       throw error;
     }
   }

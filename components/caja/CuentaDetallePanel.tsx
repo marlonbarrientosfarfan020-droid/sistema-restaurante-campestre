@@ -16,10 +16,10 @@ export function CuentaDetallePanel({ cuenta }: CuentaDetallePanelProps) {
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-col justify-between gap-5 md:flex-row md:items-start">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-emerald-600">
+            <p className="text-xs font-black uppercase tracking-[0.2em] text-[#F97316]">
               Cuenta seleccionada
             </p>
-            <h2 className="mt-1 text-4xl font-black text-slate-950">
+            <h2 className="mt-1 text-3xl sm:text-4xl font-black text-[#0F2744]">
               {cuenta.mesa.nombre}
             </h2>
             <p className="mt-2 text-slate-500">
@@ -27,31 +27,31 @@ export function CuentaDetallePanel({ cuenta }: CuentaDetallePanelProps) {
             </p>
           </div>
 
-          <div className="rounded-3xl bg-slate-950 px-6 py-5 text-white">
-            <p className="text-sm font-bold text-slate-400">Saldo pendiente</p>
-            <p className="mt-1 text-4xl font-black">
+          <div className="rounded-2xl bg-[#0F2744] px-6 py-5 text-white shadow-sm">
+            <p className="text-sm font-bold text-slate-300">Saldo pendiente</p>
+            <p className="mt-1 text-3xl sm:text-4xl font-black text-[#FDBA74]">
               {formatearMoneda(saldoPendiente)}
             </p>
           </div>
         </div>
       </div>
 
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
-        <h3 className="text-xl font-black text-slate-950">Detalle de consumo</h3>
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs md:p-6">
+        <h3 className="text-xl font-black text-[#0F2744]">Detalle de consumo</h3>
 
         <div className="mt-5 space-y-5">
           {cuenta.pedidos.map((pedido) => (
             <article key={pedido.id} className="rounded-2xl border border-slate-200 overflow-hidden">
-              <header className="flex items-center justify-between bg-slate-50 px-4 py-3 border-b border-slate-200">
+              <header className="flex items-center justify-between bg-[#F4F7FB] px-4 py-3 border-b border-slate-200">
                 <div>
-                  <p className="text-xs font-black uppercase text-amber-600">
+                  <p className="text-xs font-black uppercase text-[#F97316]">
                     {pedido.numero}
                   </p>
                   <p className="text-xs font-bold text-slate-500">
                     Estado: {pedido.estado} · Hora: {formatearHora(pedido.fechaPedido)}
                   </p>
                 </div>
-                <p className="font-black text-slate-950">
+                <p className="font-black text-[#0F2744]">
                   {formatearMoneda(pedido.subtotal)}
                 </p>
               </header>
@@ -62,16 +62,16 @@ export function CuentaDetallePanel({ cuenta }: CuentaDetallePanelProps) {
                     key={detalle.id}
                     className="grid grid-cols-[45px_1fr_auto] gap-3 p-4 items-center"
                   >
-                    <span className="font-black text-slate-900">{detalle.cantidad}×</span>
+                    <span className="font-black text-[#0F2744]">{detalle.cantidad}×</span>
                     <div>
-                      <p className="font-bold text-slate-900">{detalle.producto.nombre}</p>
+                      <p className="font-bold text-[#0F2744]">{detalle.producto.nombre}</p>
                       {detalle.observacion && (
-                        <p className="text-xs text-amber-600 mt-0.5">
+                        <p className="text-xs text-[#C2410C] mt-0.5">
                           Obs: {detalle.observacion}
                         </p>
                       )}
                     </div>
-                    <p className="font-bold text-slate-900">
+                    <p className="font-bold text-[#0F2744]">
                       {formatearMoneda(detalle.subtotal)}
                     </p>
                   </div>

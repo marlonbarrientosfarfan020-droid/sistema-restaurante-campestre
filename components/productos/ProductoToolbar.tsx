@@ -31,8 +31,8 @@ export default function ProductoToolbar({
   onRecargar,
 }: Props) {
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="grid gap-4 lg:grid-cols-[1fr_260px_auto]">
+    <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xs">
+      <div className="grid gap-3.5 lg:grid-cols-[1fr_260px_auto]">
         <div className="relative">
           <Search
             size={19}
@@ -45,7 +45,7 @@ export default function ProductoToolbar({
               onCambiarBusqueda(evento.target.value)
             }
             placeholder="Buscar plato por nombre, código o descripción..."
-            className="w-full rounded-2xl border border-slate-300 py-3.5 pl-11 pr-4 text-slate-900 outline-none transition focus:border-amber-500 focus:ring-4 focus:ring-amber-100"
+            className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-3 pl-11 pr-4 text-sm text-[#0F2744] outline-none transition focus:border-[#0F2744] focus:bg-white"
           />
         </div>
 
@@ -54,7 +54,7 @@ export default function ProductoToolbar({
           onChange={(evento) =>
             onCambiarCategoria(evento.target.value)
           }
-          className="rounded-2xl border border-slate-300 bg-white px-4 py-3.5 font-bold text-slate-700 outline-none transition focus:border-amber-500 focus:ring-4 focus:ring-amber-100"
+          className="rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-sm font-bold text-[#0F2744] outline-none transition focus:border-[#0F2744] focus:bg-white"
         >
           <option value="">Todas las categorías</option>
 
@@ -68,26 +68,26 @@ export default function ProductoToolbar({
           ))}
         </select>
 
-        <div className="flex gap-3">
+        <div className="flex gap-2.5">
           <button
             type="button"
             onClick={onRecargar}
             disabled={cargando}
-            className="flex items-center justify-center rounded-2xl border border-slate-300 bg-white px-4 py-3.5 font-bold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
+            className="flex items-center justify-center rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 font-bold text-[#0F2744] transition hover:bg-slate-100 disabled:opacity-50 cursor-pointer"
             title="Actualizar productos"
           >
             <RefreshCcw
-              size={20}
-              className={cargando ? "animate-spin" : ""}
+              size={18}
+              className={cargando ? "animate-spin text-[#F97316]" : ""}
             />
           </button>
 
           <button
             type="button"
             onClick={onNuevo}
-            className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-amber-500 px-5 py-3.5 font-black text-slate-950 transition hover:bg-amber-400"
+            className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#F97316] px-5 py-3 text-sm font-black text-white shadow-sm shadow-[#F97316]/25 transition hover:bg-[#EA580C] cursor-pointer"
           >
-            <Plus size={20} />
+            <Plus size={18} />
             Nuevo producto
           </button>
         </div>

@@ -7,391 +7,170 @@ import { prisma } from "@/lib/prisma";
 
 type CrearNotaVentaRepositorio = {
   atencionId: string;
-
+  sucursalId?: string;
+  emitidoPorId?: string;
   clienteDocumento?: string;
   clienteNombre?: string;
   clienteDireccion?: string;
 };
 
 export class ComprobanteRepository {
-  async obtenerAtencionParaNotaVenta(
-    atencionId: string
-  ) {
-    return prisma.atencion.findUnique({
-      where: {
-        id: atencionId,
-      },
+  async crearNotaVenta(datos: CrearNotaVentaRepositorio) {
+    return prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "Atencion" WHERE "id" = ${datos.atencionId} FOR UPDATE`;
 
-      include: {
-        sucursal: {
-          select: {
-            id: true,
-            nombre: true,
-
-            empresa: {
-              select: {
-                id: true,
-                nombre: true,
-                ruc: true,
-                direccion: true,
-                telefono: true,
-                correo: true,
-                logoUrl: true,
-              },
-            },
+      const atencion = await tx.atencion.findUnique({
+        where: { id: datos.atencionId },
+        select: {
+          id: true,
+          sucursalId: true,
+          estado: true,
+          subtotal: true,
+          descuento: true,
+          total: true,
+          pagos: {
+            select: { monto: true },
+          },
+          comprobantes: {
+            where: { tipo: TipoComprobante.NOTA_VENTA },
+            select: { id: true, numero: true },
           },
         },
+      });
 
-        mesa: {
-          select: {
-            id: true,
-            numero: true,
-            nombre: true,
+      if (
+        !atencion ||
+        (datos.sucursalId && atencion.sucursalId !== datos.sucursalId)
+      ) {
+        throw new Error("ATENCION_NO_EXISTE");
+      }
 
-            zona: {
-              select: {
-                id: true,
-                nombre: true,
-              },
-            },
-          },
+      const estadosValidosNotaVenta: EstadoAtencion[] = [
+        EstadoAtencion.PAGADA,
+        EstadoAtencion.CERRADA,
+      ];
+
+      const totalPagado =
+        Math.round(
+          atencion.pagos.reduce((acc, p) => acc + Number(p.monto), 0) * 100
+        ) / 100;
+
+      if (
+        !estadosValidosNotaVenta.includes(atencion.estado) ||
+        totalPagado < Math.round(Number(atencion.total) * 100) / 100
+      ) {
+        throw new Error("ATENCION_NO_PAGADA");
+      }
+
+      if (atencion.comprobantes.length > 0) {
+        throw new Error(
+          `NOTA_VENTA_YA_EXISTE|${atencion.comprobantes[0].numero}`
+        );
+      }
+
+      await tx.$queryRaw`SELECT "id" FROM "Sucursal" WHERE "id" = ${atencion.sucursalId} FOR UPDATE`;
+
+      const serie = "NV01";
+      const ultima = await tx.comprobante.findFirst({
+        where: {
+          sucursalId: atencion.sucursalId,
+          tipo: TipoComprobante.NOTA_VENTA,
+          serie,
         },
+        orderBy: { correlativo: "desc" },
+        select: { correlativo: true },
+      });
 
-        pedidos: {
-          where: {
-            estado: {
-              not: "ANULADO",
-            },
-          },
+      const correlativo = (ultima?.correlativo ?? 0) + 1;
+      const numero = `${serie}-${String(correlativo).padStart(8, "0")}`;
 
-          include: {
-            detalles: {
-              where: {
-                estado: {
-                  not: "ANULADO",
-                },
-              },
-
-              include: {
-                producto: {
-                  select: {
-                    id: true,
-                    codigo: true,
-                    nombre: true,
-                  },
-                },
-              },
-
-              orderBy: {
-                createdAt: "asc",
-              },
-            },
-          },
-
-          orderBy: {
-            fechaPedido: "asc",
-          },
+      return tx.comprobante.create({
+        data: {
+          sucursalId: atencion.sucursalId,
+          atencionId: atencion.id,
+          emitidoPorId: datos.emitidoPorId,
+          tipo: TipoComprobante.NOTA_VENTA,
+          serie,
+          correlativo,
+          numero,
+          clienteDocumento: datos.clienteDocumento,
+          clienteNombre: datos.clienteNombre || "Cliente General",
+          clienteDireccion: datos.clienteDireccion,
+          subtotal: atencion.total,
+          igv: 0,
+          total: atencion.total,
+          emitido: true,
         },
-
-        pagos: {
-          orderBy: {
-            fechaPago: "asc",
-          },
-        },
-
-        comprobantes: {
-          where: {
-            tipo:
-              TipoComprobante.NOTA_VENTA,
-          },
-
-          select: {
-            id: true,
-            numero: true,
-            tipo: true,
-          },
-        },
-      },
-    });
-  }
-
-  obtenerUltimaNotaVenta(
-    sucursalId: string,
-    serie: string
-  ) {
-    return prisma.comprobante.findFirst({
-      where: {
-        sucursalId,
-        tipo:
-          TipoComprobante.NOTA_VENTA,
-        serie,
-      },
-
-      orderBy: {
-        correlativo: "desc",
-      },
-
-      select: {
-        id: true,
-        correlativo: true,
-        numero: true,
-      },
-    });
-  }
-
-  async crearNotaVenta(
-    datos: CrearNotaVentaRepositorio
-  ) {
-    return prisma.$transaction(
-      async (tx) => {
-        const atencion =
-          await tx.atencion.findUnique({
-            where: {
-              id: datos.atencionId,
-            },
-
+        include: {
+          sucursal: {
             select: {
               id: true,
-              sucursalId: true,
-              estado: true,
-              subtotal: true,
-              descuento: true,
-              total: true,
-
-              comprobantes: {
-                where: {
-                  tipo:
-                    TipoComprobante.NOTA_VENTA,
+              nombre: true,
+              empresa: {
+                select: {
+                  id: true,
+                  nombre: true,
+                  ruc: true,
+                  direccion: true,
+                  telefono: true,
+                  correo: true,
+                  logoUrl: true,
                 },
-
+              },
+            },
+          },
+          atencion: {
+            include: {
+              mesa: {
                 select: {
                   id: true,
                   numero: true,
-                },
-              },
-            },
-          });
-
-        if (!atencion) {
-          throw new Error(
-            "ATENCION_NO_EXISTE"
-          );
-        }
-
-        const estadosValidosNotaVenta: EstadoAtencion[] = [
-          EstadoAtencion.PAGADA,
-          EstadoAtencion.CERRADA,
-        ];
-
-        if (
-          !estadosValidosNotaVenta.includes(
-            atencion.estado
-          )
-        ) {
-          throw new Error(
-            "ATENCION_NO_PAGADA"
-          );
-        }
-
-        if (
-          atencion.comprobantes.length >
-          0
-        ) {
-          throw new Error(
-            `NOTA_VENTA_YA_EXISTE|${atencion.comprobantes[0].numero}`
-          );
-        }
-
-        const serie =
-          "NV01";
-
-        /*
-         * Buscamos el último correlativo
-         * dentro de la transacción.
-         */
-        const ultima =
-          await tx.comprobante.findFirst({
-            where: {
-              sucursalId:
-                atencion.sucursalId,
-
-              tipo:
-                TipoComprobante.NOTA_VENTA,
-
-              serie,
-            },
-
-            orderBy: {
-              correlativo:
-                "desc",
-            },
-
-            select: {
-              correlativo:
-                true,
-            },
-          });
-
-        const correlativo =
-          (ultima?.correlativo ??
-            0) + 1;
-
-        const numero =
-          `${serie}-${String(
-            correlativo
-          ).padStart(
-            8,
-            "0"
-          )}`;
-
-        /*
-         * Nota de venta interna:
-         * no calculamos IGV separado.
-         */
-        return tx.comprobante.create({
-          data: {
-            sucursalId:
-              atencion.sucursalId,
-
-            atencionId:
-              atencion.id,
-
-            tipo:
-              TipoComprobante.NOTA_VENTA,
-
-            serie,
-
-            correlativo,
-
-            numero,
-
-            clienteDocumento:
-              datos.clienteDocumento,
-
-            clienteNombre:
-              datos.clienteNombre,
-
-            clienteDireccion:
-              datos.clienteDireccion,
-
-            subtotal:
-              atencion.subtotal,
-
-            igv:
-              0,
-
-            total:
-              atencion.total,
-
-            emitido:
-              true,
-          },
-
-          include: {
-            sucursal: {
-              select: {
-                id: true,
-                nombre: true,
-
-                empresa: {
-                  select: {
-                    id: true,
-                    nombre: true,
-                    ruc: true,
-                    direccion: true,
-                    telefono: true,
-                    correo: true,
-                    logoUrl: true,
+                  nombre: true,
+                  zona: {
+                    select: {
+                      id: true,
+                      nombre: true,
+                    },
                   },
                 },
               },
-            },
-
-            atencion: {
-              include: {
-                mesa: {
-                  select: {
-                    id: true,
-                    numero: true,
-                    nombre: true,
-
-                    zona: {
-                      select: {
-                        id: true,
-                        nombre: true,
+              pedidos: {
+                where: { estado: { not: "ANULADO" } },
+                include: {
+                  detalles: {
+                    where: { estado: { not: "ANULADO" } },
+                    include: {
+                      producto: {
+                        select: { id: true, codigo: true, nombre: true },
                       },
                     },
+                    orderBy: { createdAt: "asc" },
                   },
                 },
-
-                pedidos: {
-                  where: {
-                    estado: {
-                      not:
-                        "ANULADO",
-                    },
-                  },
-
-                  include: {
-                    detalles: {
-                      where: {
-                        estado: {
-                          not:
-                            "ANULADO",
-                        },
-                      },
-
-                      include: {
-                        producto: {
-                          select: {
-                            id: true,
-                            codigo: true,
-                            nombre: true,
-                          },
-                        },
-                      },
-
-                      orderBy: {
-                        createdAt:
-                          "asc",
-                      },
-                    },
-                  },
-
-                  orderBy: {
-                    fechaPedido:
-                      "asc",
-                  },
-                },
-
-                pagos: {
-                  orderBy: {
-                    fechaPago:
-                      "asc",
-                  },
-                },
+                orderBy: { fechaPedido: "asc" },
+              },
+              pagos: {
+                orderBy: { fechaPago: "asc" },
               },
             },
           },
-        });
-      }
-    );
+        },
+      });
+    });
   }
 
-  listarNotasVenta() {
+  listarNotasVenta(sucursalId?: string, tipo?: TipoComprobante) {
     return prisma.comprobante.findMany({
       where: {
-        tipo:
-          TipoComprobante.NOTA_VENTA,
+        ...(sucursalId ? { sucursalId } : {}),
+        ...(tipo ? { tipo } : {}),
         emitido: true,
       },
-
       include: {
         sucursal: {
           select: {
             id: true,
             nombre: true,
-
             empresa: {
               select: {
                 id: true,
@@ -401,19 +180,16 @@ export class ComprobanteRepository {
             },
           },
         },
-
         atencion: {
           select: {
             id: true,
             codigo: true,
             fechaPago: true,
-
             mesa: {
               select: {
                 id: true,
                 numero: true,
                 nombre: true,
-
                 zona: {
                   select: {
                     nombre: true,
@@ -424,30 +200,23 @@ export class ComprobanteRepository {
           },
         },
       },
-
       orderBy: {
         fechaEmision: "desc",
       },
     });
   }
 
-  obtenerNotaVenta(
-    id: string
-  ) {
+  obtenerNotaVenta(id: string, sucursalId?: string) {
     return prisma.comprobante.findFirst({
       where: {
         id,
-
-        tipo:
-          TipoComprobante.NOTA_VENTA,
+        ...(sucursalId ? { sucursalId } : {}),
       },
-
       include: {
         sucursal: {
           select: {
             id: true,
             nombre: true,
-
             empresa: {
               select: {
                 id: true,
@@ -461,7 +230,6 @@ export class ComprobanteRepository {
             },
           },
         },
-
         atencion: {
           include: {
             mesa: {
@@ -469,7 +237,6 @@ export class ComprobanteRepository {
                 id: true,
                 numero: true,
                 nombre: true,
-
                 zona: {
                   select: {
                     id: true,
@@ -478,51 +245,23 @@ export class ComprobanteRepository {
                 },
               },
             },
-
             pedidos: {
-              where: {
-                estado: {
-                  not: "ANULADO",
-                },
-              },
-
+              where: { estado: { not: "ANULADO" } },
               include: {
                 detalles: {
-                  where: {
-                    estado: {
-                      not:
-                        "ANULADO",
-                    },
-                  },
-
+                  where: { estado: { not: "ANULADO" } },
                   include: {
                     producto: {
-                      select: {
-                        id: true,
-                        codigo: true,
-                        nombre: true,
-                      },
+                      select: { id: true, codigo: true, nombre: true },
                     },
                   },
-
-                  orderBy: {
-                    createdAt:
-                      "asc",
-                  },
+                  orderBy: { createdAt: "asc" },
                 },
               },
-
-              orderBy: {
-                fechaPedido:
-                  "asc",
-              },
+              orderBy: { fechaPedido: "asc" },
             },
-
             pagos: {
-              orderBy: {
-                fechaPago:
-                  "asc",
-              },
+              orderBy: { fechaPago: "asc" },
             },
           },
         },
@@ -531,5 +270,4 @@ export class ComprobanteRepository {
   }
 }
 
-export const comprobanteRepository =
-  new ComprobanteRepository();
+export const comprobanteRepository = new ComprobanteRepository();

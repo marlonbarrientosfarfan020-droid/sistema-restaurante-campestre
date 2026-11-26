@@ -27,10 +27,12 @@ export type ComprobanteEmitidoData = {
 
 interface CobrarRapidoPanelProps {
   cuenta: CuentaCaja;
+  cajaAbierta?: boolean;
   procesando: boolean;
   comprobanteExistente: ComprobanteEmitidoData | null;
   onCobrarYEmitir: (datos: {
     atencionId: string;
+    idempotencyKey?: string;
     metodo: "EFECTIVO" | "YAPE" | "PLIN" | "TARJETA";
     montoRecibido?: number;
     tipoComprobante: TipoComprobanteCaja;
@@ -40,6 +42,11 @@ interface CobrarRapidoPanelProps {
     referencia?: string;
     observacion?: string;
   }) => Promise<void>;
+  onAplicarDescuento?: (
+    atencionId: string,
+    descuento: number,
+    observacion?: string
+  ) => Promise<boolean>;
   onReimprimirTicket: (comprobanteId: string) => Promise<void>;
   imprimiendo: boolean;
 }
@@ -53,9 +60,11 @@ const METODOS = [
 
 export function CobrarRapidoPanel({
   cuenta,
+  cajaAbierta = true,
   procesando,
   comprobanteExistente,
   onCobrarYEmitir,
+  onAplicarDescuento,
   onReimprimirTicket,
   imprimiendo,
 }: CobrarRapidoPanelProps) {
@@ -73,9 +82,20 @@ export function CobrarRapidoPanel({
   const [clienteEncontrado, setClienteEncontrado] = useState(false);
 
   const enviandoRef = useRef(false);
+  const idempotencyKeyRef = useRef("");
+  const [descuentoInput, setDescuentoInput] = useState("");
+  const [mostrarDescuento, setMostrarDescuento] = useState(false);
 
   const totalPagado = cuenta.pagos.reduce((total, pago) => total + pago.monto, 0);
   const saldoPendiente = Math.max(0, Math.round((cuenta.total - totalPagado) * 100) / 100);
+
+  useEffect(() => {
+    idempotencyKeyRef.current =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `cobro-${cuenta.id}-${Date.now()}`;
+    setDescuentoInput(cuenta.descuento > 0 ? String(cuenta.descuento) : "");
+  }, [cuenta.id, cuenta.total, cuenta.descuento, metodo, tipoComprobante]);
 
   // Inicializar método con lo anunciado por el mozo si existe
   useEffect(() => {
@@ -159,6 +179,7 @@ export function CobrarRapidoPanel({
       enviandoRef.current = true;
       await onCobrarYEmitir({
         atencionId: cuenta.id,
+        idempotencyKey: idempotencyKeyRef.current || undefined,
         metodo,
         montoRecibido: metodo === "EFECTIVO" ? (montoRecibido ? Number(montoRecibido) : saldoPendiente) : undefined,
         tipoComprobante,
@@ -223,22 +244,66 @@ export function CobrarRapidoPanel({
   }
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-5">
       {/* Encabezado */}
       <div className="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-wider text-amber-600">
-            Liquidación 1-Clic
+          <span className="text-[10px] font-black uppercase tracking-wider text-[#F97316]">
+            SmartFast · Liquidación 1-Clic
           </span>
-          <h3 className="text-xl font-black text-slate-950">Cobrar y Emitir</h3>
+          <h3 className="text-xl font-black text-[#0F2744]">
+            Cobrar y Emitir · {cuenta.mesa.nombre}
+          </h3>
+          <p className="text-[11px] font-bold text-slate-500 mt-0.5">
+            Subtotal: {formatearMoneda(cuenta.subtotal)}
+            {cuenta.descuento > 0 && (
+              <span className="text-emerald-700 ml-2">
+                · Descuento: -{formatearMoneda(cuenta.descuento)}
+              </span>
+            )}
+          </p>
         </div>
         <div className="text-right">
           <span className="text-xs font-bold text-slate-400">Total a Pagar</span>
-          <p className="text-2xl font-black text-emerald-600 leading-tight">
+          <p className="text-2xl font-black text-[#0F2744] leading-tight">
             {formatearMoneda(saldoPendiente)}
           </p>
+          {onAplicarDescuento && (
+            <button
+              type="button"
+              onClick={() => setMostrarDescuento((v) => !v)}
+              className="mt-1 text-[11px] font-extrabold text-[#F97316] hover:underline cursor-pointer"
+            >
+              {mostrarDescuento ? "Ocultar descuento" : "Descuento autorizado"}
+            </button>
+          )}
         </div>
       </div>
+
+      {mostrarDescuento && onAplicarDescuento && (
+        <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3 flex items-center gap-2">
+          <span className="text-xs font-extrabold text-slate-600">Descuento S/</span>
+          <input
+            type="number"
+            min="0"
+            step="0.50"
+            value={descuentoInput}
+            onChange={(e) => setDescuentoInput(e.target.value)}
+            placeholder="0.00"
+            className="w-28 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-black text-[#0F2744] outline-none"
+          />
+          <button
+            type="button"
+            disabled={procesando}
+            onClick={() =>
+              onAplicarDescuento(cuenta.id, Number(descuentoInput || 0))
+            }
+            className="rounded-lg bg-[#0F2744] px-3 py-1.5 text-xs font-extrabold text-white hover:bg-[#17365D] cursor-pointer disabled:opacity-50"
+          >
+            Aplicar
+          </button>
+        </div>
+      )}
 
       {errorLocal && (
         <div className="rounded-xl bg-rose-50 p-3 text-xs font-bold text-rose-700 border border-rose-200">
@@ -256,10 +321,10 @@ export function CobrarRapidoPanel({
             <button
               type="button"
               onClick={() => setTipoComprobante("BOLETA")}
-              className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl border text-xs font-black transition ${
+              className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-extrabold transition cursor-pointer ${
                 tipoComprobante === "BOLETA"
-                  ? "border-emerald-600 bg-emerald-50 text-emerald-950 shadow-sm"
-                  : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                  ? "border-[#0F2744] bg-[#0F2744] text-white shadow-sm"
+                  : "border-slate-200 bg-[#F8FAFC] text-slate-600 hover:bg-slate-100"
               }`}
             >
               <Receipt size={15} />
@@ -269,10 +334,10 @@ export function CobrarRapidoPanel({
             <button
               type="button"
               onClick={() => setTipoComprobante("FACTURA")}
-              className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl border text-xs font-black transition ${
+              className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-extrabold transition cursor-pointer ${
                 tipoComprobante === "FACTURA"
-                  ? "border-emerald-600 bg-emerald-50 text-emerald-950 shadow-sm"
-                  : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                  ? "border-[#0F2744] bg-[#0F2744] text-white shadow-sm"
+                  : "border-slate-200 bg-[#F8FAFC] text-slate-600 hover:bg-slate-100"
               }`}
             >
               <FileText size={15} />
@@ -282,10 +347,10 @@ export function CobrarRapidoPanel({
             <button
               type="button"
               onClick={() => setTipoComprobante("NOTA_VENTA")}
-              className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl border text-xs font-black transition ${
+              className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-extrabold transition cursor-pointer ${
                 tipoComprobante === "NOTA_VENTA"
-                  ? "border-emerald-600 bg-emerald-50 text-emerald-950 shadow-sm"
-                  : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                  ? "border-[#0F2744] bg-[#0F2744] text-white shadow-sm"
+                  : "border-slate-200 bg-[#F8FAFC] text-slate-600 hover:bg-slate-100"
               }`}
             >
               <FileCheck size={15} />
@@ -296,7 +361,7 @@ export function CobrarRapidoPanel({
 
         {/* Datos Factura si aplica */}
         {tipoComprobante === "FACTURA" && (
-          <div className="rounded-2xl bg-amber-50/60 p-4 border border-amber-200 space-y-2.5">
+          <div className="rounded-2xl bg-[#FFF7ED] p-4 border border-[#FED7AA] space-y-2.5">
             <div className="flex items-center justify-between">
               <p className="text-xs font-black text-amber-900 uppercase">Datos Fiscales SUNAT</p>
               {buscandoCliente && (
@@ -395,8 +460,8 @@ export function CobrarRapidoPanel({
                     onClick={() => setMontoRecibido(String(valor))}
                     className={`rounded-xl px-3 py-1.5 text-xs font-black transition active:scale-95 cursor-pointer ${
                       activo
-                        ? "bg-slate-900 text-white shadow-sm"
-                        : "bg-white text-slate-700 border border-slate-300 hover:bg-slate-100"
+                        ? "bg-[#0F2744] text-white shadow-sm"
+                        : "bg-white text-[#0F2744] border border-slate-200 hover:bg-slate-100"
                     }`}
                   >
                     {esExacto ? `Exacto (${formatearMoneda(valor)})` : formatearMoneda(valor)}
@@ -446,7 +511,7 @@ export function CobrarRapidoPanel({
         {/* BOTÓN PRINCIPAL 1-CLIC */}
         <button
           type="submit"
-          disabled={procesando || !efectivoSuficiente}
+          disabled={procesando || !efectivoSuficiente || !cajaAbierta}
           className="w-full flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 py-4 px-6 font-black text-white shadow-xl shadow-emerald-600/25 transition active:scale-95 disabled:opacity-50 text-base cursor-pointer"
         >
           {procesando ? (
@@ -454,6 +519,8 @@ export function CobrarRapidoPanel({
               <LoaderCircle size={20} className="animate-spin text-white" />
               <span>Cobrando, emitiendo e imprimiendo...</span>
             </>
+          ) : !cajaAbierta ? (
+            <span>ABRE UN TURNO DE CAJA PARA COBRAR</span>
           ) : (
             <>
               <Zap size={20} className="text-amber-300 fill-amber-300" />

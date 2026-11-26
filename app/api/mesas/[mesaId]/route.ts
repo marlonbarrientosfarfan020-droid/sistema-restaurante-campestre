@@ -4,6 +4,7 @@ import {
 } from "next/server";
 
 import { AppError } from "@/lib/errors";
+import { exigirSesion } from "@/lib/auth-guard";
 import { fail, ok } from "@/lib/response";
 import { mesaRepository } from "@/repositories/mesa.repository";
 
@@ -50,10 +51,20 @@ function manejarError(
 }
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   contexto: ContextoRuta
 ) {
   try {
+    const sesion = await exigirSesion(request, [
+      "MOZO",
+      "CAJERO",
+      "COCINA",
+      "BARRA",
+      "ADMINISTRADOR",
+      "SUPERADMIN",
+      "GERENTE",
+    ]);
+
     const {
       mesaId,
     } = await contexto.params;
@@ -85,6 +96,16 @@ export async function GET(
         {
           status: 404,
         }
+      );
+    }
+
+    if (
+      sesion.rol !== "SUPERADMIN" &&
+      mesa.zona.sucursalId !== sesion.sucursalId
+    ) {
+      return NextResponse.json(
+        fail("No tienes acceso a mesas de otra sucursal."),
+        { status: 403 }
       );
     }
 

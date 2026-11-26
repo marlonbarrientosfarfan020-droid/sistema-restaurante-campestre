@@ -43,7 +43,7 @@ export type CrearProductoDTO = {
   costo?: number;
   tiempoPreparacion?: number;
 
-  imagenUrl?: string;
+  imagenUrl?: string | null;
 
   controlaStock?: boolean;
   stockActual?: number;
@@ -62,7 +62,7 @@ export type ActualizarProductoDTO = {
   costo?: number;
   tiempoPreparacion?: number;
 
-  imagenUrl?: string;
+  imagenUrl?: string | null;
 
   controlaStock: boolean;
   stockActual: number;

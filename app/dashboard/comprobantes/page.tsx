@@ -376,12 +376,12 @@ export default function ComprobantesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F4EA] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
+    <div className="min-h-screen bg-[#F4F7FB] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
       <div className="space-y-5">
         <PosPageHeader
           title="Comprobantes y Ventas"
-          subtitle="Consulta, revisa y reimprime Boletas, Facturas y Notas de Venta emitidas desde Caja."
-          icon={<ReceiptText size={26} />}
+          subtitle="Consulta, revisa y reimprime Boletas, Facturas y Notas de Venta emitidas desde Caja SmartFast."
+          icon={<ReceiptText size={24} />}
           backHref="/dashboard"
           backLabel="Volver al panel"
           onRefresh={cargarNotas}
@@ -395,35 +395,35 @@ export default function ComprobantesPage() {
         )}
 
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-          <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-4 shadow-2xs">
-            <p className="text-[11px] sm:text-xs font-bold text-[#6B5E55]">
+          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs">
+            <p className="text-[11px] sm:text-xs font-bold text-slate-500">
               Comprobantes emitidos
             </p>
-            <p className="mt-1 text-2xl sm:text-3xl font-black text-[#26211E]">
+            <p className="mt-1 text-2xl sm:text-3xl font-black text-[#0F2744]">
               {notas.length}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-4 shadow-2xs">
-            <p className="text-[11px] sm:text-xs font-bold text-[#6B5E55]">
+          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs">
+            <p className="text-[11px] sm:text-xs font-bold text-slate-500">
               Total facturado
             </p>
-            <p className="mt-1 text-2xl sm:text-3xl font-black text-emerald-800">
+            <p className="mt-1 text-2xl sm:text-3xl font-black text-emerald-700">
               {dinero(totalEmitido)}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-3.5 sm:p-4 shadow-2xs">
-            <p className="text-[11px] sm:text-xs font-bold text-[#6B5E55]">
+          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs">
+            <p className="text-[11px] sm:text-xs font-bold text-slate-500">
               Serie activa
             </p>
-            <p className="mt-1 text-2xl sm:text-3xl font-black text-[#B8643B]">
+            <p className="mt-1 text-2xl sm:text-3xl font-black text-[#F97316]">
               NV01
             </p>
           </div>
         </section>
 
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs md:p-6">
           <div className="relative">
             <Search
               size={20}
@@ -442,7 +442,7 @@ export default function ComprobantesPage() {
                 )
               }
               placeholder="Buscar por nota, atención, mesa, cliente o documento..."
-              className="w-full rounded-2xl border border-slate-200 py-4 pl-12 pr-4 outline-none transition focus:border-amber-500 focus:ring-4 focus:ring-amber-100"
+              className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-3.5 pl-12 pr-4 text-sm text-[#0F2744] outline-none transition focus:border-[#0F2744] focus:bg-white"
             />
           </div>
 
@@ -450,7 +450,7 @@ export default function ComprobantesPage() {
             <div className="flex min-h-80 items-center justify-center">
               <LoaderCircle
                 size={42}
-                className="animate-spin text-amber-500"
+                className="animate-spin text-[#F97316]"
               />
             </div>
           ) : notasFiltradas.length ===
@@ -506,21 +506,21 @@ export default function ComprobantesPage() {
                       >
                         <td className="px-4 py-4">
                           <div className="flex items-center gap-3">
-                            <div className="rounded-2xl bg-amber-100 p-2.5 text-amber-700">
+                            <div className="rounded-xl bg-[#FFF7ED] border border-[#FED7AA] p-2.5 text-[#F97316]">
                               <ReceiptText
                                 size={20}
                               />
                             </div>
 
                             <div>
-                              <p className="font-black text-slate-950">
+                              <p className="font-black text-[#0F2744]">
                                 {
                                   nota.numero
                                 }
                               </p>
 
                               <p className="text-xs text-slate-500">
-                                NOTA DE VENTA
+                                COMPROBANTE
                               </p>
                             </div>
                           </div>
@@ -589,7 +589,7 @@ export default function ComprobantesPage() {
                               disabled={
                                 cargandoDetalle
                               }
-                              className="flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-black text-white transition hover:bg-slate-800 disabled:opacity-50"
+                              className="flex items-center gap-2 rounded-xl bg-[#0F2744] px-4 py-2.5 text-sm font-extrabold text-white transition hover:bg-[#17365D] disabled:opacity-50 cursor-pointer"
                             >
                               <Eye
                                 size={17}
@@ -609,15 +609,15 @@ export default function ComprobantesPage() {
       </div>
 
       {detalle && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
-          <div className="max-h-[94vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white shadow-2xl">
-            <header className="sticky top-0 z-10 flex items-start justify-between border-b border-slate-200 bg-white p-5 md:p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A1A30]/75 p-4 backdrop-blur-sm">
+          <div className="max-h-[94vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white border border-slate-200 shadow-2xl">
+            <header className="sticky top-0 z-10 flex items-start justify-between border-b border-slate-200 bg-[#0F2744] text-white p-5 md:p-6">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-amber-600">
-                  Nota de Venta
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-[#FDBA74]">
+                  SmartFast · Comprobante
                 </p>
 
-                <h2 className="mt-1 text-2xl font-black text-slate-950">
+                <h2 className="mt-1 text-2xl font-black text-white">
                   {detalle.numero}
                 </h2>
               </div>
@@ -627,7 +627,7 @@ export default function ComprobantesPage() {
                 onClick={() =>
                   setDetalle(null)
                 }
-                className="rounded-xl bg-slate-100 p-3 text-slate-600"
+                className="rounded-xl bg-white/10 p-3 text-slate-200 hover:bg-white/20 cursor-pointer"
               >
                 <X
                   size={20}
@@ -639,10 +639,10 @@ export default function ComprobantesPage() {
               <div className="text-center">
                 <Store
                   size={34}
-                  className="mx-auto text-amber-600"
+                  className="mx-auto text-[#F97316]"
                 />
 
-                <h3 className="mt-3 text-2xl font-black text-slate-950">
+                <h3 className="mt-3 text-2xl font-black text-[#0F2744]">
                   {
                     detalle.sucursal
                       .empresa.nombre
@@ -650,10 +650,10 @@ export default function ComprobantesPage() {
                 </h3>
 
                 <p className="mt-1 text-sm font-bold text-slate-500">
-                  NOTA DE VENTA
+                  COMPROBANTE DE VENTA
                 </p>
 
-                <p className="mt-2 text-xl font-black text-amber-700">
+                <p className="mt-2 text-xl font-black text-[#F97316]">
                   {detalle.numero}
                 </p>
               </div>
@@ -799,7 +799,7 @@ export default function ComprobantesPage() {
                     detalle
                   )
                 }
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-amber-500 px-5 py-4 font-black text-slate-950 transition hover:bg-amber-400 disabled:opacity-60"
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#F97316] px-5 py-4 font-black text-white shadow-md shadow-[#F97316]/25 transition hover:bg-[#EA580C] disabled:opacity-60 cursor-pointer"
               >
                 {imprimiendo ? (
                   <>

@@ -168,22 +168,22 @@ export default function ImpresorasConfigPage() {
 
   if (cargando) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-100 p-4">
+      <main className="flex min-h-screen items-center justify-center bg-[#F4F7FB] p-4">
         <div className="text-center">
-          <LoaderCircle size={44} className="mx-auto animate-spin text-amber-500" />
-          <p className="mt-4 font-black text-slate-700">Cargando configuración de impresoras...</p>
+          <LoaderCircle size={44} className="mx-auto animate-spin text-[#F97316]" />
+          <p className="mt-4 font-black text-[#0F2744]">Cargando configuración de impresoras...</p>
         </div>
       </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F4EA] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
+    <div className="min-h-screen bg-[#F4F7FB] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
       <div className="space-y-5">
         <PosPageHeader
           title="Impresoras Térmicas"
           subtitle="Configuración de impresoras térmicas de red (ESC/POS puerto 9100) para Cocina y Caja/Recepción."
-          icon={<Printer size={26} />}
+          icon={<Printer size={24} />}
           backHref="/dashboard/configuracion"
           backLabel="Volver a configuración"
           onRefresh={cargarConfiguraciones}
@@ -193,19 +193,19 @@ export default function ImpresorasConfigPage() {
         {/* Tarjetas de Configuración */}
         <div className="grid gap-6 lg:grid-cols-2">
           {/* 1. Impresora de Cocina */}
-          <div className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md md:p-7">
+          <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs transition hover:shadow-md md:p-7">
             <div>
               {/* Header de la tarjeta */}
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-3.5">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 shadow-xs">
-                    <ChefHat size={30} />
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFF7ED] text-[#F97316] border border-[#FED7AA] shadow-xs">
+                    <ChefHat size={28} />
                   </div>
                   <div>
-                    <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-black uppercase tracking-wider text-amber-800">
+                    <span className="rounded-full bg-[#FFF7ED] border border-[#FED7AA] px-3 py-1 text-xs font-black uppercase tracking-wider text-[#C2410C]">
                       Destino: Cocina
                     </span>
-                    <h2 className="mt-1 text-xl font-black text-slate-950 sm:text-2xl">
+                    <h2 className="mt-1 text-xl font-black text-[#0F2744] sm:text-2xl">
                       Impresora de Comandas
                     </h2>
                   </div>
@@ -374,9 +374,9 @@ export default function ImpresorasConfigPage() {
                   type="button"
                   disabled={imprimiendo}
                   onClick={() => handleImprimirPrueba("KITCHEN")}
-                  className="flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-bold text-amber-900 shadow-xs transition hover:bg-amber-100 active:scale-95 disabled:opacity-60"
+                  className="flex items-center gap-1.5 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-3.5 py-2.5 text-xs font-bold text-[#C2410C] shadow-xs transition hover:bg-[#FFEDD5] active:scale-95 disabled:opacity-60 cursor-pointer"
                 >
-                  <Zap size={15} className="text-amber-600" />
+                  <Zap size={15} className="text-[#F97316]" />
                   Test ESC/POS
                 </button>
               </div>
@@ -385,7 +385,7 @@ export default function ImpresorasConfigPage() {
                 type="button"
                 disabled={guardandoTarget === "KITCHEN"}
                 onClick={() => handleGuardar("KITCHEN")}
-                className="flex items-center gap-2 rounded-xl bg-slate-950 px-5 py-2.5 text-xs font-black text-white shadow-md transition hover:bg-slate-800 active:scale-95 disabled:opacity-60"
+                className="flex items-center gap-2 rounded-xl bg-[#0F2744] px-5 py-2.5 text-xs font-extrabold text-white shadow-md transition hover:bg-[#17365D] active:scale-95 disabled:opacity-60 cursor-pointer"
               >
                 {guardandoTarget === "KITCHEN" ? (
                   <LoaderCircle size={16} className="animate-spin text-white" />
@@ -590,7 +590,7 @@ export default function ImpresorasConfigPage() {
                 type="button"
                 disabled={guardandoTarget === "RECEPTION"}
                 onClick={() => handleGuardar("RECEPTION")}
-                className="flex items-center gap-2 rounded-xl bg-slate-950 px-5 py-2.5 text-xs font-black text-white shadow-md transition hover:bg-slate-800 active:scale-95 disabled:opacity-60"
+                className="flex items-center gap-2 rounded-xl bg-[#0F2744] px-5 py-2.5 text-xs font-extrabold text-white shadow-md transition hover:bg-[#17365D] active:scale-95 disabled:opacity-60 cursor-pointer"
               >
                 {guardandoTarget === "RECEPTION" ? (
                   <LoaderCircle size={16} className="animate-spin text-white" />
@@ -604,42 +604,42 @@ export default function ImpresorasConfigPage() {
         </div>
 
         {/* Guía Rápida de Conexión y Diagnóstico */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-8">
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs md:p-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF7ED] text-[#F97316] border border-[#FED7AA]">
               <HelpCircle size={22} />
             </div>
             <div>
-              <h3 className="text-lg font-black text-slate-950 sm:text-xl">
+              <h3 className="text-lg font-black text-[#0F2744] sm:text-xl">
                 Guía de Conectividad e Impresión Térmica
               </h3>
               <p className="text-xs text-slate-500 sm:text-sm">
-                Información técnica para conectar impresoras térmicas (EPSON, Xprinter, Rongta, Star, etc.) a la red Wi-Fi o cable Ethernet del restaurante.
+                Información técnica para conectar impresoras térmicas (EPSON, Xprinter, Rongta, Star, etc.) a la red Wi-Fi o cable Ethernet del local SmartFast.
               </p>
             </div>
           </div>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
-              <p className="text-xs font-black uppercase tracking-wider text-amber-700">
+            <div className="rounded-xl border border-slate-100 bg-[#F4F7FB] p-4">
+              <p className="text-xs font-black uppercase tracking-wider text-[#F97316]">
                 1. Dirección IP Estática
               </p>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                Asigna una dirección IP fija a cada impresora en el router del restaurante (ej. <code className="rounded-sm bg-white px-1.5 py-0.5 font-bold text-slate-900 ring-1 ring-slate-200">192.168.1.200</code> para Cocina y <code className="rounded-sm bg-white px-1.5 py-0.5 font-bold text-slate-900 ring-1 ring-slate-200">192.168.1.201</code> para Caja).
+                Asigna una dirección IP fija a cada impresora en el router del restaurante (ej. <code className="rounded-sm bg-white px-1.5 py-0.5 font-bold text-[#0F2744] ring-1 ring-slate-200">192.168.1.200</code> para Cocina y <code className="rounded-sm bg-white px-1.5 py-0.5 font-bold text-[#0F2744] ring-1 ring-slate-200">192.168.1.201</code> para Caja).
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
-              <p className="text-xs font-black uppercase tracking-wider text-amber-700">
+            <div className="rounded-xl border border-slate-100 bg-[#F4F7FB] p-4">
+              <p className="text-xs font-black uppercase tracking-wider text-[#F97316]">
                 2. Puerto Estándar 9100
               </p>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                Casi todas las impresoras térmicas de red utilizan el puerto TCP <code className="rounded-sm bg-white px-1.5 py-0.5 font-bold text-slate-900 ring-1 ring-slate-200">9100</code> (protocolo RAW socket).
+                Casi todas las impresoras térmicas de red utilizan el puerto TCP <code className="rounded-sm bg-white px-1.5 py-0.5 font-bold text-[#0F2744] ring-1 ring-slate-200">9100</code> (protocolo RAW socket).
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
-              <p className="text-xs font-black uppercase tracking-wider text-amber-700">
+            <div className="rounded-xl border border-slate-100 bg-[#F4F7FB] p-4">
+              <p className="text-xs font-black uppercase tracking-wider text-[#F97316]">
                 3. Modo Fallback Transparente
               </p>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">

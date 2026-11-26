@@ -80,12 +80,12 @@ export function MozoProductGrid({
   return (
     <div className="space-y-3">
       {/* Barra de Filtros: Buscador + Chips de Categorías */}
-      <div className="space-y-2 sticky top-[98px] z-20 bg-[#F8F4EA]/95 pb-2 backdrop-blur-md pt-1">
+      <div className="space-y-2 sticky top-[98px] z-20 bg-[#F4F7FB]/95 pb-2 backdrop-blur-md pt-1">
         {/* Buscador */}
         <div className="relative">
           <Search
             size={16}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#746961] pointer-events-none"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
           />
           <input
             type="text"
@@ -93,13 +93,13 @@ export function MozoProductGrid({
             onChange={(e) => onBusquedaChange(e.target.value)}
             placeholder="Buscar plato o bebida..."
             disabled={deshabilitado}
-            className="w-full rounded-xl border border-[#E8DAC2] bg-[#FFFDF9] py-2.5 pl-10 pr-9 text-xs sm:text-sm font-bold text-[#26211E] shadow-2xs outline-none placeholder:text-[#94867D] focus:border-[#B8643B] focus:ring-2 focus:ring-[#B8643B]/20 disabled:opacity-60 transition"
+            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-xs sm:text-sm font-bold text-[#0F2744] shadow-2xs outline-none placeholder:text-slate-400 focus:border-[#0F2744] focus:ring-2 focus:ring-[#0F2744]/10 disabled:opacity-60 transition"
           />
           {busqueda && (
             <button
               type="button"
               onClick={() => onBusquedaChange("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full bg-[#F4E7CF] text-[#5D4037] hover:bg-[#DEC8A5]"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-[#0F2744] hover:bg-slate-200"
             >
               <X size={13} />
             </button>
@@ -120,10 +120,10 @@ export function MozoProductGrid({
 
       {/* Grid de Productos: 2 columnas en celular, 3 en tablet, 4 en desktop */}
       {productosFiltrados.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#DEC8A5] bg-[#FFFDF9] p-8 text-center">
-          <UtensilsCrossed size={32} className="mx-auto text-[#DEC8A5]" />
-          <p className="mt-2 text-sm font-black text-[#26211E]">No se encontraron platos</p>
-          <p className="text-xs text-[#746961] mt-1">Intenta con otro término o categoría</p>
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+          <UtensilsCrossed size={32} className="mx-auto text-slate-300" />
+          <p className="mt-2 text-sm font-black text-[#0F2744]">No se encontraron platos</p>
+          <p className="text-xs text-slate-500 mt-1">Intenta con otro término o categoría</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5 pb-24">
@@ -134,21 +134,21 @@ export function MozoProductGrid({
               <div
                 key={producto.id}
                 onClick={() => !deshabilitado && onAgregarProducto(producto)}
-                className={`group relative flex flex-col justify-between rounded-2xl border bg-[#FFFDF9] p-2.5 sm:p-3 shadow-2xs transition-all active:scale-[0.98] cursor-pointer select-none ${
+                className={`group relative flex flex-col justify-between rounded-2xl border bg-white p-2.5 sm:p-3 shadow-2xs transition-all active:scale-[0.98] cursor-pointer select-none ${
                   cantidad > 0
-                    ? "border-[#B8643B] bg-[#FFF8E7]/60 shadow-xs"
-                    : "border-[#E8DAC2] hover:border-[#B8643B]"
+                    ? "border-[#F97316] bg-[#FFF7ED]/50 shadow-xs"
+                    : "border-slate-200 hover:border-[#F97316]"
                 }`}
               >
                 {/* Badge de cantidad si ya está en carrito */}
                 {cantidad > 0 && (
-                  <div className="absolute -top-1.5 -right-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-[#B8643B] text-[11px] font-black text-white shadow-sm ring-2 ring-[#FFFDF9]">
+                  <div className="absolute -top-1.5 -right-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-[#F97316] text-[11px] font-black text-white shadow-sm ring-2 ring-white">
                     {cantidad}
                   </div>
                 )}
 
                 {/* Imagen del Producto */}
-                <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#F4E7CF] border border-[#E8DAC2]/60">
+                <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#F4F7FB] border border-slate-200/70">
                   {producto.imagenUrl ? (
                     <Image
                       src={producto.imagenUrl}
@@ -159,7 +159,7 @@ export function MozoProductGrid({
                       loading="lazy"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-[#DEC8A5]">
+                    <div className="flex h-full w-full items-center justify-center text-slate-300">
                       <UtensilsCrossed size={28} />
                     </div>
                   )}
@@ -169,17 +169,17 @@ export function MozoProductGrid({
                 <div className="mt-2 flex-1 flex flex-col justify-between">
                   <div>
                     {producto.categoria && (
-                      <span className="block text-[9px] font-black uppercase text-[#B8643B] tracking-wider truncate">
+                      <span className="block text-[9px] font-black uppercase text-[#F97316] tracking-wider truncate">
                         {producto.categoria.nombre}
                       </span>
                     )}
-                    <h3 className="text-xs sm:text-sm font-black text-[#26211E] leading-snug line-clamp-2 mt-0.5">
+                    <h3 className="text-xs sm:text-sm font-black text-[#0F2744] leading-snug line-clamp-2 mt-0.5">
                       {producto.nombre}
                     </h3>
                   </div>
 
-                  <div className="mt-2 flex items-center justify-between pt-1 border-t border-[#E8DAC2]/60">
-                    <span className="text-xs sm:text-sm font-black text-[#B8643B]">
+                  <div className="mt-2 flex items-center justify-between pt-1.5 border-t border-slate-100">
+                    <span className="text-xs sm:text-sm font-black text-[#0F2744]">
                       {formatearMoneda(producto.precioVenta)}
                     </span>
 
@@ -190,7 +190,7 @@ export function MozoProductGrid({
                         e.stopPropagation();
                         onAgregarProducto(producto);
                       }}
-                      className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#B8643B] text-white shadow-2xs transition hover:bg-[#9E4F28] active:scale-90 disabled:opacity-50 cursor-pointer shrink-0"
+                      className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F97316] text-white shadow-2xs transition hover:bg-[#EA580C] active:scale-90 disabled:opacity-50 cursor-pointer shrink-0"
                       title="Agregar producto"
                     >
                       <Plus size={15} />

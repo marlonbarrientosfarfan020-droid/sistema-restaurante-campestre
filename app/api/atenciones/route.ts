@@ -149,6 +149,11 @@ export async function GET(
         .get("token")
         ?.trim() ?? "";
 
+    const qrCode =
+      searchParams
+        .get("qrCode")
+        ?.trim() ?? "";
+
     if (!mesaId) {
       return NextResponse.json(
         fail(
@@ -178,6 +183,7 @@ export async function GET(
               numero: true,
               nombre: true,
               estado: true,
+              qrCode: true,
 
               zona: {
                 select: {
@@ -200,6 +206,30 @@ export async function GET(
               estado: {
                 not:
                   "ANULADO",
+              },
+            },
+
+            include: {
+              detalles: {
+                where: {
+                  estado: {
+                    not: "ANULADO",
+                  },
+                },
+                include: {
+                  producto: {
+                    select: {
+                      id: true,
+                      codigo: true,
+                      nombre: true,
+                      precioVenta: true,
+                      imagenUrl: true,
+                    },
+                  },
+                },
+                orderBy: {
+                  createdAt: "asc",
+                },
               },
             },
 
@@ -248,10 +278,14 @@ export async function GET(
      */
     const autorizado =
       Boolean(
-        token &&
+        (token &&
           atencion.tokenAccesoMesa &&
           token ===
-            atencion.tokenAccesoMesa
+            atencion.tokenAccesoMesa) ||
+          (qrCode &&
+            atencion.mesa.qrCode &&
+            qrCode ===
+              atencion.mesa.qrCode)
       );
 
     /*
@@ -649,6 +683,8 @@ export async function POST(
     const resultado =
       await prisma.$transaction(
         async (tx) => {
+          await tx.$queryRaw`SELECT "id" FROM "Mesa" WHERE "id" = ${mesaId} FOR UPDATE`;
+
           const mesa =
             await tx.mesa.findFirst({
               where: {

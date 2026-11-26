@@ -1,19 +1,14 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
-  CheckCircle2,
-  Clock3,
+  AlertCircle,
   LoaderCircle,
   ReceiptText,
   RefreshCcw,
   Search,
-  Users,
   UtensilsCrossed,
-  WalletCards,
-  ArrowRight,
 } from "lucide-react";
 import { formatearMoneda } from "@/lib/formatters";
 
@@ -61,7 +56,7 @@ type Mesa = {
 };
 
 export default function ModoMozoPage() {
-  const router = useRouter();
+  const sucursalIdRef = useRef<string | null>(null);
 
   const [mesas, setMesas] = useState<Mesa[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -78,7 +73,21 @@ export default function ModoMozoPage() {
       else setActualizando(true);
       setError("");
 
-      const res = await fetch("/api/mesas", { cache: "no-store" });
+      let sucursalId = sucursalIdRef.current;
+      if (!sucursalId) {
+        const resSuc = await fetch("/api/sucursales/principal", { cache: "no-store" });
+        const jsonSuc = (await resSuc.json()) as ApiResponse<{ id: string }>;
+        if (!resSuc.ok || !jsonSuc.success || !jsonSuc.data?.id) {
+          throw new Error(jsonSuc.message || "No se pudo identificar la sucursal principal");
+        }
+        sucursalId = jsonSuc.data.id;
+        sucursalIdRef.current = sucursalId;
+      }
+
+      const res = await fetch(
+        `/api/mesas?sucursalId=${encodeURIComponent(sucursalId)}`,
+        { cache: "no-store" }
+      );
       const json = (await res.json()) as ApiResponse<Mesa[]>;
 
       if (!res.ok || !json.success || !json.data) {
@@ -164,51 +173,70 @@ export default function ModoMozoPage() {
   return (
     <div className="p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-5 max-w-7xl mx-auto pb-16">
       {/* 1. Header Compacto de Modo Mozo */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-4 sm:p-5 shadow-2xs">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xs">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#B8643B]">
-            Operación de Salón
+          <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#F97316]">
+            SmartFast · Operación de Salón
           </span>
-          <h1 className="text-xl sm:text-2xl font-black text-[#26211E] tracking-tight">
-            Modo Mozo • Mesas
+          <h1 className="text-xl sm:text-2xl font-black text-[#0F2744] tracking-tight">
+            Modo Mozo · Mesas
           </h1>
-          <p className="text-xs sm:text-sm font-medium text-[#6B5E55]">
+          <p className="text-xs sm:text-sm font-medium text-slate-500">
             Toca una mesa para abrir comanda, agregar platos o pedir cuenta
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => cargarMesas(false)}
-          disabled={actualizando || cargando}
-          className="flex h-10 items-center justify-center gap-2 self-start sm:self-auto rounded-xl border border-[#DEC8A5] bg-[#F4E7CF] px-4 text-xs font-black text-[#35251F] hover:bg-[#DEC8A5] active:scale-95 transition cursor-pointer disabled:opacity-50 shadow-2xs"
-        >
-          <RefreshCcw
-            size={15}
-            className={actualizando ? "animate-spin text-[#B8643B]" : ""}
-          />
-          <span>Actualizar</span>
-        </button>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <Link
+            href="/dashboard/mozo/pedidos"
+            className="flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 text-xs font-extrabold text-[#0F2744] hover:border-[#F97316] hover:text-[#F97316] active:scale-95 transition"
+          >
+            <ReceiptText size={15} />
+            <span>Pedidos QR</span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => cargarMesas(false)}
+            disabled={actualizando || cargando}
+            className="flex h-10 items-center justify-center gap-2 rounded-xl bg-[#0F2744] px-4 text-xs font-extrabold text-white hover:bg-[#17365D] active:scale-95 transition cursor-pointer disabled:opacity-50 shadow-2xs"
+          >
+            <RefreshCcw
+              size={15}
+              className={actualizando ? "animate-spin text-[#F97316]" : ""}
+            />
+            <span>Actualizar</span>
+          </button>
+        </div>
       </div>
 
       {/* 2. Filtros de Estado Táctiles */}
+      {error && (
+        <div className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-bold text-rose-800">
+          <AlertCircle size={16} className="text-rose-600 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
       <div className="grid grid-cols-4 gap-2 sm:gap-3">
-        {[
-          { id: "TODAS", label: "Todas", total: mesas.length, badge: "text-[#5D4037]" },
-          { id: "LIBRES", label: "Libres", total: mesasLibres, badge: "text-emerald-800" },
-          { id: "OCUPADAS", label: "Ocupadas", total: mesasOcupadas, badge: "text-[#B8643B]" },
-          { id: "CUENTAS", label: "Cuentas", total: mesasConCuenta, badge: "text-sky-800" },
-        ].map((f) => {
+        {(
+          [
+            { id: "TODAS", label: "Todas", total: mesas.length, badge: "text-[#0F2744]" },
+            { id: "LIBRES", label: "Libres", total: mesasLibres, badge: "text-emerald-700" },
+            { id: "OCUPADAS", label: "Ocupadas", total: mesasOcupadas, badge: "text-[#F97316]" },
+            { id: "CUENTAS", label: "Cuentas", total: mesasConCuenta, badge: "text-sky-700" },
+          ] as const
+        ).map((f) => {
           const activo = filtro === f.id;
           return (
             <button
               key={f.id}
               type="button"
-              onClick={() => setFiltro(f.id as any)}
+              onClick={() => setFiltro(f.id)}
               className={`flex flex-col items-center justify-center rounded-2xl border p-2.5 sm:p-3 transition-all active:scale-95 cursor-pointer ${
                 activo
-                  ? "border-[#B8643B] bg-[#FFF8E7] text-[#26211E] shadow-2xs ring-1 ring-[#B8643B]"
-                  : "border-[#E8DAC2] bg-[#FFFDF9] text-[#746961] hover:bg-[#F4E7CF]"
+                  ? "border-[#F97316] bg-[#FFF7ED] text-[#0F2744] shadow-2xs ring-1 ring-[#F97316]"
+                  : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
               }`}
             >
               <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wide">
@@ -227,14 +255,14 @@ export default function ModoMozoPage() {
         <div className="relative flex-1">
           <Search
             size={16}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#746961] pointer-events-none"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
           />
           <input
             type="text"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Buscar por número de mesa o nombre..."
-            className="w-full rounded-xl border border-[#E8DAC2] bg-[#FFFDF9] py-2.5 pl-10 pr-4 text-xs sm:text-sm font-bold text-[#26211E] shadow-2xs outline-none placeholder:text-[#94867D] focus:border-[#B8643B] focus:ring-2 focus:ring-[#B8643B]/20 transition"
+            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-xs sm:text-sm font-bold text-[#0F2744] shadow-2xs outline-none placeholder:text-slate-400 focus:border-[#0F2744] focus:ring-2 focus:ring-[#0F2744]/10 transition"
           />
         </div>
 
@@ -243,10 +271,10 @@ export default function ModoMozoPage() {
             <button
               type="button"
               onClick={() => setZonaFiltro("TODAS")}
-              className={`px-3 py-2 rounded-xl text-xs font-black shrink-0 transition ${
+              className={`px-3 py-2 rounded-xl text-xs font-extrabold shrink-0 transition cursor-pointer ${
                 zonaFiltro === "TODAS"
-                  ? "bg-[#35251F] text-[#FFF8E7]"
-                  : "bg-[#FFFDF9] border border-[#E8DAC2] text-[#5D4037] hover:bg-[#F4E7CF]"
+                  ? "bg-[#0F2744] text-white"
+                  : "bg-white border border-slate-200 text-slate-600 hover:border-[#F97316]"
               }`}
             >
               Todas las zonas
@@ -256,10 +284,10 @@ export default function ModoMozoPage() {
                 key={z}
                 type="button"
                 onClick={() => setZonaFiltro(z)}
-                className={`px-3 py-2 rounded-xl text-xs font-black shrink-0 transition ${
+                className={`px-3 py-2 rounded-xl text-xs font-extrabold shrink-0 transition cursor-pointer ${
                   zonaFiltro === z
-                    ? "bg-[#35251F] text-[#FFF8E7]"
-                    : "bg-[#FFFDF9] border border-[#E8DAC2] text-[#5D4037] hover:bg-[#F4E7CF]"
+                    ? "bg-[#0F2744] text-white"
+                    : "bg-white border border-slate-200 text-slate-600 hover:border-[#F97316]"
                 }`}
               >
                 {z}
@@ -272,14 +300,14 @@ export default function ModoMozoPage() {
       {/* 4. Grid de Mesas */}
       {cargando ? (
         <div className="py-20 text-center">
-          <LoaderCircle size={36} className="mx-auto animate-spin text-[#B8643B]" />
-          <p className="mt-3 text-xs font-bold text-[#746961]">Cargando estado de mesas...</p>
+          <LoaderCircle size={36} className="mx-auto animate-spin text-[#F97316]" />
+          <p className="mt-3 text-xs font-bold text-slate-500">Cargando estado de mesas...</p>
         </div>
       ) : mesasFiltradas.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#DEC8A5] bg-[#FFFDF9] p-12 text-center">
-          <UtensilsCrossed size={36} className="mx-auto text-[#DEC8A5]" />
-          <p className="mt-3 text-sm font-black text-[#26211E]">No se encontraron mesas</p>
-          <p className="text-xs text-[#746961] mt-1">Prueba con otro filtro o término de búsqueda</p>
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
+          <UtensilsCrossed size={36} className="mx-auto text-slate-300" />
+          <p className="mt-3 text-sm font-black text-[#0F2744]">No se encontraron mesas</p>
+          <p className="text-xs text-slate-500 mt-1">Prueba con otro filtro o término de búsqueda</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
@@ -296,15 +324,15 @@ export default function ModoMozoPage() {
                 href={`/dashboard/mozo/mesa/${mesa.id}`}
                 className={`group flex flex-col justify-between rounded-2xl border p-3.5 sm:p-4 transition-all duration-150 active:scale-[0.97] shadow-2xs select-none ${
                   pideCuenta
-                    ? "border-sky-400 bg-sky-50/70 hover:border-sky-500"
+                    ? "border-sky-300 bg-sky-50/70 hover:border-sky-500"
                     : !estaLibre
-                    ? "border-[#B8643B] bg-[#FFF8E7]/90 hover:shadow-xs"
-                    : "border-[#E8DAC2] bg-[#FFFDF9] hover:border-[#B8643B]"
+                    ? "border-[#F97316]/60 bg-[#FFF7ED]/70 hover:border-[#F97316] hover:shadow-xs"
+                    : "border-slate-200 bg-white hover:border-[#0F2744] hover:shadow-xs"
                 }`}
               >
                 {/* Header de la tarjeta */}
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-[10px] font-black uppercase text-[#746961] truncate">
+                  <span className="text-[10px] font-black uppercase text-slate-400 truncate">
                     {mesa.zona?.nombre || "Salón"}
                   </span>
 
@@ -313,11 +341,11 @@ export default function ModoMozoPage() {
                       Cuenta
                     </span>
                   ) : !estaLibre ? (
-                    <span className="rounded-md bg-[#B8643B] px-1.5 py-0.5 text-[9px] font-black uppercase text-white tracking-wider">
+                    <span className="rounded-md bg-[#F97316] px-1.5 py-0.5 text-[9px] font-black uppercase text-white tracking-wider">
                       Ocupada
                     </span>
                   ) : (
-                    <span className="rounded-md bg-emerald-700 px-1.5 py-0.5 text-[9px] font-black uppercase text-white tracking-wider">
+                    <span className="rounded-md bg-emerald-600 px-1.5 py-0.5 text-[9px] font-black uppercase text-white tracking-wider">
                       Libre
                     </span>
                   )}
@@ -325,29 +353,29 @@ export default function ModoMozoPage() {
 
                 {/* Número y Nombre de Mesa */}
                 <div className="my-3 text-center">
-                  <h3 className="text-xl sm:text-2xl font-black text-[#26211E] tracking-tight leading-none">
+                  <h3 className="text-xl sm:text-2xl font-black text-[#0F2744] tracking-tight leading-none">
                     Mesa {mesa.numero}
                   </h3>
                   {mesa.nombre && mesa.nombre !== `Mesa ${mesa.numero}` && (
-                    <p className="text-[11px] font-bold text-[#746961] truncate mt-1">
+                    <p className="text-[11px] font-bold text-slate-500 truncate mt-1">
                       {mesa.nombre}
                     </p>
                   )}
                 </div>
 
                 {/* Pie: Consumo o Capacidad */}
-                <div className="pt-2 border-t border-[#E8DAC2]/80 flex items-center justify-between text-xs">
+                <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between text-xs">
                   {!estaLibre ? (
                     <>
-                      <span className="text-[10px] font-bold text-[#746961]">Consumo:</span>
-                      <span className="font-black text-[#B8643B]">
+                      <span className="text-[10px] font-bold text-slate-500">Consumo:</span>
+                      <span className="font-black text-[#C2410C]">
                         {formatearMoneda(totalConsumo)}
                       </span>
                     </>
                   ) : (
                     <>
-                      <span className="text-[10px] font-bold text-[#746961]">Capacidad:</span>
-                      <span className="font-bold text-[#26211E]">
+                      <span className="text-[10px] font-bold text-slate-500">Capacidad:</span>
+                      <span className="font-bold text-[#0F2744]">
                         {mesa.capacidad} pers.
                       </span>
                     </>

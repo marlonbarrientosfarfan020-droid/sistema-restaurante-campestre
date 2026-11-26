@@ -259,6 +259,9 @@ export class MesaRepository {
   ) {
     return prisma.$transaction(
       async (tx) => {
+        // Bloquear fila de Mesa para impedir que dos mozos abran dos atenciones simultáneas
+        await tx.$queryRaw`SELECT "id" FROM "Mesa" WHERE "id" = ${datos.mesaId} FOR UPDATE`;
+
         /*
          * Validamos que la mesa realmente exista,
          * esté activa y pertenezca a la sucursal.
@@ -289,6 +292,10 @@ export class MesaRepository {
           throw new Error(
             "MESA_NO_EXISTE"
           );
+        }
+
+        if (mesa.estado === EstadoMesa.LIMPIEZA) {
+          throw new Error("MESA_EN_LIMPIEZA");
         }
 
         /*

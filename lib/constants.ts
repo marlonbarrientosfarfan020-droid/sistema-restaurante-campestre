@@ -1,9 +1,6 @@
 export const EMPRESA = {
-
-  NOMBRE:
-    "Restaurante Chinka Chinka",
-
-  SLOGAN:
-    "Donde te pierdes con el buen sabor",
-
+  NOMBRE: "SmartFast",
+  SLOGAN: "Comida rápida e inteligente",
+  DESCRIPCION:
+    "Sistema inteligente de autoservicio QR, gestión de pedidos y punto de venta para restaurantes.",
 };

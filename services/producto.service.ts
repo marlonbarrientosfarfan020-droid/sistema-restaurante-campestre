@@ -1,4 +1,8 @@
 import { AppError } from "@/lib/errors";
+import {
+  eliminarImagenLocalSiExiste,
+  sanitizarImagenUrlProducto,
+} from "@/lib/storage";
 import { generarCodigo } from "@/lib/utils";
 import { productoRepository } from "@/repositories/producto.repository";
 
@@ -41,8 +45,8 @@ function validarStock(
 }
 
 export class ProductoService {
-  async listar() {
-    return productoRepository.listar();
+  async listar(sucursalId?: string) {
+    return productoRepository.listar(sucursalId);
   }
 
   async obtenerPorId(
@@ -87,8 +91,9 @@ export class ProductoService {
       undefined;
 
     const imagenUrl =
-      datos.imagenUrl?.trim() ||
-      undefined;
+      sanitizarImagenUrlProducto(
+        datos.imagenUrl
+      ) ?? undefined;
 
     if (!sucursalId) {
       throw new AppError(
@@ -269,8 +274,9 @@ export class ProductoService {
       undefined;
 
     const imagenUrl =
-      datos.imagenUrl?.trim() ||
-      undefined;
+      sanitizarImagenUrlProducto(
+        datos.imagenUrl
+      );
 
     if (!categoriaId) {
       throw new AppError(
@@ -381,28 +387,53 @@ export class ProductoService {
           datos.disponible
         : datos.disponible;
 
-    return productoRepository.actualizar(
-      id,
-      {
-        categoriaId,
-        nombre,
-        descripcion,
-        precioVenta:
-          datos.precioVenta,
-        costo:
-          datos.costo ?? 0,
-        tiempoPreparacion,
-        imagenUrl,
+    const productoActualizado =
+      await productoRepository.actualizar(
+        id,
+        {
+          categoriaId,
+          nombre,
+          descripcion,
+          precioVenta:
+            datos.precioVenta,
+          costo:
+            datos.costo ?? 0,
+          tiempoPreparacion,
+          imagenUrl,
 
-        controlaStock,
-        stockActual,
-        stockMinimo,
+          controlaStock,
+          stockActual,
+          stockMinimo,
 
-        disponible,
-        activo:
-          datos.activo,
+          disponible,
+          activo:
+            datos.activo,
+        }
+      );
+
+    const imagenAnterior =
+      productoActual.imagenUrl;
+    const imagenNueva =
+      productoActualizado.imagenUrl;
+
+    if (
+      imagenAnterior &&
+      imagenAnterior !== imagenNueva
+    ) {
+      const referenciasRestantes =
+        await productoRepository.contarPorImagenUrl(
+          imagenAnterior,
+          id
+        );
+
+      if (referenciasRestantes === 0) {
+        await eliminarImagenLocalSiExiste(
+          imagenAnterior
+        );
       }
-    );
+    }
+
+    return productoActualizado;
   }
 
   async cambiarDisponibilidad(

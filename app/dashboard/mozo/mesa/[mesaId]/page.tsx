@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   AlertCircle,
@@ -82,6 +82,8 @@ export default function MesaMozoPage() {
   const [cargando, setCargando] = useState(true);
   const [procesando, setProcesando] = useState(false);
   const [error, setError] = useState("");
+  const enviandoRef = useRef(false);
+  const idempotencyKeyRef = useRef("");
 
   // Estados de Modales
   const [modalPedidos, setModalPedidos] = useState(false);
@@ -277,6 +279,29 @@ export default function MesaMozoPage() {
       .length;
   }, [pedidos]);
 
+  const pedidosListosEntrega = useMemo(() => {
+    return pedidos.filter((p) => p.estado === "LISTO" || p.estado === "EN_ENTREGA");
+  }, [pedidos]);
+
+  const firmaCarritoMozo = useMemo(
+    () =>
+      JSON.stringify(
+        carrito.map((i) => ({
+          id: i.producto.id,
+          c: i.cantidad,
+          o: i.observacion?.trim() || "",
+        }))
+      ),
+    [carrito]
+  );
+
+  useEffect(() => {
+    idempotencyKeyRef.current =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `mozo-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  }, [firmaCarritoMozo]);
+
   // Filtrado de productos para el mozo
   const productosFiltrados = useMemo(() => {
     const texto = busqueda.trim().toLowerCase();
@@ -366,21 +391,36 @@ export default function MesaMozoPage() {
     }
   }
 
-  // Acción Principal: ENVIAR E IMPRIMIR (1 Solo Clic)
+  // Acción Principal: ENVIAR E IMPRIMIR (1 Solo Clic con protección de idempotencia)
   async function handleEnviarEImprimir() {
-    if (!mesa?.atencionActual || carrito.length === 0 || !puedePedir || procesando) {
+    if (
+      !mesa?.atencionActual ||
+      carrito.length === 0 ||
+      !puedePedir ||
+      procesando ||
+      enviandoRef.current
+    ) {
       return;
     }
 
     try {
+      enviandoRef.current = true;
       setProcesando(true);
       setError("");
 
+      const claveIntento =
+        idempotencyKeyRef.current || `mozo-${mesa.atencionActual.id}-${Date.now()}`;
+
       const res = await fetch("/api/mozo/pedidos", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-Idempotency-Key": claveIntento,
+        },
         body: JSON.stringify({
           atencionId: mesa.atencionActual.id,
+          mesaId: mesa.id,
+          idempotencyKey: claveIntento,
           detalles: carrito.map((item) => ({
             productoId: item.producto.id,
             cantidad: item.cantidad,
@@ -411,6 +451,32 @@ export default function MesaMozoPage() {
       const msg = err instanceof Error ? err.message : "Error enviando pedido.";
       setError(msg);
       toast.error("Error al enviar pedido", { description: msg });
+    } finally {
+      enviandoRef.current = false;
+      setProcesando(false);
+    }
+  }
+
+  async function handleConfirmarEntregaMesa(pedidoId: string) {
+    if (procesando) return;
+    try {
+      setProcesando(true);
+      setError("");
+      const res = await fetch("/api/entregas", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: pedidoId, estado: "ENTREGADO" }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "No se pudo confirmar la entrega.");
+      }
+      toast.success("Pedido entregado en mesa");
+      await sincronizar(false);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Error confirmando entrega.";
+      setError(msg);
+      toast.error("Error al entregar", { description: msg });
     } finally {
       setProcesando(false);
     }
@@ -476,10 +542,10 @@ export default function MesaMozoPage() {
 
   if (cargando) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F8F4EA]">
+      <main className="flex min-h-screen items-center justify-center bg-[#F4F7FB]">
         <div className="text-center">
-          <LoaderCircle size={40} className="mx-auto animate-spin text-[#B8643B]" />
-          <p className="mt-3 text-xs font-bold text-[#746961]">Cargando comanda...</p>
+          <LoaderCircle size={40} className="mx-auto animate-spin text-[#F97316]" />
+          <p className="mt-3 text-xs font-bold text-slate-500">Cargando comanda...</p>
         </div>
       </main>
     );
@@ -487,18 +553,18 @@ export default function MesaMozoPage() {
 
   if (!mesa) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F8F4EA] p-5">
-        <div className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-8 text-center shadow-sm max-w-md">
+      <main className="flex min-h-screen items-center justify-center bg-[#F4F7FB] p-5">
+        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm max-w-md">
           <AlertCircle size={36} className="mx-auto text-rose-600 mb-3" />
-          <h2 className="text-lg font-black text-[#26211E]">Mesa no disponible</h2>
-          <p className="text-xs text-[#746961] mt-1">{error || "No se pudo cargar la mesa."}</p>
+          <h2 className="text-lg font-black text-[#0F2744]">Mesa no disponible</h2>
+          <p className="text-xs text-slate-500 mt-1">{error || "No se pudo cargar la mesa."}</p>
         </div>
       </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F4EA] pb-36">
+    <div className="min-h-screen bg-[#F4F7FB] pb-36">
       {/* Header Sticky */}
       <MozoMesaHeader
         mesaNombre={mesa.nombre}
@@ -522,31 +588,65 @@ export default function MesaMozoPage() {
           </div>
         )}
 
+        {/* Aviso rápido de pedidos listos en Cocina para esta mesa */}
+        {pedidosListosEntrega.length > 0 && (
+          <section className="rounded-2xl border border-emerald-300 bg-emerald-50 p-3.5 sm:p-4 shadow-2xs space-y-2.5">
+            <p className="text-xs font-black uppercase tracking-wider text-emerald-800">
+              Pedidos listos para entregar en esta mesa ({pedidosListosEntrega.length})
+            </p>
+            <div className="flex flex-col gap-2">
+              {pedidosListosEntrega.map((p) => (
+                <div
+                  key={p.id}
+                  className="flex items-center justify-between gap-3 rounded-xl bg-white border border-emerald-200 px-3.5 py-2.5 text-xs"
+                >
+                  <div>
+                    <span className="font-black text-[#0F2744] font-mono">
+                      #{p.numero}
+                    </span>
+                    <span className="ml-2 text-slate-600 font-semibold">
+                      {p.detalles.map((d) => `${Number(d.cantidad)}x ${d.producto.nombre}`).join(", ")}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={procesando}
+                    onClick={() => handleConfirmarEntregaMesa(p.id)}
+                    className="shrink-0 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-extrabold text-white transition cursor-pointer disabled:opacity-50"
+                  >
+                    Confirmar Entrega
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Mesa Libre: Pantalla de Apertura */}
         {!mesa.atencionActual ? (
-          <section className="rounded-2xl border border-[#E8DAC2] bg-[#FFFDF9] p-6 shadow-2xs">
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
             <div className="mx-auto max-w-md text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFF8E7] text-[#B8643B] border border-[#DEC8A5] mb-4">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFF7ED] text-[#F97316] border border-[#FED7AA] mb-4">
                 <Users size={30} />
               </div>
 
-              <h2 className="text-xl font-black text-[#26211E]">Mesa Libre</h2>
-              <p className="mt-1 text-xs sm:text-sm text-[#746961]">
+              <h2 className="text-xl font-black text-[#0F2744]">Mesa Libre</h2>
+              <p className="mt-1 text-xs sm:text-sm text-slate-500">
                 Selecciona la cantidad de personas para abrir la atención
               </p>
 
-              <div className="mx-auto mt-5 flex max-w-xs items-center justify-between rounded-xl bg-[#F8F4EA] border border-[#E8DAC2] p-2">
+              <div className="mx-auto mt-5 flex max-w-xs items-center justify-between rounded-xl bg-[#F4F7FB] border border-slate-200 p-2">
                 <button
                   type="button"
                   onClick={() =>
                     setCantidadPersonas((act) => Math.max(1, act - 1))
                   }
-                  className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#FFFDF9] text-[#35251F] border border-[#DEC8A5] shadow-2xs font-black active:scale-95 cursor-pointer"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg bg-white text-[#0F2744] border border-slate-200 shadow-2xs font-black hover:bg-slate-50 active:scale-95 cursor-pointer"
                 >
                   <Minus size={18} />
                 </button>
 
-                <span className="text-2xl sm:text-3xl font-black text-[#26211E]">
+                <span className="text-2xl sm:text-3xl font-black text-[#0F2744]">
                   {cantidadPersonas}
                 </span>
 
@@ -557,13 +657,13 @@ export default function MesaMozoPage() {
                       Math.min(mesa.capacidad, act + 1)
                     )
                   }
-                  className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#B8643B] text-white font-black hover:bg-[#9E4F28] active:scale-95 cursor-pointer"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#0F2744] text-white font-black hover:bg-[#17365D] active:scale-95 cursor-pointer"
                 >
                   <Plus size={18} />
                 </button>
               </div>
 
-              <p className="mt-2 text-xs font-bold text-[#746961]">
+              <p className="mt-2 text-xs font-bold text-slate-500">
                 Capacidad: {mesa.capacidad} personas
               </p>
 
@@ -571,7 +671,7 @@ export default function MesaMozoPage() {
                 type="button"
                 onClick={handleAbrirAtencion}
                 disabled={procesando}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#B8643B] hover:bg-[#9E4F28] px-5 py-3.5 text-sm sm:text-base font-black text-white shadow-md shadow-[#B8643B]/20 active:scale-95 transition disabled:opacity-50 cursor-pointer"
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#F97316] hover:bg-[#EA580C] px-5 py-3.5 text-sm sm:text-base font-black text-white shadow-md shadow-[#F97316]/25 active:scale-95 transition disabled:opacity-50 cursor-pointer"
               >
                 {procesando ? (
                   <LoaderCircle size={18} className="animate-spin text-white" />

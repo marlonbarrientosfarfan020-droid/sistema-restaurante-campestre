@@ -3,6 +3,8 @@ import {
   NextResponse,
 } from "next/server";
 
+import { AppError } from "@/lib/errors";
+import { exigirSesion } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { fail, ok } from "@/lib/response";
 
@@ -10,13 +12,24 @@ export async function POST(
   request: NextRequest
 ) {
   try {
-    const body =
-      await request.json();
+    const sesion = await exigirSesion(request, [
+      "ADMINISTRADOR",
+      "SUPERADMIN",
+      "GERENTE",
+    ]);
 
-    const sucursalId =
+    const body =
+      await request.json().catch(() => ({}));
+
+    const sucursalSolicitada =
       String(
         body.sucursalId ?? ""
       ).trim();
+
+    const sucursalId =
+      sesion.rol === "SUPERADMIN" && sucursalSolicitada
+        ? sucursalSolicitada
+        : sesion.sucursalId;
 
     if (!sucursalId) {
       return NextResponse.json(
@@ -113,7 +126,7 @@ export async function POST(
            * Código permanente de la mesa.
            *
            * Ejemplo:
-           * CHINKA-PRINCIPAL-M02-A8F92C31
+           * SMARTFAST-PRINCIPAL-M02-A8F92C31
            */
           const aleatorio =
             crypto.randomUUID()
@@ -127,7 +140,7 @@ export async function POST(
             ).padStart(2, "0");
 
           const codigoQr =
-            `CHINKA-${sucursal.codigo}-M${numeroMesa}-${aleatorio}`;
+            `SMARTFAST-${sucursal.codigo}-M${numeroMesa}-${aleatorio}`;
 
           return prisma.mesa.update({
             where: {
@@ -170,6 +183,9 @@ export async function POST(
       )
     );
   } catch (error) {
+    if (error instanceof AppError) {
+      return NextResponse.json(fail(error.message), { status: error.status });
+    }
     console.error(
       "Error generando códigos QR:",
       error

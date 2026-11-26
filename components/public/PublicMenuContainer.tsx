@@ -21,19 +21,14 @@ export function PublicMenuContainer({
   const [categoriaSeleccionada, setCategoriaSeleccionada] =
     useState<string>("TODOS");
   const [busqueda, setBusqueda] = useState<string>("");
-  const [productoModal, setProductoModal] = useState<PublicProduct | null>(
-    null
-  );
+  const [productoModal, setProductoModal] = useState<PublicProduct | null>(null);
 
-  // Filtrado reactivo en tiempo real
   const productosFiltrados = useMemo(() => {
     return productos.filter((p) => {
-      // Filtro por categoría
       const coincideCategoria =
         categoriaSeleccionada === "TODOS" ||
         p.categoria.id === categoriaSeleccionada;
 
-      // Filtro por búsqueda de texto (nombre, descripción, categoría)
       const termino = busqueda.trim().toLowerCase();
       const coincideBusqueda =
         !termino ||
@@ -51,8 +46,7 @@ export function PublicMenuContainer({
   };
 
   return (
-    <section id="carta" className="relative bg-stone-950 min-h-screen py-10">
-      {/* Barra de Filtros y Búsqueda */}
+    <section id="carta" className="relative bg-[#0A1A30] min-h-screen py-10">
       <CategoryFilterBar
         categorias={categorias}
         categoriaSeleccionada={categoriaSeleccionada}
@@ -62,25 +56,23 @@ export function PublicMenuContainer({
         totalPlatos={productos.length}
       />
 
-      {/* Contenedor de la Cuadrícula de Platos */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8 pb-16">
         <div className="mb-6 flex items-center justify-between">
-          <p className="text-xs font-bold uppercase tracking-wider text-stone-400">
-            Mostrando {productosFiltrados.length} de {productos.length} platos
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            Mostrando {productosFiltrados.length} de {productos.length} opciones
           </p>
 
           {categoriaSeleccionada !== "TODOS" && (
             <button
               type="button"
               onClick={() => setCategoriaSeleccionada("TODOS")}
-              className="text-xs font-bold text-amber-400 hover:text-amber-300 transition"
+              className="text-xs font-bold text-[#F97316] hover:text-[#FDBA74] transition cursor-pointer"
             >
               Ver todas las categorías
             </button>
           )}
         </div>
 
-        {/* Grid de Platos */}
         <MenuGrid
           productos={productosFiltrados}
           onOpenDetail={(prod) => setProductoModal(prod)}
@@ -88,7 +80,6 @@ export function PublicMenuContainer({
         />
       </div>
 
-      {/* Modal de Detalle */}
       <ProductDetailModal
         producto={productoModal}
         onClose={() => setProductoModal(null)}

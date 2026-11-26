@@ -116,22 +116,22 @@ export default function AbrirAtencionForm({
         </div>
       )}
 
-      <div className="rounded-3xl border border-amber-200 bg-amber-50 p-5">
+      <div className="rounded-2xl border border-[#FED7AA] bg-[#FFF7ED] p-5">
         <div className="flex items-center gap-3">
-          <div className="rounded-2xl bg-amber-500 p-3 text-slate-950">
-            <UtensilsCrossed size={24} />
+          <div className="rounded-xl bg-[#F97316] p-3 text-white shadow-xs">
+            <UtensilsCrossed size={22} />
           </div>
 
           <div>
-            <p className="text-sm font-bold text-amber-700">
+            <p className="text-xs font-black uppercase tracking-wider text-[#C2410C]">
               Nueva atención
             </p>
 
-            <h3 className="text-2xl font-black text-slate-950">
+            <h3 className="text-2xl font-black text-[#0F2744]">
               {mesa.nombre}
             </h3>
 
-            <p className="text-sm text-slate-500">
+            <p className="text-sm font-semibold text-slate-600">
               {mesa.zona.nombre}
             </p>
           </div>
@@ -139,7 +139,7 @@ export default function AbrirAtencionForm({
       </div>
 
       <div>
-        <label className="mb-2 block text-sm font-bold text-slate-700">
+        <label className="mb-2 block text-sm font-bold text-[#0F2744]">
           Cantidad de personas
         </label>
 
@@ -161,13 +161,13 @@ export default function AbrirAtencionForm({
               )
             }
             disabled={procesando}
-            className="w-full rounded-2xl border border-slate-300 py-3.5 pl-11 pr-4 outline-none transition focus:border-amber-500 focus:ring-4 focus:ring-amber-100"
+            className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-3.5 pl-11 pr-4 font-bold text-[#0F2744] outline-none transition focus:border-[#0F2744] focus:bg-white"
           />
         </div>
       </div>
 
       <div>
-        <label className="mb-2 block text-sm font-bold text-slate-700">
+        <label className="mb-2 block text-sm font-bold text-[#0F2744]">
           Método de pago previsto
         </label>
 
@@ -179,7 +179,7 @@ export default function AbrirAtencionForm({
             )
           }
           disabled={procesando}
-          className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 font-bold text-slate-700 outline-none transition focus:border-amber-500 focus:ring-4 focus:ring-amber-100"
+          className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3.5 font-bold text-[#0F2744] outline-none transition focus:border-[#0F2744] focus:bg-white"
         >
           <option value="EFECTIVO">
             Efectivo
@@ -209,7 +209,7 @@ export default function AbrirAtencionForm({
       </div>
 
       <div>
-        <label className="mb-2 block text-sm font-bold text-slate-700">
+        <label className="mb-2 block text-sm font-bold text-[#0F2744]">
           Observación
         </label>
 
@@ -222,7 +222,7 @@ export default function AbrirAtencionForm({
           maxLength={300}
           rows={4}
           disabled={procesando}
-          className="w-full resize-none rounded-2xl border border-slate-300 px-4 py-3 outline-none transition focus:border-amber-500 focus:ring-4 focus:ring-amber-100"
+          className="w-full resize-none rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F2744] outline-none transition focus:border-[#0F2744] focus:bg-white"
         />
 
         <p className="mt-1 text-right text-xs text-slate-400">
@@ -233,7 +233,7 @@ export default function AbrirAtencionForm({
       <button
         type="submit"
         disabled={procesando}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-amber-500 px-5 py-4 font-black text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F97316] px-5 py-3.5 font-black text-white shadow-md shadow-[#F97316]/25 transition hover:bg-[#EA580C] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
       >
         {procesando ? (
           <>

@@ -4,6 +4,7 @@ export type OrigenPedido =
   | "CAJA";
 
 export type EstadoPedido =
+  | "PENDIENTE_CONFIRMACION"
   | "NUEVO"
   | "RECIBIDO"
   | "PREPARANDO"
@@ -19,7 +20,10 @@ export type CrearDetallePedidoDTO = {
 };
 
 export type CrearPedidoDTO = {
-  atencionId: string;
+  atencionId?: string;
+  mesaId?: string;
+  qrCode?: string;
+  idempotencyKey?: string;
   sucursalId: string;
   registradoPorId?: string;
   origen: OrigenPedido;

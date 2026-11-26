@@ -155,16 +155,25 @@ export default function ProductoForm({
       "image/jpeg",
       "image/png",
       "image/webp",
-      "image/avif",
     ];
 
-    if (
-      !tiposPermitidos.includes(
-        archivo.type
-      )
-    ) {
+    const extensionesPermitidas = [
+      ".jpg",
+      ".jpeg",
+      ".png",
+      ".webp",
+    ];
+
+    const nombreLower = archivo.name.toLowerCase();
+    const mimeValido = archivo.type
+      ? tiposPermitidos.includes(archivo.type)
+      : extensionesPermitidas.some((ext) =>
+          nombreLower.endsWith(ext)
+        );
+
+    if (!mimeValido) {
       setErrorLocal(
-        "La imagen debe ser JPG, PNG, WEBP o AVIF."
+        "La imagen debe ser JPG, PNG o WEBP."
       );
       return;
     }
@@ -204,22 +213,48 @@ export default function ProductoForm({
           }
         );
 
-      const resultado =
-        (await respuesta.json()) as {
-          ok?: boolean;
-          message?: string;
-          data?: {
-            url?: string;
-          };
+      const textoRespuesta =
+        await respuesta.text();
+
+      let resultado: {
+        ok?: boolean;
+        success?: boolean;
+        message?: string;
+        data?: {
+          url?: string;
         };
+      } | null = null;
+
+      if (textoRespuesta) {
+        try {
+          resultado = JSON.parse(
+            textoRespuesta
+          ) as {
+            ok?: boolean;
+            success?: boolean;
+            message?: string;
+            data?: {
+              url?: string;
+            };
+          };
+        } catch {
+          resultado = null;
+        }
+      }
+
+      const exitoUpload = Boolean(
+        resultado &&
+          (resultado.ok ??
+            resultado.success)
+      );
 
       if (
         !respuesta.ok ||
-        !resultado.ok ||
-        !resultado.data?.url
+        !exitoUpload ||
+        !resultado?.data?.url
       ) {
         throw new Error(
-          resultado.message ||
+          resultado?.message ||
             "No se pudo subir la imagen."
         );
       }
@@ -529,7 +564,7 @@ export default function ProductoForm({
               </p>
 
               <p className="mt-1 text-sm text-slate-500">
-                Sube una foto desde tu PC o celular. Se guardará en Vercel Blob.
+                Sube una foto desde tu PC o celular (JPG, PNG o WEBP, máx. 5 MB).
               </p>
             </div>
           </div>
@@ -561,7 +596,7 @@ export default function ProductoForm({
 
             <input
               type="file"
-              accept="image/jpeg,image/png,image/webp,image/avif"
+              accept="image/jpeg,image/png,image/webp"
               className="hidden"
               disabled={
                 subiendoImagen ||
@@ -655,10 +690,6 @@ export default function ProductoForm({
 
           <span className="rounded-full bg-white px-3 py-1.5">
             WEBP
-          </span>
-
-          <span className="rounded-full bg-white px-3 py-1.5">
-            AVIF
           </span>
 
           <span className="rounded-full bg-white px-3 py-1.5">

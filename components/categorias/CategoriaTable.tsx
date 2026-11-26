@@ -36,10 +36,10 @@ export default function CategoriaTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
       <div className="overflow-x-auto">
         <table className="min-w-[850px] w-full">
-          <thead className="bg-slate-950 text-white">
+          <thead className="bg-[#0F2744] text-white">
             <tr>
               <th className="px-5 py-4 text-left text-xs font-black uppercase tracking-wider">
                 Código
@@ -67,16 +67,16 @@ export default function CategoriaTable({
             {categorias.map((categoria) => (
               <tr
                 key={categoria.id}
-                className="transition hover:bg-amber-50/50"
+                className="transition hover:bg-[#FFF7ED]/50"
               >
                 <td className="px-5 py-4">
-                  <span className="rounded-xl bg-slate-100 px-3 py-2 font-mono text-sm font-bold text-slate-700">
+                  <span className="rounded-xl bg-[#F4F7FB] border border-slate-200 px-3 py-2 font-mono text-sm font-bold text-[#0F2744]">
                     {categoria.codigo}
                   </span>
                 </td>
 
                 <td className="px-5 py-4">
-                  <p className="font-black text-slate-900">
+                  <p className="font-black text-[#0F2744]">
                     {categoria.nombre}
                   </p>
                 </td>
@@ -91,7 +91,7 @@ export default function CategoriaTable({
                     className={`inline-flex rounded-full px-3 py-1 text-xs font-black ${
                       categoria.activa
                         ? "bg-emerald-100 text-emerald-700"
-                        : "bg-red-100 text-red-700"
+                        : "bg-rose-100 text-rose-700"
                     }`}
                   >
                     {categoria.activa
@@ -107,7 +107,7 @@ export default function CategoriaTable({
                       onClick={() => onEditar(categoria)}
                       disabled={guardando}
                       title="Editar categoría"
-                      className="rounded-xl bg-blue-50 p-2.5 text-blue-700 transition hover:bg-blue-100 disabled:opacity-50"
+                      className="rounded-xl bg-[#0F2744]/8 p-2.5 text-[#0F2744] transition hover:bg-[#0F2744]/15 disabled:opacity-50 cursor-pointer"
                     >
                       <Pencil size={18} />
                     </button>
@@ -120,7 +120,7 @@ export default function CategoriaTable({
                         }
                         disabled={guardando}
                         title="Desactivar categoría"
-                        className="rounded-xl bg-red-50 p-2.5 text-red-700 transition hover:bg-red-100 disabled:opacity-50"
+                        className="rounded-xl bg-rose-50 p-2.5 text-rose-700 transition hover:bg-rose-100 disabled:opacity-50 cursor-pointer"
                       >
                         <Archive size={18} />
                       </button>

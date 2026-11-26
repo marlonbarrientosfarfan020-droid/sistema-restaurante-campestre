@@ -6,8 +6,9 @@ import type {
 } from "@/types/producto";
 
 export class ProductoRepository {
-  listar() {
+  listar(sucursalId?: string) {
     return prisma.producto.findMany({
+      where: sucursalId ? { sucursalId } : undefined,
       include: {
         categoria: {
           select: {
@@ -130,7 +131,7 @@ export class ProductoRepository {
           15,
 
         imagenUrl:
-          datos.imagenUrl,
+          datos.imagenUrl ?? undefined,
 
         controlaStock:
           datos.controlaStock ??
@@ -273,6 +274,24 @@ export class ProductoRepository {
             nombre: true,
           },
         },
+      },
+    });
+  }
+
+  contarPorImagenUrl(
+    imagenUrl: string,
+    excluirId?: string
+  ) {
+    return prisma.producto.count({
+      where: {
+        imagenUrl,
+        ...(excluirId
+          ? {
+              NOT: {
+                id: excluirId,
+              },
+            }
+          : {}),
       },
     });
   }

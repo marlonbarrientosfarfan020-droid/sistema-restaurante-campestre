@@ -1,19 +1,21 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ChevronRight, ExternalLink, QrCode, UtensilsCrossed } from "lucide-react";
 import { toast } from "sonner";
 import { DesktopSidebar, type UserSessionData } from "./DesktopSidebar";
 import { MobileDrawer } from "./MobileDrawer";
 import { MobileHeader } from "./MobileHeader";
 import { PosBottomNav } from "@/components/ui/PosBottomNav";
+import { getModuleTitleAndBreadcrumb } from "@/lib/navigation";
 
 interface DashboardShellProps {
   children: React.ReactNode;
 }
 
 export function DashboardShell({ children }: DashboardShellProps) {
-  const router = useRouter();
   const pathname = usePathname();
 
   const [drawerAbierto, setDrawerAbierto] = useState(false);
@@ -56,28 +58,14 @@ export function DashboardShell({ children }: DashboardShellProps) {
     }
   };
 
-  const obtenerTituloModulo = (path: string) => {
-    if (path === "/dashboard") return "Panel Principal";
-    if (path.startsWith("/dashboard/mozo")) return "Modo Mozo";
-    if (path === "/dashboard/mesas") return "Mesas";
-    if (path === "/dashboard/pedidos") return "Pedidos";
-    if (path === "/dashboard/cocina") return "Cocina";
-    if (path === "/dashboard/entregas") return "Entregas";
-    if (path === "/dashboard/caja") return "Caja";
-    if (path === "/dashboard/productos") return "Productos";
-    if (path === "/dashboard/categorias") return "Categorías";
-    if (path === "/dashboard/comprobantes") return "Comprobantes";
-    if (path.startsWith("/dashboard/configuracion/usuarios")) return "Usuarios";
-    if (path.startsWith("/dashboard/configuracion/impresoras")) return "Impresoras";
-    if (path.startsWith("/dashboard/configuracion")) return "Configuración";
-    if (path.startsWith("/dashboard/mesas/administrar")) return "Admin Mesas";
-    if (path.startsWith("/dashboard/mesas/qr")) return "QR Mesas";
-    return "";
-  };
+  const { title: tituloModulo, section: seccionActual } =
+    getModuleTitleAndBreadcrumb(pathname);
+
+  const esVistaTomaPedidoMozo = pathname.startsWith("/dashboard/mozo/mesa/");
 
   return (
-    <div className="min-h-screen flex bg-[#F5F3EF] text-[#1C1917]">
-      {/* 1. Sidebar Fijo en Laptop/Desktop */}
+    <div className="min-h-screen flex bg-[#F4F7FB] text-[#0F172A]">
+      {/* 1. Sidebar Desktop */}
       <DesktopSidebar
         sesion={sesion}
         cargandoSesion={cargandoSesion}
@@ -87,7 +75,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
         onToggleColapso={() => setColapsado(!colapsado)}
       />
 
-      {/* 2. Drawer Móvil Izquierdo */}
+      {/* 2. Drawer Móvil */}
       <MobileDrawer
         abierto={drawerAbierto}
         onCerrar={() => setDrawerAbierto(false)}
@@ -103,15 +91,55 @@ export function DashboardShell({ children }: DashboardShellProps) {
         <MobileHeader
           onAbrirDrawer={() => setDrawerAbierto(true)}
           sesion={sesion}
-          tituloModulo={obtenerTituloModulo(pathname)}
+          tituloModulo={tituloModulo}
         />
 
-        {/* Contenido de la Página */}
-        <main className="flex-1 min-w-0 overflow-x-hidden">
-          {children}
-        </main>
+        {/* Navbar Superior Desktop con Breadcrumbs y Accesos SmartFast */}
+        {!esVistaTomaPedidoMozo && (
+          <header className="hidden lg:flex h-14 items-center justify-between border-b border-[#E2E8F0] bg-white/90 px-6 backdrop-blur-md sticky top-0 z-30">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#64748B] min-w-0">
+              <Link
+                href="/dashboard"
+                className="font-black text-[#0F2744] hover:text-[#F97316] transition"
+              >
+                SmartFast
+              </Link>
+              <ChevronRight size={14} className="text-[#CBD5E1] shrink-0" />
+              <span className="truncate">{seccionActual}</span>
+              <ChevronRight size={14} className="text-[#CBD5E1] shrink-0" />
+              <span className="text-[#0F172A] font-extrabold truncate">{tituloModulo}</span>
+            </div>
 
-        {/* Navegación Inferior en Móviles */}
+            <div className="flex items-center gap-2.5 shrink-0">
+              <Link
+                href="/dashboard/mesas/qr"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-bold text-[#0F2744] hover:border-[#F97316] hover:bg-[#FFF3EB] hover:text-[#C2410C] transition"
+              >
+                <QrCode size={14} className="text-[#F97316]" />
+                <span>Mesas QR</span>
+              </Link>
+
+              <Link
+                href="/carta"
+                target="_blank"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F2744] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#17365D] transition"
+              >
+                <UtensilsCrossed size={13} className="text-[#F97316]" />
+                <span>Carta Digital</span>
+                <ExternalLink size={11} className="opacity-70" />
+              </Link>
+
+              {sesion?.rol && (
+                <span className="rounded-xl border border-[#FED7AA] bg-[#FFF3EB] px-2.5 py-1 text-[11px] font-black uppercase text-[#C2410C]">
+                  {sesion.rol}
+                </span>
+              )}
+            </div>
+          </header>
+        )}
+
+        <main className="flex-1 min-w-0 overflow-x-hidden">{children}</main>
+
         <PosBottomNav onAbrirDrawer={() => setDrawerAbierto(true)} />
       </div>
     </div>

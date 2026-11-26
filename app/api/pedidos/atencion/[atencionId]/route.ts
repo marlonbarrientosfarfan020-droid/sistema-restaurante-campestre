@@ -10,6 +10,8 @@ import {
   EstadoPedido,
 } from "@/app/generated/prisma/client";
 
+import { AppError } from "@/lib/errors";
+import { exigirSesion } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
 import { fail, ok } from "@/lib/response";
 
@@ -20,10 +22,20 @@ type ContextoRuta = {
 };
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   contexto: ContextoRuta
 ) {
   try {
+    const sesion = await exigirSesion(request, [
+      "MOZO",
+      "CAJERO",
+      "COCINA",
+      "BARRA",
+      "ADMINISTRADOR",
+      "SUPERADMIN",
+      "GERENTE",
+    ]);
+
     const { atencionId } =
       await contexto.params;
 
@@ -108,7 +120,7 @@ export async function GET(
         },
       });
 
-    if (!atencion) {
+    if (!atencion || (sesion.rol !== "SUPERADMIN" && atencion.sucursalId !== sesion.sucursalId)) {
       return NextResponse.json(
         fail(
           "La atención no fue encontrada."
@@ -241,6 +253,9 @@ export async function GET(
       )
     );
   } catch (error) {
+    if (error instanceof AppError) {
+      return NextResponse.json(fail(error.message), { status: error.status });
+    }
     console.error(
       "Error obteniendo ticket:",
       error

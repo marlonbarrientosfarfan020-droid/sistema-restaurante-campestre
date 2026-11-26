@@ -673,9 +673,8 @@ export default function PedidosPage() {
             pedidos...
           </h1>
 
-          <p className="mt-2 text-sm text-slate-500">
-            Restaurante Chinka
-            Chinka
+          <p className="mt-2 text-sm font-bold text-slate-500">
+            SmartFast · Control de Pedidos
           </p>
 
         </div>
@@ -690,7 +689,7 @@ export default function PedidosPage() {
    */
 
   return (
-    <div className="min-h-screen bg-[#F8F4EA] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
+    <div className="min-h-screen bg-[#F4F7FB] p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-16">
       <div className="space-y-5">
         <PosPageHeader
           title="Centro de Pedidos"
@@ -701,13 +700,13 @@ export default function PedidosPage() {
           onRefresh={cargarPedidos}
           refreshing={cargando}
         >
-          <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-[#6B5E55]">
+          <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-500">
             <span className="flex items-center gap-2">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
               Actualización automática
             </span>
-            <span>•</span>
-            <span className="text-[#B8643B] font-black">{resumen.total} pedidos en el periodo</span>
+            <span>·</span>
+            <span className="text-[#F97316] font-black">{resumen.total} pedidos en el periodo</span>
           </div>
         </PosPageHeader>
 
@@ -808,7 +807,7 @@ export default function PedidosPage() {
                 size={24}
               />
             }
-            clases="border-slate-200 bg-slate-950 text-white"
+            clases="border-[#0F2744] bg-[#0F2744] text-white"
           />
 
         </section>
@@ -817,7 +816,7 @@ export default function PedidosPage() {
             FILTROS
         ==================================================== */}
 
-        <section className="rounded-[26px] border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs md:p-5">
 
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
 
@@ -1657,12 +1656,12 @@ function InfoMini({
   valor: string;
 }) {
   return (
-    <div className="rounded-xl bg-[#F8F4EA] border border-[#E8DAC2] p-2.5 text-xs">
-      <div className="flex items-center gap-1.5 font-bold text-[#746961]">
+    <div className="rounded-xl bg-[#F4F7FB] border border-slate-200/80 p-2.5 text-xs">
+      <div className="flex items-center gap-1.5 font-bold text-slate-500">
         {icono}
         <span>{titulo}</span>
       </div>
-      <p className="mt-1 truncate font-black text-[#26211E]">
+      <p className="mt-1 truncate font-black text-[#0F2744]">
         {valor}
       </p>
     </div>

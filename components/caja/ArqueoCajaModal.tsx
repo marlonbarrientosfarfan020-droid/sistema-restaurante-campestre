@@ -22,6 +22,9 @@ import { formatearFecha, formatearHora, formatearMoneda } from "@/lib/formatters
 
 export type ArqueoDatos = {
   fecha: string;
+  cajaAbierta?: boolean;
+  montoInicial?: number;
+  efectivoEsperadoGaveta?: number;
   totalGeneral: number;
   totalEfectivo: number;
   totalYape: number;
@@ -45,11 +48,17 @@ export type ArqueoDatos = {
 interface ArqueoCajaModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onCerrarTurno?: (efectivoDeclarado?: number) => Promise<void>;
 }
 
-export function ArqueoCajaModal({ isOpen, onClose }: ArqueoCajaModalProps) {
+export function ArqueoCajaModal({
+  isOpen,
+  onClose,
+  onCerrarTurno,
+}: ArqueoCajaModalProps) {
   const [cargando, setCargando] = useState(true);
   const [imprimiendo, setImprimiendo] = useState(false);
+  const [cerrandoTurno, setCerrandoTurno] = useState(false);
   const [arqueo, setArqueo] = useState<ArqueoDatos | null>(null);
   const [error, setError] = useState("");
 
@@ -93,7 +102,8 @@ export function ArqueoCajaModal({ isOpen, onClose }: ArqueoCajaModalProps) {
 
   const diferencia = useMemo(() => {
     if (efectivoDeclarado === undefined || !arqueo) return null;
-    return Math.round((efectivoDeclarado - arqueo.totalEfectivo) * 100) / 100;
+    const esperado = arqueo.efectivoEsperadoGaveta ?? arqueo.totalEfectivo;
+    return Math.round((efectivoDeclarado - esperado) * 100) / 100;
   }, [efectivoDeclarado, arqueo]);
 
   async function cargarArqueo() {
@@ -246,26 +256,26 @@ export function ArqueoCajaModal({ isOpen, onClose }: ArqueoCajaModalProps) {
                 </div>
 
                 {/* Total General Banner */}
-                <div className="mt-3 flex items-center justify-between rounded-2xl bg-slate-950 p-4 text-white">
+                <div className="mt-3 flex items-center justify-between rounded-2xl bg-[#0F2744] p-4 text-white">
                   <div>
-                    <span className="text-xs font-bold text-slate-400 uppercase">
+                    <span className="text-xs font-bold text-slate-300 uppercase">
                       Total General de Ventas
                     </span>
-                    <p className="text-2xl font-black text-emerald-400">
+                    <p className="text-2xl font-black text-[#FDBA74]">
                       {formatearMoneda(arqueo.totalGeneral)}
                     </p>
                   </div>
                   <div className="flex gap-4 text-right text-xs text-slate-300">
                     <div>
-                      <span className="block text-slate-500">Atenciones</span>
+                      <span className="block text-slate-400">Atenciones</span>
                       <strong className="text-white text-sm">{arqueo.cantidadAtenciones}</strong>
                     </div>
                     <div>
-                      <span className="block text-slate-500">Boletas</span>
+                      <span className="block text-slate-400">Boletas</span>
                       <strong className="text-white text-sm">{arqueo.cantidadBoletas}</strong>
                     </div>
                     <div>
-                      <span className="block text-slate-500">Facturas</span>
+                      <span className="block text-slate-400">Facturas</span>
                       <strong className="text-white text-sm">{arqueo.cantidadFacturas}</strong>
                     </div>
                   </div>
@@ -374,9 +384,9 @@ export function ArqueoCajaModal({ isOpen, onClose }: ArqueoCajaModalProps) {
                           ? "Sobrante de Caja"
                           : "Faltante de Caja"}
                       </span>
-                      <p className="text-xs opacity-75 mt-0.5">
-                        Declarado: {formatearMoneda(efectivoDeclarado)} · Sistema:{" "}
-                        {formatearMoneda(arqueo.totalEfectivo)}
+                       <p className="text-xs opacity-75 mt-0.5">
+                        Declarado: {formatearMoneda(efectivoDeclarado)} · Esperado en gaveta:{" "}
+                        {formatearMoneda(arqueo.efectivoEsperadoGaveta ?? arqueo.totalEfectivo)}
                       </p>
                     </div>
                     <div className="text-right">
@@ -392,34 +402,57 @@ export function ArqueoCajaModal({ isOpen, onClose }: ArqueoCajaModalProps) {
           ) : null}
         </div>
 
-        {/* Footer con Botón de Impresión de Cierre */}
-        <footer className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-6 py-4">
+        {/* Footer con Botones de Impresión y Cierre de Turno */}
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50 px-6 py-4">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-2xl border border-slate-300 bg-white px-5 py-3 text-xs font-black uppercase text-slate-700 hover:bg-slate-100 transition"
+            className="rounded-2xl border border-slate-300 bg-white px-5 py-3 text-xs font-black uppercase text-slate-700 hover:bg-slate-100 transition cursor-pointer"
           >
             Cerrar Ventana
           </button>
 
-          <button
-            type="button"
-            disabled={cargando || imprimiendo || !arqueo}
-            onClick={handleImprimirCierre}
-            className="flex items-center gap-2 rounded-2xl bg-emerald-600 hover:bg-emerald-500 px-6 py-3 text-sm font-black text-white shadow-lg shadow-emerald-600/20 transition active:scale-95 disabled:opacity-50 cursor-pointer"
-          >
-            {imprimiendo ? (
-              <>
-                <LoaderCircle size={18} className="animate-spin text-white" />
-                <span>Imprimiendo Ticket de Cierre...</span>
-              </>
-            ) : (
-              <>
-                <Printer size={18} />
-                <span>IMPRIMIR TICKET DE CIERRE (X/Z)</span>
-              </>
+          <div className="flex flex-wrap items-center gap-2">
+            {onCerrarTurno && arqueo?.cajaAbierta && (
+              <button
+                type="button"
+                disabled={cargando || cerrandoTurno}
+                onClick={async () => {
+                  try {
+                    setCerrandoTurno(true);
+                    await onCerrarTurno(efectivoDeclarado);
+                    await cargarArqueo();
+                  } catch {
+                    // Manejado por padre
+                  } finally {
+                    setCerrandoTurno(false);
+                  }
+                }}
+                className="rounded-2xl bg-[#0F2744] hover:bg-[#17365D] px-5 py-3 text-xs sm:text-sm font-black text-white transition active:scale-95 disabled:opacity-50 cursor-pointer"
+              >
+                {cerrandoTurno ? "Cerrando Turno..." : "CERRAR TURNO DE CAJA"}
+              </button>
             )}
-          </button>
+
+            <button
+              type="button"
+              disabled={cargando || imprimiendo || !arqueo}
+              onClick={handleImprimirCierre}
+              className="flex items-center gap-2 rounded-2xl bg-emerald-600 hover:bg-emerald-500 px-6 py-3 text-xs sm:text-sm font-black text-white shadow-lg shadow-emerald-600/20 transition active:scale-95 disabled:opacity-50 cursor-pointer"
+            >
+              {imprimiendo ? (
+                <>
+                  <LoaderCircle size={18} className="animate-spin text-white" />
+                  <span>Imprimiendo Ticket...</span>
+                </>
+              ) : (
+                <>
+                  <Printer size={18} />
+                  <span>IMPRIMIR CIERRE (X/Z)</span>
+                </>
+              )}
+            </button>
+          </div>
         </footer>
       </div>
     </div>
