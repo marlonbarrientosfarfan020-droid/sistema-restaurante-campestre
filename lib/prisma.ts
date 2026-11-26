@@ -1,3 +1,4 @@
+import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/app/generated/prisma/client";
 
@@ -11,11 +12,42 @@ function getConnectionString(): string {
 
   if (!url) {
     throw new Error(
-      "DATABASE_URL no está configurada en el archivo .env."
+      "DATABASE_URL no está configurada en el entorno."
     );
   }
 
   return url;
+}
+
+function esConexionNeon(connectionString: string): boolean {
+  const adaptadorForzado = process.env.PRISMA_ADAPTER?.trim().toLowerCase();
+
+  if (adaptadorForzado === "neon") {
+    return true;
+  }
+
+  if (adaptadorForzado === "pg") {
+    return false;
+  }
+
+  try {
+    const { hostname } = new URL(connectionString);
+    return hostname === "neon.tech" || hostname.endsWith(".neon.tech");
+  } catch {
+    return connectionString.includes("neon.tech");
+  }
+}
+
+function createPrismaAdapter(connectionString: string) {
+  if (esConexionNeon(connectionString)) {
+    return new PrismaNeon({
+      connectionString,
+    });
+  }
+
+  return new PrismaPg({
+    connectionString,
+  });
 }
 
 function getPrismaInstance(): PrismaClient {
@@ -31,9 +63,7 @@ function getPrismaInstance(): PrismaClient {
   }
 
   if (!globalForPrisma.prisma) {
-    const adapter = new PrismaPg({
-      connectionString,
-    });
+    const adapter = createPrismaAdapter(connectionString);
 
     globalForPrisma.prisma = new PrismaClient({
       adapter,
