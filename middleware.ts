@@ -20,7 +20,8 @@ function esAdministrador(rol: string) {
 function esRutaAdministrativa(pathname: string) {
   return (
     pathname.startsWith("/dashboard/configuracion") ||
-    pathname.startsWith("/dashboard/usuarios")
+    pathname.startsWith("/dashboard/usuarios") ||
+    pathname.startsWith("/dashboard/smartfast-ai")
   );
 }
 

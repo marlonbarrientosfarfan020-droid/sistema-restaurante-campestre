@@ -11,6 +11,7 @@ import {
   ShoppingBag,
   ShoppingBasket,
   SlidersHorizontal,
+  Sparkles,
   UserCog,
   Users,
   UtensilsCrossed,
@@ -61,6 +62,13 @@ export const NAV_SECTIONS: NavSection[] = [
         href: "/dashboard",
         icon: LayoutDashboard,
         roles: ROLES_ADMIN,
+      },
+      {
+        label: "SmartFast AI",
+        href: "/dashboard/smartfast-ai",
+        icon: Sparkles,
+        roles: ROLES_ADMIN,
+        badgeText: "IA",
       },
     ],
   },
@@ -203,6 +211,8 @@ export function getModuleTitleAndBreadcrumb(pathname: string): {
   section: string;
 } {
   if (pathname === "/dashboard") return { title: "Panel Ejecutivo", section: "Inicio" };
+  if (pathname.startsWith("/dashboard/smartfast-ai"))
+    return { title: "SmartFast AI · Demanda", section: "Inteligencia" };
   if (pathname.startsWith("/dashboard/mozo/pedidos"))
     return { title: "Pedidos QR Entrantes", section: "Operación" };
   if (pathname.startsWith("/dashboard/mozo/mesa"))
